@@ -21,11 +21,11 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | [11](#11) | Alma do Mortal (Kibita) | 7 | 7 | 0 | 0 | 0 |
 | [12](#12) | Pedra Ideal e Arch → Celestial | 9 | 9 | 0 | 0 | 0 |
 | [13](#13) | Destravas do Celestial: Lv40, Lv90, Arcana, Reset e os adds do Sub-Celestial | 14 | 14 | 0 | 0 | 0 |
-| [14](#14) | Sub-Celestial e troca de subclasse (Urnammu) | 15 | 13 | 0 | 2 | 0 |
+| [14](#14) | Sub-Celestial e troca de subclasse (Urnammu) | 15 | 15 | 0 | 0 | 0 |
 | [15](#15) | PvP em Armia e duelo 1x1 | 20 | 20 | 0 | 0 | 0 |
 | [16](#16) | Combinações do Ehre | 13 | 13 | 0 | 0 | 0 |
 | [17](#17) | Expiração de trajes | 5 | 5 | 0 | 0 | 0 |
-| | **Total** | **194** | **192** | **0** | **2** | **0** |
+| | **Total** | **194** | **194** | **0** | **0** | **0** |
 
 <a id="01"></a>
 ## 01 — Novato: os quatro treinadores do Campo de Treino
@@ -292,8 +292,8 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | SC-11 | Pedra Misteriosa no Celestial puro | controle | ✅ |  | 2026-12-04: (17:00 UTC, deploy 2cf636d6 com #448) reteste/regressão passa: esperado (legado): SendItem do slot 22 calado; 4148 em (2090,2093) (2026-12-04T16:59:52.766Z): SendItem [22:4148]; banco master 3 classe 0 nível 120 exp 2400000000 celestial_level 0 sub_celestial_level 0 rosto 0 4148×1; ficha 0 —; ficha 1 — → master 3 class… |
 | SC-12 | /kefra com o Kefra vivo | controle | ✅ | [#410](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410) | 2026-12-04: (17:00 UTC, deploy 2cf636d6 com #448) reteste/regressão passa: esperado (legado): (2365..2367,3884..3886) + "O kefra ainda esta vivo, precisa ser derrotado"; /kefra (2090,2093) → (2366,3884) (2026-12-04T17:00:11.154Z), "O kefra ainda esta vivo, precisa ser derrotado" |
 | SC-13 | Portal do Deserto com o Kefra vivo | controle | ✅ | [#410](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410) | 2026-12-04: (17:00 UTC, deploy 2cf636d6 com #448) reteste/regressão passa: esperado (legado): sem teleporte (KefraLive 0); /kefra (2095,2099) → (2366,3886) (2026-12-04T17:00:18.679Z), "O kefra ainda esta vivo, precisa ser derrotado"; portal (2365,3925) → sem teleporte (2026-12-04T17:00:39.261Z) |
-| SC-14 | /kefra com o Kefra derrotado | feliz | ⏸️ | [#410](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410), [#450](https://github.com/Jean1dev/w2pp-OpenWYD/issues/450) | 2026-12-04: (17:00 UTC, deploy 2cf636d6 com #448) bloqueado: o Kefra está vivo no mundo (kefra_state); o estado é global, o tmServer só o lê no boot e ele muda o EXP de todos, então não se semeia — roda quando o mundo estiver com o Kefra derrotado |
-| SC-15 | Portal do Deserto com o Kefra derrotado | feliz | ⏸️ | [#410](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410), [#450](https://github.com/Jean1dev/w2pp-OpenWYD/issues/450) | 2026-12-04: (17:00 UTC, deploy 2cf636d6 com #448) bloqueado: o Kefra está vivo no mundo (kefra_state); o estado é global, o tmServer só o lê no boot e ele muda o EXP de todos, então não se semeia — roda quando o mundo estiver com o Kefra derrotado |
+| SC-14 | /kefra com o Kefra derrotado | feliz | ✅ | [~~#410~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410), [~~#450~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/450) corrigida no #451 | 2026-12-04: (18:21 UTC, deploy f0f79bf7) Kefra virado para derrotado com `npm run gm:kefra -- derrotado`: /kefra (2086,2105) → (3251,1696) + "Teleportado para Kefra."; o Urnammu responde "Você precisa de 2000 pontos de fama." (Fama 100). Kefra devolvido a vivo às 18:21:39 |
+| SC-15 | Portal do Deserto com o Kefra derrotado | feliz | ✅ | [~~#410~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410), [~~#450~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/450) corrigida no #451 | 2026-12-04: (18:21 UTC, deploy f0f79bf7) com o Kefra derrotado pelo `gm:kefra`: pergaminho até (2367,3927), portal (2365,3925) → (3252,1704) |
 
 <a id="15"></a>
 ## 15 — PvP em Armia e duelo 1x1
@@ -365,9 +365,9 @@ Os casos rodaram pela primeira vez em 2026-10-18 (w2pp-OpenWYD b392705): 95 ✅ 
 
 | Issue | Tipo | O que falta ou está errado no Go | Casos | Finding |
 |---|---|---|---|---|
-| [~~#410~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410) corrigida no #426 | enhancement (reaberta depois do #415) | A Pedra Misteriosa 4148 já salva a coluna `class` (reteste de 2026-10-26, 12:53–12:54 UTC: SC-08/09 ✅). Falta só verificar o caminho com o Kefra derrotado | ⏸️ SC-14, SC-15 | [023](../findings/023-sub-celestial-ausente.md) |
+| [~~#410~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410) corrigida no #426 | enhancement (reaberta depois do #415) | A Pedra Misteriosa 4148 já salva a coluna `class` (reteste de 2026-10-26, 12:53–12:54 UTC: SC-08/09 ✅). O caminho com o Kefra derrotado passa (reteste de 2026-12-04 com o `/gm kefra` do #451) | ✅ SC-14, SC-15 | [023](../findings/023-sub-celestial-ausente.md) |
 
-**⏸️ bloqueados pelo estado do mundo:** SC-14 e SC-15 (`/kefra` e o portal do Deserto com o Kefra derrotado). O Kefra está vivo; o estado fica em `kefra_state`, é global, o tmServer só lê no boot e ele mexe no EXP de todos, então não se semeia pelo banco. O `precheck` do caso marca ⏸️ enquanto o Kefra estiver vivo.
+**Kefra derrotado (SC-14/15):** o estado é global (`kefra_state`) e não se semeia pelo banco. Desde o [#451](https://github.com/Jean1dev/w2pp-OpenWYD/pull/451) o GM vira o estado em tempo de execução: `npm run gm:kefra -- derrotado`, rodar os casos e `npm run gm:kefra -- vivo` (exige a conta `WYD_ACCOUNT_GM` com `account.role` moderator). O `precheck` continua marcando ⏸️ quando o mundo não está no estado pedido.
 
 ### Corrigidas e verificadas no reteste
 
@@ -398,7 +398,7 @@ Diferenças sem efeito no estado, só anotadas: na segunda Pílula (07) o Go ree
 
 1. **Corrigir no servidor:** salvar a coluna `class` (#410). Depois, `npm run quest -- 14 --case SC-08` e `--case SC-09`.
 2. **Duelo (15):** depois da #427, `npm run quest -- 15 --case DU-04`.
-3. **Kefra derrotado:** SC-14/SC-15 só rodam com o Kefra morto no mundo (matar o boss em grupo, ou um jeito de teste de mudar `kefra_state` com o tmServer recarregando; pedido do comando de GM: [#450](https://github.com/Jean1dev/w2pp-OpenWYD/issues/450)). Rodar `npm run quest -- 14` de novo quando isso existir.
+3. **Kefra derrotado:** resolvido pelo `/gm kefra` ([#451](https://github.com/Jean1dev/w2pp-OpenWYD/pull/451)); SC-14/15 passam (2026-12-04). Para repetir: `npm run gm:kefra -- derrotado`, `npm run quest -- 14 --case SC-14` e `--case SC-15`, `npm run gm:kefra -- vivo`.
 4. **Casos que faltam:** o Clan pela guilda do líder (#400, agora [#449](https://github.com/Jean1dev/w2pp-OpenWYD/issues/449)), quando for portado.
 5. **Infraestrutura de teste:** o papel do banco aceita só 5 conexões (o tmServer usa 2). Não aninhe `ctx.query` e não mate o runner no meio, porque a conexão fica presa no proxy do Railway.
 6. **Pendências de teste sem issue:**

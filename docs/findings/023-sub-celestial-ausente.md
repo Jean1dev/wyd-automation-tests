@@ -1,3 +1,5 @@
+**Situação (2026-12-04, 18:21 UTC): SC-14 e SC-15 passam.** Com o deploy `f0f79bf7` (inclui o [#451](https://github.com/Jean1dev/w2pp-OpenWYD/pull/451), [~~#450~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/450)), o Kefra foi virado para derrotado com `npm run gm:kefra -- derrotado`: o `/kefra` levou a (3251,1696) com "Teleportado para Kefra.", o Urnammu respondeu "Você precisa de 2000 pontos de fama." e o portal do Deserto levou de (2365,3925) a (3252,1704). O Kefra voltou a vivo às 18:21:39 UTC. Relatórios: `reports/2026-12-04T18-20-55-281Z-quest-14` e `reports/2026-12-04T18-21-14-981Z-quest-14`.
+
 **Situação (2026-12-04): SC-14/15 seguem ⏸️; pedido de um comando de GM para virar o estado do Kefra: [#450](https://github.com/Jean1dev/w2pp-OpenWYD/issues/450).**
 
 **Situação (2026-10-26): corrigido em w2pp-OpenWYD#426 ("fix(celestial): salva a classe da ficha ativa"), verificado com `npm run quest -- 14 --case SC-08`/`SC-09` às 12:53–12:54 UTC: depois da 4148 e do relog o banco tem `class` 2 (BM) no Sub e `class` 0 (TK) na volta ao Celestial, SC-08/09 ✅. Só SC-14/15 (Kefra derrotado) seguem ⏸️ pelo estado do mundo.**
@@ -8,7 +10,7 @@
 
 # 023 — Sub-Celestial ausente: criação pela 5338 e Urnammu
 
-**Status:** corrigido (w2pp-OpenWYD#411, #415 e #426); SC-14/15 com o Kefra derrotado não verificados.
+**Status:** corrigido (w2pp-OpenWYD#411, #415 e #426), verificado por inteiro em 2026-12-04 (SC-14/15 com o `/gm kefra` do #451).
 **Issue:** [Jean1dev/w2pp-OpenWYD#410](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410) (relacionada a #407)
 **Cenário:** `npm run quest -- 14` (casos em [docs/quests/14-sub-celestial.md](../quests/14-sub-celestial.md))
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `b392705`)
