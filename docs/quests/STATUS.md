@@ -23,7 +23,9 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | [13](#13) | Destravas do Celestial: Lv40, Lv90, Arcana, Reset e os adds do Sub-Celestial | 10 | 10 | 0 | 0 | 0 |
 | [14](#14) | Sub-Celestial e troca de subclasse (Urnammu) | 15 | 13 | 0 | 2 | 0 |
 | [15](#15) | PvP em Armia e duelo 1x1 | 20 | 20 | 0 | 0 | 0 |
-| | **Total** | **172** | **170** | **0** | **2** | **0** |
+| [16](#16) | Combinações do Ehre | 13 | 11 | 2 | 0 | 0 |
+| [17](#17) | Expiração de trajes | 5 | 2 | 3 | 0 | 0 |
+| | **Total** | **190** | **183** | **5** | **2** | **0** |
 
 <a id="01"></a>
 ## 01 — Novato: os quatro treinadores do Campo de Treino
@@ -317,6 +319,40 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | DU-10 | Fim do tempo | borda | ✅ | [~~#424~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/424) corrigida no #425 | 2026-10-26: (13:15 UTC, depois do #429) empate em 241 s com "Este jogo com … finalizou em empate" aos dois e o muro (`EnvEffect` 32) |
 | DU-11 | Alvo com sussurro bloqueado | controle | ✅ | [~~#424~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/424) corrigida no #425 | 2026-10-26: (13:16 UTC, depois do #429) sem repasse e "Não é possível sussurrar para este jogador." para A |
 
+<a id="16"></a>
+## 16 — Combinações do Ehre: Ori, Pedra Misteriosa, Traje de montaria, Restauração e Troca de alma
+
+[Casos de uso](16-ehre.md) · `npm run quest -- 16`
+
+| ID | Caso | Tipo | Resultado | Issue | Nota |
+|---|---|---|---|---|---|
+| EH-01 | Pacote Oriharucon | feliz | ✅ |  | 2026-12-04: (13:03 UTC) 697, 697 e Lança +9: CombineComplete 1; as safiras somem, a Lança vira 412 ×10 (banco depois do relog) |
+| EH-02 | Pacote Oriharucon com item +8 | controle | ✅ |  | 2026-12-04: (13:03 UTC) CombineComplete 0; janela igual |
+| EH-03 | Coroa de Atilla (747) na janela | controle | ✅ |  | 2026-12-04: (13:03 UTC) receita do EH-01 + 747 na posição 3: CombineComplete 0; janela igual |
+| EH-04 | Pedra Misteriosa | feliz | ❌ | [#445](https://github.com/Jean1dev/w2pp-OpenWYD/issues/445) (PR #446) | 2026-12-04: (13:04 UTC) 5110, 5111, 413 ×10: CombineComplete 0, nada some. `MatchEhre` recusa índice ≥ 5000 (`world.MaxItem`, o tamanho do pItem[]); finding [030](../findings/030-ehre-pedra-misteriosa-indice.md) |
+| EH-05 | Pedra Misteriosa com 9 Lactolerium | borda | ✅ |  | 2026-12-04: (13:04 UTC) CombineComplete 0; janela igual (passa pelo mesmo motivo do EH-04; reconferir depois do #446) |
+| EH-06 | Traje de montaria (Tigre Branco) | feliz | ✅ |  | 2026-12-04: (13:04 UTC) Porco + 4190 + 1.000.000: CombineComplete 1; traje some, gold 0, Porco com eff[2] = 11 |
+| EH-07 | Traje de montaria sem 1.000.000 de gold | controle | ✅ |  | 2026-12-04: (13:05 UTC) 999.999 de gold: CombineComplete 0; janela e gold iguais |
+| EH-08 | Traje de montaria, último traje (Galinha Fofinha) | borda | ✅ |  | 2026-12-04: (13:05 UTC) Porco + 4199: eff[2] = 20, gold 0 |
+| EH-09 | Restauração do traje de montaria | feliz | ✅ |  | 2026-12-04: (13:05 UTC) Porco com eff[2] = 11 + 4899 + 1.000.000: CombineComplete 1; 4899 some, gold 0, eff[2] = 0 |
+| EH-10 | Restauração sem 1.000.000 de gold | controle | ✅ |  | 2026-12-04: (13:06 UTC) CombineComplete 0; janela e gold iguais |
+| EH-11 | Troca de alma: 3 Diamantes | feliz | ✅ |  | 2026-12-04: (13:06 UTC) 2441 ×3, alma 0: pedras somem, alma 8 |
+| EH-12 | Troca de alma: Diamante, Esmeralda, Coral | feliz | ✅ |  | 2026-12-04: (13:06 UTC) 2441, 2442, 2443, alma 8: pedras somem, alma 10 |
+| EH-13 | Troca de alma em ordem não reconhecida | borda | ❌ | [#438](https://github.com/Jean1dev/w2pp-OpenWYD/issues/438) (PR #440) | 2026-12-04: (13:07 UTC) 2441, 2441, 2442, alma 8: pedras somem e a alma vira **0** (legado: continua 8); finding [031](../findings/031-ehre-troca-de-alma-zera.md) |
+
+<a id="17"></a>
+## 17 — Expiração de trajes
+
+[Casos de uso](17-expiracao-trajes.md) · `npm run quest -- 17`
+
+| ID | Caso | Tipo | Resultado | Issue | Nota |
+|---|---|---|---|---|---|
+| EX-01 | Traje dentro do prazo | controle | ✅ |  | 2026-12-04: (13:09 UTC) 4150 no Equip[12] com 7 dias: continua no login e no banco depois do relog |
+| EX-02 | Traje vencido some no login | feliz | ✅ |  | 2026-12-04: (13:09 UTC) 4150 vencido há 1 h: Equip[12] vazio no login e no banco |
+| EX-03 | Traje vence com o personagem online | feliz | ❌ | [#443](https://github.com/Jean1dev/w2pp-OpenWYD/issues/443) (PR #444) | 2026-12-04: (13:09–13:15 UTC) 4150 vence às 13:11:00 e continua equipado até 13:15:30, sem SendItem; finding [032](../findings/032-trajes-nao-expiram.md) |
+| EX-04 | Traje novo ganha 30 dias ao ser movido | feliz | ❌ | [#443](https://github.com/Jean1dev/w2pp-OpenWYD/issues/443) (PR #444) | 2026-12-04: (13:15 UTC) 4150 sem validade movido do Carry[20] para o 21: continua sem validade no banco |
+| EX-05 | Montaria com prazo vence com o personagem online | feliz | ❌ | [#443](https://github.com/Jean1dev/w2pp-OpenWYD/issues/443) (PR #444) | 2026-12-04: (13:16–13:22 UTC) 3980 Shire vence às 13:17:32 e continua no Equip[14] até 13:22:02 |
+
 ## Issues
 
 Os casos rodaram pela primeira vez em 2026-10-18 (w2pp-OpenWYD b392705): 95 ✅ 49 ❌ de 144. O reteste foi em 2026-10-19/22: depois do [#411](https://github.com/Jean1dev/w2pp-OpenWYD/pull/411) (2866b8c), 141 ✅ 3 ❌; depois do [#414](https://github.com/Jean1dev/w2pp-OpenWYD/pull/414) e do [#415](https://github.com/Jean1dev/w2pp-OpenWYD/pull/415) (deploy 55cbf4a3), 148 ✅ 2 ❌ 2 ⏸️ de 152 (oito casos novos da quest 14). Todas as issues estão em [Jean1dev/w2pp-OpenWYD](https://github.com/Jean1dev/w2pp-OpenWYD/issues).
@@ -325,6 +361,9 @@ Os casos rodaram pela primeira vez em 2026-10-18 (w2pp-OpenWYD b392705): 95 ✅ 
 
 | Issue | Tipo | O que falta ou está errado no Go | Casos | Finding |
 |---|---|---|---|---|
+| [#445](https://github.com/Jean1dev/w2pp-OpenWYD/issues/445) (PR [#446](https://github.com/Jean1dev/w2pp-OpenWYD/pull/446)) | bug | Os matchers de combinação recusam índice ≥ 5000 (`world.MaxItem` é o tamanho do pItem[]); a Pedra Misteriosa do Ehre nunca combina | ❌ EH-04 | [030](../findings/030-ehre-pedra-misteriosa-indice.md) |
+| [#438](https://github.com/Jean1dev/w2pp-OpenWYD/issues/438) (PR [#440](https://github.com/Jean1dev/w2pp-OpenWYD/pull/440)) | bug | Troca de alma do Ehre em ordem não reconhecida zera a alma | ❌ EH-13 | [031](../findings/031-ehre-troca-de-alma-zera.md) |
+| [#443](https://github.com/Jean1dev/w2pp-OpenWYD/issues/443) (PR [#444](https://github.com/Jean1dev/w2pp-OpenWYD/pull/444)) | bug | Trajes 4150–4188 não ganham os 30 dias e nada vence com o personagem online (sem a varredura de 120 s) | ❌ EX-03, EX-04, EX-05 | [032](../findings/032-trajes-nao-expiram.md) |
 | [~~#410~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410) corrigida no #426 | enhancement (reaberta depois do #415) | A Pedra Misteriosa 4148 já salva a coluna `class` (reteste de 2026-10-26, 12:53–12:54 UTC: SC-08/09 ✅). Falta só verificar o caminho com o Kefra derrotado | ⏸️ SC-14, SC-15 | [023](../findings/023-sub-celestial-ausente.md) |
 
 **⏸️ bloqueados pelo estado do mundo:** SC-14 e SC-15 (`/kefra` e o portal do Deserto com o Kefra derrotado). O Kefra está vivo; o estado fica em `kefra_state`, é global, o tmServer só lê no boot e ele mexe no EXP de todos, então não se semeia pelo banco. O `precheck` do caso marca ⏸️ enquanto o Kefra estiver vivo.
