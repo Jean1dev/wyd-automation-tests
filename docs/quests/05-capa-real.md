@@ -73,6 +73,8 @@ A partir do nível 255, o mesmo Rei troca a capa sem borda pela capa com borda.
 | CR-11 | Borda pelo emblema | com 545, exibido 256, 4081 no Equip[13] | confirm 1 | 545 → 543; o emblema some | feliz |
 | CR-12 | Pagamento em safiras | sem emblema, com safiras ≥ preço | confirm 1 | as safiras somem (o 4131 conta 10 e é consumido inteiro); recebe a capa | feliz |
 | CR-13 | Mortal acima de 254 no Guarda | exibido 255 | `MSG_Quest` no Guarda_Real | recusa | controle |
+| CR-14 | Líder de guilda recebe a capa | exibido 220, 4081 no Equip[13], clan 0; líder (guild_level 9) de uma guilda clan 8, Fama 123 (semeada) | `MSG_Quest` no Rei_Harabard, confirm 1 | recebe a 545; a guilda passa a clan 7 e a Fama fica (só o ramo Celestial zera: `_MSG_Quest.cpp:954-971`, `:1098-1114`) | feliz |
+| CR-15 | Membro comum recebe a capa | o mesmo com guild_level 1 | `MSG_Quest` no Rei_Harabard, confirm 1 | recebe a 545; a guilda fica clan 8, Fama 123 | controle |
 
 ## Viabilidade do bot
 
@@ -138,3 +140,12 @@ Reteste no Railway depois do [w2pp-OpenWYD#411](https://github.com/Jean1dev/w2pp
 | CR-11 | ✅ 545 → 543 pelo 4081, clan 7 | [~~#399~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/399) corrigida |
 | CR-12 | ✅ 1 × 4131 para o preço 9, a 545 sai | [~~#400~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/400) corrigida (falta o Clan por guilda) |
 | CR-13 | ✅ |  |
+
+## Situação (2026-12-04): CR-14 e CR-15
+
+Casos novos para o Clan da guilda do líder ([w2pp-OpenWYD#449](https://github.com/Jean1dev/w2pp-OpenWYD/issues/449), corrigido no [#452](https://github.com/Jean1dev/w2pp-OpenWYD/pull/452)). A guilda é semeada no banco (id livre em 60000–65535) e apagada no fim do caso, com o personagem fora do mundo. Deploy `f0f79bf7`, 19:07–19:09 UTC (`reports/2026-12-04T19-07-15-281Z-quest-05` e seguinte):
+
+| ID | Resultado | Issue |
+|---|---|---|
+| CR-14 | ✅ capa 545 pelo 4081; guilda clan 8 → 7, Fama 123 → 123 | [~~#449~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/449) corrigida no #452 |
+| CR-15 | ✅ capa 545 pelo 4081; guilda fica clan 8, Fama 123 | |

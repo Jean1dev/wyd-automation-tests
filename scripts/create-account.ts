@@ -12,6 +12,7 @@
 //      npm run account:create -- --bm       # conta dos cenários de skills do BeastMaster (WYD_ACCOUNT_BM/WYD_PASSWORD_BM)
 //      npm run account:create -- --ht       # conta dos cenários de skills da Huntress (WYD_ACCOUNT_HT/WYD_PASSWORD_HT)
 //      npm run account:create -- --tk       # conta dos cenários de skills do TransKnight (WYD_ACCOUNT_TK/WYD_PASSWORD_TK)
+//      npm run account:create -- --gm       # conta de GM (WYD_ACCOUNT_GM/WYD_PASSWORD_GM) do npm run gm:kefra; a role vem do banco
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DEFAULT_PORTAL, mask, randomFrom, signupAccount, SignupError } from '../src/bot/account.ts';
@@ -21,7 +22,7 @@ const ENV = resolve(ROOT, '.env');
 
 const i = process.argv.indexOf('--portal');
 const portal = i >= 0 ? process.argv[i + 1] : DEFAULT_PORTAL;
-const sfx = process.argv.includes('--second') ? '_B' : process.argv.includes('--arch') ? '_ARCH' : process.argv.includes('--foema') ? '_FOEMA' : process.argv.includes('--bm') ? '_BM' : process.argv.includes('--ht') ? '_HT' : process.argv.includes('--tk') ? '_TK' : '';
+const sfx = process.argv.includes('--second') ? '_B' : process.argv.includes('--arch') ? '_ARCH' : process.argv.includes('--foema') ? '_FOEMA' : process.argv.includes('--bm') ? '_BM' : process.argv.includes('--ht') ? '_HT' : process.argv.includes('--tk') ? '_TK' : process.argv.includes('--gm') ? '_GM' : '';
 
 if (!existsSync(ENV)) copyFileSync(resolve(ROOT, '.env.example'), ENV);
 const current = Object.fromEntries(

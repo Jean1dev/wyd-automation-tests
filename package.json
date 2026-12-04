@@ -13,6 +13,7 @@
     "test:watch": "vitest",
     "zone:extract": "tsx scripts/extract-newbie-zone.ts",
     "account:create": "tsx scripts/create-account.ts",
+    "gm:kefra": "tsx scripts/gm-kefra.ts",
     "scenario:training-field": "tsx src/scenarios/trainingFieldLv35.ts",
     "scenario:coveiro": "tsx src/scenarios/coveiroQuest.ts",
     "scenario:trade": "tsx src/scenarios/playerTrade.ts",

@@ -184,6 +184,37 @@ function kingTrade(k: KingTalk, want: { capa: number; emblema: number; sapphires
   };
 }
 
+// ---------------------------------------------------------------- guilda (CR-14/15)
+
+/** Guilda semeada: Akelonia (8), para a troca para Hekalotia (7) aparecer no banco. */
+const GUILD_CLAN = 8;
+const GUILD_FAME = 123;
+
+/**
+ * Semeia a guilda com o personagem no guild_level dado, compra a capa pelo emblema no Rei_Harabard e
+ * confere a capa e a guilda no banco; no fim apaga a guilda (o tmServer só lê guildas no boot).
+ */
+async function guildCase(ctx: CaseCtx, level: number, want: { clan: number; fame: number }) {
+  let gid = 0;
+  await ctx.reseed(async (db, n) => { gid = await db.seedGuild(n, { clan: GUILD_CLAN, fame: GUILD_FAME, level }); });
+  try {
+    const before = await ctx.query((db) => db.guildById(gid));
+    const k = await talkKing(ctx, NPC.reiHarabard, 1);
+    const r = kingTrade(k, { emblema: 0, capa: ITEM.mantoHekalotia, sapphires: 0 });
+    const after = await ctx.query((db) => db.guildById(gid));
+    const guildOk = after?.clan === want.clan && after?.fame === want.fame;
+    const g = (x?: { clan: number; fame: number }) => (x ? `clan ${x.clan}, fama ${x.fame}` : 'sem guilda');
+    return {
+      pass: r.pass && guildOk,
+      evidence: { ...kingEvidence(k), guild: { id: gid, level, before, after, want } },
+      note: `guild_level ${level}, guilda ${gid} ${g(before)} → ${g(after)} (esperado ${g(want)}); capa: ${r.note}`,
+    };
+  } finally {
+    // Pelo reseed: com o personagem fora do mundo, senão o save do logout grava o guild_id de volta.
+    await ctx.reseed((db) => db.dropGuild(gid));
+  }
+}
+
 // ---------------------------------------------------------------- caça do emblema (CR-03)
 
 interface Hunt {
@@ -405,6 +436,24 @@ const quest: QuestSpec = {
           note: `${k.before.sapphires / 10} × 4131 (valor ${k.before.sapphires}, preço ${k.price.hekalotia}): ${r.note}. Com ${exact.before.sapphires} × 697 (exato): ${ex.pass ? 'entrega' : 'não entrega'} — ${ex.note}`,
         };
       },
+    },
+    {
+      id: 'CR-14',
+      title: 'Líder de guilda recebe a capa',
+      type: 'feliz',
+      // Líder (guild_level 9) de uma guilda de Akelonia (clan 8, Fama 123), Mortal exibido 220 com o 4081 e
+      // clan 0: o legado grava o reino na guilda (GuildInfo.Clan = 7) e, no ramo Mortal/Arch, mantém a Fama
+      // (_MSG_Quest.cpp:1098-1114; só o ramo Celestial zera, :954-971). Go: w2pp-OpenWYD#449/#452.
+      seed: async (db, n) => { await char(db, n, KING_LEVEL.cape); await putEmblem(db, n); },
+      run: async (ctx) => guildCase(ctx, 9, { clan: 7, fame: GUILD_FAME }),
+    },
+    {
+      id: 'CR-15',
+      title: 'Membro comum recebe a capa',
+      type: 'controle',
+      // O mesmo com guild_level 1: a capa sai, a guilda fica como estava.
+      seed: async (db, n) => { await char(db, n, KING_LEVEL.cape); await putEmblem(db, n); },
+      run: async (ctx) => guildCase(ctx, 1, { clan: GUILD_CLAN, fame: GUILD_FAME }),
     },
     {
       id: 'CR-13',

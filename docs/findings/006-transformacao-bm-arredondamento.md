@@ -1,6 +1,6 @@
 # 006 — Transformação do BM (Lobisomem) e Assalto do TK arredondam o desconto diferente do legado
 
-**Status:** corrigido pelo [#415](https://github.com/Jean1dev/w2pp-OpenWYD/pull/415) no BM (Lobisomem) e no TK (Assalto), os dois retestados em 2026-10-26 (ver abaixo). Sobra um desvio de ±1 no HP máximo pela ordem do EF_HPADD, no Astaroth e no Titã do BM e no Assalto do TK: issue [Jean1dev/w2pp-OpenWYD#430](https://github.com/Jean1dev/w2pp-OpenWYD/issues/430). Confirmado no Railway em 2026-10-17 (execução `reports/2026-10-17T19-39-11-741Z-bm-transform`).
+**Status:** corrigido. O [#415](https://github.com/Jean1dev/w2pp-OpenWYD/pull/415) corrigiu o arredondamento (Lobisomem e Assalto, reteste de 2026-10-26) e o [#436](https://github.com/Jean1dev/w2pp-OpenWYD/pull/436) ([~~#430~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/430)) a ordem do EF_HPADD: reteste de 2026-12-04 com o deploy `2cf636d6`, Astaroth, Titã e Assalto com o HP máximo do legado ([wyd-automation-tests#19](https://github.com/Jean1dev/wyd-automation-tests/issues/19)).
 **Issue:** [Jean1dev/w2pp-OpenWYD#394](https://github.com/Jean1dev/w2pp-OpenWYD/issues/394)
 **Cenário:** `npm run scenario:bm-transformacao -- --skill 64,65`
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `d896ae2f`)
@@ -94,3 +94,16 @@ O TK novo também tem +5% de EF_HPADD no equipamento inicial: Armadura de Couro 
 ## Como verificar
 
 `npm run scenario:bm-transformacao -- --skill 64,65`: as verificações `acExact` e `maxHpExact` comparam com o `X×multi/100` do legado.
+
+## Reteste (2026-12-04): corrigido pelo #436
+
+Deploy `2cf636d6` (16:37 UTC), que inclui o [#436](https://github.com/Jean1dev/w2pp-OpenWYD/pull/436). BM e TK novos, `--fresh --until-done`:
+
+| UTC | Caso | Antes | Legado | Recebido |
+|---|---|---|---|---|
+| 17:59:43 | BM 68 Astaroth | 382 | 412 | ✅ 412 |
+| 18:05:21 | BM 69 Asas do Inferno (Astaroth refeito) | 425 | 480 | ✅ 480 |
+| 18:10:56 | BM 70 Titã | 565 | 638 | ✅ 638 |
+| 17:59:11 | TK 11 Assalto (`--skill 11`, exibido 220) | 1158 | 1042 | ✅ 1042 |
+
+Lobisomem (110; 161 com o Coração de Lobo) e Homem-Urso (254; 347 com o Escudo do Tormento) também batem. Relatórios: `reports/2026-12-04T17-45-44-107Z-bm-transform`, `reports/2026-12-04T17-45-44-409Z-tk-tree2` e `reports/2026-12-04T17-58-36-644Z-tk-tree2`.
