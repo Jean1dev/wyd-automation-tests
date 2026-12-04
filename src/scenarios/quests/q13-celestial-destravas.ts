@@ -14,6 +14,8 @@ import { fight } from '../../bot/combat.ts';
 import { walkPath, walkTo } from '../../bot/movement.ts';
 import { reviveAfterDeath } from '../../bot/survival.ts';
 import { griffTravel, isInArmia, returnToArmia } from '../../bot/travel.ts';
+import type { NpcSpec } from '../../bot/npc.ts';
+import { castSkill, learnSkill, NOTICE, noticeName, openSkillShop, type CastResult, type LearnAttempt } from '../../bot/skills.ts';
 import { dist, sleep } from '../../bot/util.ts';
 import { CLASS_MASTER, type Db, type SeedItem } from '../../db/seed.ts';
 import { Op } from '../../protocol/opcodes.ts';
@@ -23,6 +25,8 @@ import {
   CEL_SEED, celExp, celLevel, CHAOS_ORC, EF_AC, EF_HP, EQUIP_SLOT, FURY_FAME, HUNT_GEAR, type HuntSpot, ITEM, LV40_RECIPE,
   RESET_EXP, SUB_ADDS,
 } from '../../world/quests/13-celestial-destravas.ts';
+import { SOUL_BIT } from '../../world/quests/12-celestial.ts';
+import { BEASTMASTER, BM_MAGIC, BM_MASTER, FOEMA, FOEMA_MASTER, learnBit, manaCost, SPECIAL_MAGIC, type SkillDef } from '../../world/skillTrees.ts';
 import { effValue } from './helpers.ts';
 import type { CaseCtx, CaseResult, QuestSpec } from './runner.ts';
 
@@ -266,6 +270,111 @@ function furyRefused(s: Step): CaseResult {
 const furyGone = (s: Step) => at(s.after, FURY_SLOT) !== ITEM.pedraFuria;
 const famePaid = (s: Step) => s.after.fame === s.before.fame - FURY_FAME;
 
+// ---------------------------------------------------------------- skills depois da evolução (#16, w2pp-OpenWYD#439/#441)
+
+/**
+ * Skills com nível exigido no ItemList (Lvl.Str.Int.Dex.Con; Int/Dex/Con = Special[1..3]). O legado só cobra o nível
+ * de Mortal e Arch (_MSG_ApplyBonus.cpp:192) e, no Celestial, compara o custo com 1500 fixos (:144-147).
+ */
+const skillDef = (tree: { skills: SkillDef[] }, id: number) => tree.skills.find((k) => k.id === id)!;
+/** 5053 Proteção Elemental do BM: ItemList 81.0.81.0.0 (nível 81, Special[1] ≥ 81), buff em si mesmo (affect 25). */
+const BM_SKILL = { def: skillDef(BM_MAGIC, 53), tree: 1, master: BM_MASTER };
+/** 5045 Toque de Athena da Foema: ItemList 76.0.0.0.76 (nível 76, Special[3] ≥ 76), buff em si mesma (affect 15). */
+const FM_SKILL = { def: skillDef(SPECIAL_MAGIC, 45), tree: 3, master: FOEMA_MASTER };
+type LearnSkill = typeof BM_SKILL;
+
+interface LearnerSeed {
+  classMaster: number;
+  level: number;
+  /** Special[0..3] (coluna `special`, a BaseSpecial). */
+  special: [number, number, number, number];
+}
+
+/** Recém-evoluído: Learn só com o bit 30 da Alma (como a conversão deixa), SkillBonus 0, MP para o buff. */
+async function seedLearner(db: Db, name: string, s: LearnerSeed): Promise<void> {
+  const celestial = s.classMaster !== CLASS_MASTER.MORTAL;
+  await db.setCharacter(name, {
+    ...CEL_SEED, int: 400, max_mp: 5000, mp: 5000,
+    level: s.level, exp: celestial ? celExp(s.level) : 0, class_master: s.classMaster,
+    learned_skill: celestial ? SOUL_BIT : 0, skill_bonus: 0, special_bonus: 0,
+    celestial_lv40: 0, celestial_lv90: 0, celestial_circle: 0, fame: 0, clan: 0,
+  });
+  await db.setSpecial(name, s.special);
+}
+
+const special = (k: LearnSkill, need: number): [number, number, number, number] => {
+  const sp: [number, number, number, number] = [0, 0, 0, 0];
+  sp[k.tree] = need;
+  return sp;
+};
+
+interface LearnRow { classMaster: number; level: number; learned: number; skillBonus: number; special: number[] }
+
+const learnRow = (ctx: CaseCtx): Promise<LearnRow> => ctx.query(async (db, ch) => {
+  const r = await db.character(ch);
+  return { classMaster: Number(r.class_master), level: Number(r.level), learned: Number(r.learned_skill), skillBonus: Number(r.skill_bonus), special: await db.special(ch) };
+});
+
+const hex = (n: number) => `0x${(n >>> 0).toString(16)}`;
+const fmtL = (r: LearnRow) => `master ${r.classMaster} nível ${r.level} Learn ${hex(r.learned)} SkillBonus ${r.skillBonus} Special [${r.special.join(',')}]`;
+const fmtLearn = (a: LearnAttempt) => `${a.t}: Learn ${hex(a.learnBefore)}→${hex(a.learnAfter)}, SkillBonus ${a.skillBonusBefore}→${a.skillBonusAfter}, `
+  + `Special ${a.special}, avisos ${a.notices.map(noticeName).join(',') || 'nenhum'}`;
+
+interface LearnRun { before: LearnRow; client: { level: number; skillBonus: number; special: number[] }; attempt: LearnAttempt; after: LearnRow; relogLearn: number; cast?: CastResult & { mpNeeded: number; affect: boolean } }
+
+/** Abre o mestre, pede a skill (MSG_ApplyBonus 2), reloga, lê o banco e, se aprendeu, conjura o buff em si. */
+async function learnAtMaster(ctx: CaseCtx, k: LearnSkill): Promise<LearnRun> {
+  const before = await learnRow(ctx);
+  const me0 = ctx.c.self!;
+  const client = { level: me0.level, skillBonus: me0.skillBonus, special: [...me0.special] };
+  const shop = await openSkillShop(ctx.c, k.master);
+  const attempt = await learnSkill(ctx.c, ctx.log, shop.npcId, k.def.id);
+  await ctx.relog();
+  const after = await learnRow(ctx);
+  const me = ctx.c.self!;
+  const r: LearnRun = { before, client, attempt, after, relogLearn: me.learn };
+  if ((me.learn & learnBit(k.def.id)) !== 0) {
+    await sleep(1500);
+    const mpNeeded = manaCost(k.def.mana, me.special[k.tree] ?? 0);
+    const cast = await castSkill(ctx.c, ctx.log, k.def.id, 'self');
+    const affect = cast.affects.filter((a) => a.targetId === me.clientId).some((a) => a.affects.some((x) => x.type === k.def.affect!.type));
+    r.cast = { ...cast, mpNeeded, affect };
+  }
+  ctx.log.info('aprender no mestre', r as unknown as Record<string, unknown>);
+  return r;
+}
+
+const fmtCast = (c?: LearnRun['cast']) => (c
+  ? `cast ${c.t}: ${c.echo ? `eco MP ${c.mpBefore}→${c.echo.currentMp} (esperado −${c.mpNeeded})` : 'sem eco'}, affect ${c.affect ? 'sim' : 'não'}${c.notices.length ? `, avisos ${c.notices.join(',')}` : ''}`
+  : 'sem cast (bit ausente depois do relog)');
+const noteLearn = (k: LearnSkill, r: LearnRun) => `skill ${k.def.id} ${k.def.name} (item ${5000 + k.def.id}, nível ${k.def.reqLevel}, Special[${k.tree}] ${k.def.reqSpecial}); `
+  + `cliente antes: nível ${r.client.level} SkillBonus ${r.client.skillBonus} Special [${r.client.special.join(',')}]; aprender ${fmtLearn(r.attempt)}; `
+  + `banco ${fmtL(r.before)} → ${fmtL(r.after)}; Learn no relog ${hex(r.relogLearn)}; ${fmtCast(r.cast)}`;
+
+/** Feliz: o bit aparece (só ele), persiste no relog, a Alma fica e o buff sai com o MP cobrado. */
+async function learnHappy(ctx: CaseCtx, k: LearnSkill): Promise<CaseResult> {
+  const r = await learnAtMaster(ctx, k);
+  const bit = learnBit(k.def.id);
+  const checks = {
+    learned: r.attempt.learned && r.attempt.notices.length === 0,
+    dbOnlyThisBit: (r.after.learned ^ r.before.learned) === bit,
+    soulKept: (r.after.learned & SOUL_BIT) !== 0,
+    relogLearn: (r.relogLearn & bit) !== 0,
+    castEcho: !!r.cast?.echo && r.cast.mpSpent === r.cast.mpNeeded,
+    castAffect: !!r.cast?.affect,
+  };
+  const failed = Object.entries(checks).filter(([, v]) => !v).map(([n]) => n);
+  return { pass: !failed.length, evidence: { ...r, checks }, note: `${failed.length ? `falhou ${failed.join(', ')}; ` : ''}${noteLearn(k, r)}` };
+}
+
+/** Controle/borda: recusa com reqNotMet, Learn igual no cliente e no banco. */
+async function learnRefused(ctx: CaseCtx, k: LearnSkill): Promise<CaseResult> {
+  const r = await learnAtMaster(ctx, k);
+  const pass = !r.attempt.learned && r.attempt.learnAfter === r.attempt.learnBefore && r.attempt.notices.includes(NOTICE.reqNotMet)
+    && r.after.learned === r.before.learned && (r.relogLearn & learnBit(k.def.id)) === 0;
+  return { pass, evidence: { ...r }, note: `esperado: recusa reqNotMet sem mexer no Learn; ${noteLearn(k, r)}` };
+}
+
 // ---------------------------------------------------------------- casos
 
 const CEL40 = { lv40: 1 } as const;
@@ -422,6 +531,40 @@ const quest: QuestSpec = {
           note: `esperado no Equip[1] EF_AC ${want.ac} e EF_HP ${want.hp} e Add120 1; ${noteH(hunt)}; diadema no cliente [${liveEff.map(([e, v]) => `${e}:${v}`).join(',')}]; banco ${fmtS(before)} → ${fmtS(after)}`,
         };
       },
+    },
+    {
+      id: 'CL-11',
+      title: 'BM Celestial aprende skill com nível exigido',
+      type: 'feliz',
+      charClass: BEASTMASTER,
+      // Celestial recém-evoluído (nível 0) com Special[1] 81: o nível 81 da 5053 não vale fora de Mortal/Arch.
+      seed: (db, ch) => seedLearner(db, ch, { classMaster: CLASS_MASTER.CELESTIAL, level: 0, special: special(BM_SKILL, BM_SKILL.def.reqSpecial) }),
+      run: (ctx) => learnHappy(ctx, BM_SKILL),
+    },
+    {
+      id: 'CL-12',
+      title: 'Foema Celestial aprende skill com nível exigido',
+      type: 'feliz',
+      charClass: FOEMA,
+      seed: (db, ch) => seedLearner(db, ch, { classMaster: CLASS_MASTER.CELESTIAL, level: 0, special: special(FM_SKILL, FM_SKILL.def.reqSpecial) }),
+      run: (ctx) => learnHappy(ctx, FM_SKILL),
+    },
+    {
+      id: 'CL-13',
+      title: 'BM Mortal abaixo do nível da skill',
+      type: 'controle',
+      charClass: BEASTMASTER,
+      // Mortal armazenado 80 (< 81) com pontos (240) e maestria: o nível ainda vale.
+      seed: (db, ch) => seedLearner(db, ch, { classMaster: CLASS_MASTER.MORTAL, level: BM_SKILL.def.reqLevel - 1, special: special(BM_SKILL, BM_SKILL.def.reqSpecial) }),
+      run: (ctx) => learnRefused(ctx, BM_SKILL),
+    },
+    {
+      id: 'CL-14',
+      title: 'BM Celestial sem a maestria',
+      type: 'borda',
+      charClass: BEASTMASTER,
+      seed: (db, ch) => seedLearner(db, ch, { classMaster: CLASS_MASTER.CELESTIAL, level: 0, special: special(BM_SKILL, BM_SKILL.def.reqSpecial - 1) }),
+      run: (ctx) => learnRefused(ctx, BM_SKILL),
     },
   ],
 };

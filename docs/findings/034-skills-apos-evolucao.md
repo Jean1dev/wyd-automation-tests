@@ -1,8 +1,8 @@
 # 034 — BM/FM: skills que não dá para aprender depois da evolução
 
-**Situação (2026-12-04): correção mergeada no #441 (deploy `b37eef5a`).** A regressão do Mortal passa: `npm run scenario:bm-magia` (`reports/2026-12-04T13-41-00-926Z-bm-magic`, 17 min) e `npm run scenario:foema-black` (`reports/2026-12-04T13-41-00-925Z-foema-black-magic`, 15,9 min). Ainda não há caso no jogo em que um Celestial aprenda uma skill; a correção está coberta só pelos testes unitários do servidor.
+**Situação (2026-12-04): correção mergeada no #441 (deploy `b37eef5a`).** A regressão do Mortal passa: `npm run scenario:bm-magia` (`reports/2026-12-04T13-41-00-926Z-bm-magic`, 17 min) e `npm run scenario:foema-black` (`reports/2026-12-04T13-41-00-925Z-foema-black-magic`, 15,9 min). No jogo, a quest 13 CL-11…CL-14 (`reports/2026-12-04T16-12-51-112Z-quest-13`) confirma a correção: BM e Foema Celestiais de nível 0 aprendem a 5053 e a 5045 e conjuram depois do relog; o Mortal abaixo do nível e o Celestial sem maestria são recusados.
 
-**Status:** corrigido (sem caso no jogo para o Celestial).
+**Status:** corrigido (verificado no jogo: quest 13 CL-11…CL-14).
 **Issue:** [Jean1dev/w2pp-OpenWYD#439](https://github.com/Jean1dev/w2pp-OpenWYD/issues/439), correção [#441](https://github.com/Jean1dev/w2pp-OpenWYD/pull/441)
 **Origem:** report de jogador [#16](https://github.com/Jean1dev/wyd-automation-tests/issues/16) ("BM/FM: pontos de skill's; pontos de habilidade das skills, não dá usar")
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `0a54fd1a`)
@@ -26,4 +26,4 @@ O #441 ignora o nível exigido fora de Mortal/Arch, usa os 1500 para os Celestia
 
 ## Como verificar
 
-`npm run quest -- 13` e `npm run quest -- 14` (Celestial e Sub-Celestial) e, para a regressão do Mortal, `npm run scenario:bm-magia` e `npm run scenario:foema-black`.
+`npm run quest -- 13 --case CL-11 --case CL-12 --case CL-13 --case CL-14`, `npm run quest -- 14` (Celestial e Sub-Celestial) e, para a regressão do Mortal, `npm run scenario:bm-magia` e `npm run scenario:foema-black`.

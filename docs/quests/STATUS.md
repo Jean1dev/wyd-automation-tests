@@ -20,12 +20,12 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | [10](#10) | Destravas do Arch: Lindy 355/370 e Cristais | 14 | 14 | 0 | 0 | 0 |
 | [11](#11) | Alma do Mortal (Kibita) | 7 | 7 | 0 | 0 | 0 |
 | [12](#12) | Pedra Ideal e Arch → Celestial | 9 | 9 | 0 | 0 | 0 |
-| [13](#13) | Destravas do Celestial: Lv40, Lv90, Arcana, Reset e os adds do Sub-Celestial | 10 | 10 | 0 | 0 | 0 |
+| [13](#13) | Destravas do Celestial: Lv40, Lv90, Arcana, Reset e os adds do Sub-Celestial | 14 | 14 | 0 | 0 | 0 |
 | [14](#14) | Sub-Celestial e troca de subclasse (Urnammu) | 15 | 13 | 0 | 2 | 0 |
 | [15](#15) | PvP em Armia e duelo 1x1 | 20 | 20 | 0 | 0 | 0 |
 | [16](#16) | Combinações do Ehre | 13 | 13 | 0 | 0 | 0 |
 | [17](#17) | Expiração de trajes | 5 | 5 | 0 | 0 | 0 |
-| | **Total** | **190** | **188** | **0** | **2** | **0** |
+| | **Total** | **194** | **192** | **0** | **2** | **0** |
 
 <a id="01"></a>
 ## 01 — Novato: os quatro treinadores do Campo de Treino
@@ -267,6 +267,10 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | CL-08 | Reset | feliz | ✅ | [~~#408~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/408) corrigida no #411 | 2026-12-04: (14:54 UTC, deploy b37eef5a com #440–#446) reteste/regressão passa: botão direito na 3020 (2026-12-04T14:53:54.828Z): sem CombineComplete, "Você concluiu a Quest Reset Celestial.", SendItem [27:0]; banco master 3 nível 199 exp 4030000000 Lv40 1 Lv90 1 Circle 1 Reset 0 Add120 0 Fame 600 Equip[1] 3507 [0:0,0:0,0:0] inv(quest)… |
 | CL-09 | Comandos que pulam quest | borda | ✅ |  | 2026-12-04: (14:54 UTC, deploy b37eef5a com #440–#446) reteste/regressão passa: Go grava sem receita, como o legado (não usar nos cenários); /destravar40 (2026-12-04T14:54:13.788Z): CombineComplete 1, sem SendItem; banco master 3 nível 39 exp 780000000 Lv40 0 Lv90 0 Circle 0 Reset 0 Add120 0 Fame 0 Equip[1] 0 inv(quest) [nada] → master… |
 | CL-10 | Adds do Sub | feliz | ✅ | [~~#409~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/409) corrigida no #411 | 2026-12-04: (14:55 UTC, deploy b37eef5a com #440–#446) reteste/regressão passa: esperado no Equip[1] EF_AC 30 e EF_HP 40 e Add120 1; caça 0.7 min, 1 kills, 0 mortes; cliente nível 119→120, exp 2399999999→2400000080 (1º kill 2026-12-04T14:55:17.583Z ChaosOrc__); diadema no cliente [0:0,3:30,4:40]; banco master 5 nível 119 exp 2399999999… |
+| CL-11 | BM Celestial aprende skill com nível exigido | feliz | ✅ | [~~w2pp-OpenWYD#439~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/439) corrigida no #441; report [#16](https://github.com/Jean1dev/wyd-automation-tests/issues/16) | 2026-12-04: (16:13 UTC, deploy b37eef5a) 5053 Proteção Elemental (nível 81, Special[1] 81) num Celestial nível 0 com Special[1] 81: Learn 0x40000000→0x40000020 sem aviso, SkillBonus 1500→1422; banco Learn 0x40000020 depois do relog; cast em si mesmo depois do relog: eco MP 5030→4883 (−147, o esperado) e affect 25 |
+| CL-12 | Foema Celestial aprende skill com nível exigido | feliz | ✅ | [~~w2pp-OpenWYD#439~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/439) corrigida no #441; report [#16](https://github.com/Jean1dev/wyd-automation-tests/issues/16) | 2026-12-04: (16:13 UTC, deploy b37eef5a) 5045 Toque de Athena (nível 76, Special[3] 76) num Celestial nível 0 com Special[3] 76: Learn 0x40000000→0x40200000 sem aviso, SkillBonus 1500→1428; banco Learn 0x40200000 depois do relog; cast depois do relog: eco MP 5030→4895 (−135, o esperado) e affect 15 |
+| CL-13 | BM Mortal abaixo do nível da skill | controle | ✅ |  | 2026-12-04: (16:13 UTC, deploy b37eef5a) Mortal armazenado 80 com SkillBonus 240 e Special[1] 81 pede a 5053 (nível 81): reqNotMet, Learn 0x0→0x0 no cliente e no banco depois do relog |
+| CL-14 | BM Celestial sem a maestria | borda | ✅ |  | 2026-12-04: (16:14 UTC, deploy b37eef5a) Celestial nível 0 com Special[1] 80 pede a 5053 (Special[1] 81): reqNotMet, Learn 0x40000000 igual no cliente e no banco depois do relog |
 
 <a id="14"></a>
 ## 14 — Sub-Celestial e troca de subclasse (Urnammu)
