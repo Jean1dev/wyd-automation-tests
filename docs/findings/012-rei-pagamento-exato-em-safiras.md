@@ -1,5 +1,7 @@
 **Situação (2026-10-22): parcialmente corrigido em w2pp-OpenWYD#411 (2866b8c), verificado com `npm run quest -- 05`: o pagamento com sobra funciona; o Clan pela guilda do líder não foi portado.**
 
+**Situação (2026-12-04): a pendência virou a [#449](https://github.com/Jean1dev/w2pp-OpenWYD/issues/449) (Clan da guilda do líder e o `Clan` gravado no personagem).**
+
 # 012 — Rei exige pagamento exato em safiras: com sobra, a capa do reino não sai
 
 **Status:** aberto.

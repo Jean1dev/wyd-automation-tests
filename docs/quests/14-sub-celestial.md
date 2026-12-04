@@ -114,5 +114,5 @@ Depois, o Urnammu troca a classe dessa ficha por 2000 de Fama e outra Sephirot.
 | SC-11 | ✅ SendItem calado | |
 | SC-12 | ✅ /kefra → cidade de Kefra | |
 | SC-13 | ✅ portal sem teleporte | |
-| SC-14 | ⏸️ Kefra vivo no mundo | [#410](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410) |
-| SC-15 | ⏸️ Kefra vivo no mundo | [#410](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410) |
+| SC-14 | ⏸️ Kefra vivo no mundo | [#410](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410), [#450](https://github.com/Jean1dev/w2pp-OpenWYD/issues/450) |
+| SC-15 | ⏸️ Kefra vivo no mundo | [#410](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410), [#450](https://github.com/Jean1dev/w2pp-OpenWYD/issues/450) |

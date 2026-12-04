@@ -292,8 +292,8 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | SC-11 | Pedra Misteriosa no Celestial puro | controle | ✅ |  | 2026-12-04: (17:00 UTC, deploy 2cf636d6 com #448) reteste/regressão passa: esperado (legado): SendItem do slot 22 calado; 4148 em (2090,2093) (2026-12-04T16:59:52.766Z): SendItem [22:4148]; banco master 3 classe 0 nível 120 exp 2400000000 celestial_level 0 sub_celestial_level 0 rosto 0 4148×1; ficha 0 —; ficha 1 — → master 3 class… |
 | SC-12 | /kefra com o Kefra vivo | controle | ✅ | [#410](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410) | 2026-12-04: (17:00 UTC, deploy 2cf636d6 com #448) reteste/regressão passa: esperado (legado): (2365..2367,3884..3886) + "O kefra ainda esta vivo, precisa ser derrotado"; /kefra (2090,2093) → (2366,3884) (2026-12-04T17:00:11.154Z), "O kefra ainda esta vivo, precisa ser derrotado" |
 | SC-13 | Portal do Deserto com o Kefra vivo | controle | ✅ | [#410](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410) | 2026-12-04: (17:00 UTC, deploy 2cf636d6 com #448) reteste/regressão passa: esperado (legado): sem teleporte (KefraLive 0); /kefra (2095,2099) → (2366,3886) (2026-12-04T17:00:18.679Z), "O kefra ainda esta vivo, precisa ser derrotado"; portal (2365,3925) → sem teleporte (2026-12-04T17:00:39.261Z) |
-| SC-14 | /kefra com o Kefra derrotado | feliz | ⏸️ | [#410](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410) | 2026-12-04: (17:00 UTC, deploy 2cf636d6 com #448) bloqueado: o Kefra está vivo no mundo (kefra_state); o estado é global, o tmServer só o lê no boot e ele muda o EXP de todos, então não se semeia — roda quando o mundo estiver com o Kefra derrotado |
-| SC-15 | Portal do Deserto com o Kefra derrotado | feliz | ⏸️ | [#410](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410) | 2026-12-04: (17:00 UTC, deploy 2cf636d6 com #448) bloqueado: o Kefra está vivo no mundo (kefra_state); o estado é global, o tmServer só o lê no boot e ele muda o EXP de todos, então não se semeia — roda quando o mundo estiver com o Kefra derrotado |
+| SC-14 | /kefra com o Kefra derrotado | feliz | ⏸️ | [#410](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410), [#450](https://github.com/Jean1dev/w2pp-OpenWYD/issues/450) | 2026-12-04: (17:00 UTC, deploy 2cf636d6 com #448) bloqueado: o Kefra está vivo no mundo (kefra_state); o estado é global, o tmServer só o lê no boot e ele muda o EXP de todos, então não se semeia — roda quando o mundo estiver com o Kefra derrotado |
+| SC-15 | Portal do Deserto com o Kefra derrotado | feliz | ⏸️ | [#410](https://github.com/Jean1dev/w2pp-OpenWYD/issues/410), [#450](https://github.com/Jean1dev/w2pp-OpenWYD/issues/450) | 2026-12-04: (17:00 UTC, deploy 2cf636d6 com #448) bloqueado: o Kefra está vivo no mundo (kefra_state); o estado é global, o tmServer só o lê no boot e ele muda o EXP de todos, então não se semeia — roda quando o mundo estiver com o Kefra derrotado |
 
 <a id="15"></a>
 ## 15 — PvP em Armia e duelo 1x1
@@ -377,7 +377,7 @@ Os casos rodaram pela primeira vez em 2026-10-18 (w2pp-OpenWYD b392705): 95 ✅ 
 - No #425 (deploy `66102a6b`, reteste de 2026-10-25 20:40–20:58 UTC): #420 (PV-02, DU-03), #421 (PV-04/05/06), #422 (PV-08/09) e #424 (DU-02, DU-05…08, DU-10/11; DU-04 só falta o texto da #427). Findings 026–029.
 - No #429 (deploy de 2026-10-26 12:49 UTC; reteste de 2026-10-26 12:57 UTC e regressão da quest 15 de 12:58–13:16 UTC, 20 ✅ de 20): #427 (DU-04, texto 143 na morte do duelo no mapa (1,31)). Finding 029.
 
-A #400 foi fechada, mas o Clan pela guilda do líder não foi portado. Nenhum caso cobre isso ainda.
+A #400 foi fechada, mas o Clan pela guilda do líder não foi portado: [#449](https://github.com/Jean1dev/w2pp-OpenWYD/issues/449). Nenhum caso cobre isso ainda.
 - No #440, #444 e #446 (deploy `b37eef5a`, reteste de 2026-12-04 13:40–13:52 UTC): #438 (EH-13), #443 (EX-03/04/05) e #445 (EH-04). Findings 030–032. No #442 (curva real do Celestial e o GetExpApply): a quest 13 foi ajustada à curva real e passou a caçar ChaosOrc__ (nível 290); reteste 14:49–15:01 UTC com a quest 13 em 10 ✅ e a 14 em 13 ✅ e 2 ⏸️ (finding 033). No #448 (deploy `2cf636d6`, 16:37 UTC: EXP do Celestial ×10 e mínimo de 100% nos mobs fracos), as quests 12 (9 ✅), 13 (14 ✅) e 14 (13 ✅, 2 ⏸️) passam entre 16:37 e 17:00 UTC. Um kill de ChaosOrc__ dá 2.160 de EXP a um Celestial de nível 39 (antes ~95). Regressão na mesma janela do #440–#446: quests 12 (9 ✅) e 14 (13 ✅, 2 ⏸️), e os cenários `bm-magia` e `foema-black` passam.
 
 ## Controles e casos informativos
@@ -398,8 +398,8 @@ Diferenças sem efeito no estado, só anotadas: na segunda Pílula (07) o Go ree
 
 1. **Corrigir no servidor:** salvar a coluna `class` (#410). Depois, `npm run quest -- 14 --case SC-08` e `--case SC-09`.
 2. **Duelo (15):** depois da #427, `npm run quest -- 15 --case DU-04`.
-3. **Kefra derrotado:** SC-14/SC-15 só rodam com o Kefra morto no mundo (matar o boss em grupo, ou um jeito de teste de mudar `kefra_state` com o tmServer recarregando). Rodar `npm run quest -- 14` de novo quando isso existir.
-4. **Casos que faltam:** o Clan pela guilda do líder (#400), quando for portado.
+3. **Kefra derrotado:** SC-14/SC-15 só rodam com o Kefra morto no mundo (matar o boss em grupo, ou um jeito de teste de mudar `kefra_state` com o tmServer recarregando; pedido do comando de GM: [#450](https://github.com/Jean1dev/w2pp-OpenWYD/issues/450)). Rodar `npm run quest -- 14` de novo quando isso existir.
+4. **Casos que faltam:** o Clan pela guilda do líder (#400, agora [#449](https://github.com/Jean1dev/w2pp-OpenWYD/issues/449)), quando for portado.
 5. **Infraestrutura de teste:** o papel do banco aceita só 5 conexões (o tmServer usa 2). Não aninhe `ctx.query` e não mate o runner no meio, porque a conexão fica presa no proxy do Railway.
 6. **Pendências de teste sem issue:**
    - Na Poeira de Fada, o Celestial usaria a curva de exp mortal (`item.go:877`, contra `_MSG_UseItem.cpp:1017`). Isso vem só da leitura do código e não foi medido.
