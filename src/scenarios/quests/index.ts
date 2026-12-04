@@ -18,5 +18,7 @@ export const QUESTS: Record<string, () => Promise<QuestSpec>> = {
   '13': async () => (await import('./q13-celestial-destravas.ts')).default,
   '14': async () => (await import('./q14-sub-celestial.ts')).default,
   '15': async () => (await import('./q15-pvp-duelo.ts')).default,
+  '16': async () => (await import('./q16-ehre.ts')).default,
+  '17': async () => (await import('./q17-expiracao-trajes.ts')).default,
   '90': async () => (await import('./q90-coliseu.ts')).default,
 };

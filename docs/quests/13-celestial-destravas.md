@@ -34,6 +34,10 @@ As runas vêm da **Pista de Runas** (Uxmal), uma quest secundária que fica fora
 | CL-08 | Reset | `Circle` 1, `Reset` < 3 | `MSG_UseItem` na 3020 | Exp −20M; nível recalculado; `Reset` +1 | feliz |
 | CL-09 | Comandos que pulam quest | Celestial exibido 40 sem a receita | `/destravar40` | o legado grava sem checar. O Go grava para o Celestial (`chat.go:452`). Registrar e **não** usar nos cenários | borda |
 | CL-10 | Adds do Sub | Sub-Celestial em BaseScore 119 com diadema | subir para 120 | AC +30, HP +40; `Add120` = 1 | feliz |
+| CL-11 | BM Celestial aprende skill com nível exigido | BM Celestial recém-evoluído: nível 0, Learn só com o bit 30 da Alma, Special[1] 81 | `MSG_ApplyBonus` 2 da 5053 Proteção Elemental (ItemList nível 81, Special[1] 81) no Mestre_Archi | aprende: o nível exigido não vale fora de Mortal/Arch (`_MSG_ApplyBonus.cpp:192`) e o custo é comparado com 1500 (`:144-147`); o bit persiste no relog e o buff sai | feliz |
+| CL-12 | Foema Celestial aprende skill com nível exigido | Foema Celestial nível 0, Special[3] 76 | 5045 Toque de Athena (nível 76, Special[3] 76) no Foema_Ancian | igual ao CL-11 | feliz |
+| CL-13 | BM Mortal abaixo do nível da skill | BM Mortal armazenado 80, pontos e Special[1] 81 | 5053 no Mestre_Archi | recusa (requisito); Learn igual | controle |
+| CL-14 | BM Celestial sem a maestria | BM Celestial nível 0, Special[1] 80 | 5053 no Mestre_Archi | recusa (requisito): a maestria continua valendo no Celestial | borda |
 
 ## Viabilidade do bot
 
@@ -94,3 +98,35 @@ As runas vêm da **Pista de Runas** (Uxmal), uma quest secundária que fica fora
 | CL-08 | ✅ | ~~#408~~ corrigida no #411 |
 | CL-09 | ✅ (registro: o comando pula a quest) | |
 | CL-10 | ✅ | ~~#409~~ corrigida no #411 |
+
+## Situação (2026-12-04)
+
+Depois do w2pp-OpenWYD#442 (main b37eef5a), o servidor usa a curva real do Celestial, a `g_pNextLevel_2` (`level/nextlevel.go` nextLevel2: `c[L] = 20M·L` até o 198, `c[199] = 4.000M`). O kill do Celestial também segue o GetExpApply: ele conta como nível 399, então mob abaixo de ~203 dá 0 de exp. O teste mudou em três pontos:
+
+- **Curva:** `CEL_CURVE` (as 401 posições, copiadas do Go), `celExp(L) = CEL_CURVE[L]` e `celLevel(exp)` em `src/world/quests/13-celestial-destravas.ts`, com teste em `tests/world/celestialCurve.test.ts`. O placeholder antigo semeava 2.219M no 199 e, com a curva real, o Reset recalculava para o 109.
+- **Caça:** os dragões de Azran (nível ~94) não dão mais exp ao Celestial. `huntUntilLevel` agora recebe um `HuntSpot`. O padrão é `CHAOS_ORC`: os ChaosOrc__ do bloco [80] do NPCGener, a leste de Armia, em (2220,2144), a pé, sem Grifo. São nível 290, HP 14520, dano 363 e AC 121, e dão ~80–95 de exp por kill.
+- **Exp semeada:** CL-02 em `c[40] − 1` (com o Lv40 vindo do Odin) e CL-10 em `c[120] − 1`. Basta um kill para subir. O CL-08 confere o nível contra `celLevel(exp − 20M)`.
+
+`npm run quest -- 13 --case CL-02 --case CL-08 --case CL-10`, 14:46–14:49 UTC, report `reports/2026-12-04T14-46-32-908Z-quest-13`: os três ✅.
+
+- CL-02: o Odin acertou na 1ª tentativa. O 1º ChaosOrc subiu o personagem para o 40 (exp 799.999.999 → 800.000.094), confirmado no banco.
+- CL-08: exp 4.030M → 4.010M, fica no 199, `celestial_reset` 1, Fama −500.
+- CL-10: o Sub sobe de 119 para 120 com 1 kill (+81). O diadema ganha EF_AC 30 / EF_HP 40 e `celestial_add120` fica 1.
+
+## Situação (2026-12-04, skills depois da evolução)
+
+Casos novos CL-11…CL-14 para o report de jogador [#16](https://github.com/Jean1dev/wyd-automation-tests/issues/16) (finding 034, w2pp-OpenWYD#439, correção #441). O personagem nasce no banco como Celestial nível 0, com o Learn que a conversão deixa (só o bit 30 da Alma), `skill_bonus` 0 (o servidor deriva os 1500 no login) e a maestria exata da skill na `special`. O bot anda até o mestre da classe, pede a skill por `MSG_ApplyBonus` BonusType 2, reloga, confere o `learned_skill` no banco e conjura o buff em si mesmo.
+
+`npm run quest -- 13 --case CL-11 --case CL-12 --case CL-13 --case CL-14`, 16:12–16:14 UTC, report `reports/2026-12-04T16-12-51-112Z-quest-13`: os quatro ✅.
+
+- CL-11: o BM Celestial aprende a 5053 Proteção Elemental (nível 81, Special[1] 81) no nível 0. O Learn vai de 0x40000000 para 0x40000020 sem aviso e o SkillBonus de 1500 para 1422. Depois do relog o banco tem 0x40000020, e o buff sai com o MP certo (−147) e o affect 25.
+- CL-12: a Foema Celestial aprende a 5045 Toque de Athena (nível 76, Special[3] 76): 0x40000000 → 0x40200000, MP −135 e affect 15 depois do relog.
+- CL-13: o BM Mortal armazenado 80 recebe reqNotMet na 5053, mesmo com pontos e maestria. O nível exigido continua valendo para o Mortal.
+- CL-14: o BM Celestial com Special[1] 80 recebe reqNotMet. A maestria continua valendo no Celestial.
+
+| ID | Resultado | Issue |
+|---|---|---|
+| CL-11 | ✅ | ~~w2pp-OpenWYD#439~~ corrigida no #441 |
+| CL-12 | ✅ | ~~w2pp-OpenWYD#439~~ corrigida no #441 |
+| CL-13 | ✅ | |
+| CL-14 | ✅ | |
