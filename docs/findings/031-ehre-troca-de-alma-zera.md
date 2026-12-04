@@ -1,6 +1,8 @@
 # 031 — Ehre: troca de alma em ordem não reconhecida zera a alma
 
-**Status:** aberto, correção em PR.
+**Situação (2026-12-04): corrigido.** Reteste depois do deploy `b37eef5a` (13:40 UTC) passa: `reports/2026-12-04T13-40-44-519Z-quest-16` e `reports/2026-12-04T13-44-56-799Z-quest-17`.
+
+**Status:** corrigido.
 **Issue:** [Jean1dev/w2pp-OpenWYD#438](https://github.com/Jean1dev/w2pp-OpenWYD/issues/438), correção [#440](https://github.com/Jean1dev/w2pp-OpenWYD/pull/440)
 **Cenário:** `npm run quest -- 16 --case EH-13` ([docs/quests/16-ehre.md](../quests/16-ehre.md)); caso de teste [#15](https://github.com/Jean1dev/wyd-automation-tests/issues/15)
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `0a54fd1a`)

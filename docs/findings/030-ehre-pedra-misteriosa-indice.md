@@ -1,6 +1,8 @@
 # 030 — Ehre: a Pedra Misteriosa nunca combina (índice ≥ 5000 recusado)
 
-**Status:** aberto, correção em PR.
+**Situação (2026-12-04): corrigido.** Reteste depois do deploy `b37eef5a` (13:40 UTC) passa: `reports/2026-12-04T13-40-44-519Z-quest-16` e `reports/2026-12-04T13-44-56-799Z-quest-17`.
+
+**Status:** corrigido.
 **Issue:** [Jean1dev/w2pp-OpenWYD#445](https://github.com/Jean1dev/w2pp-OpenWYD/issues/445), correção [#446](https://github.com/Jean1dev/w2pp-OpenWYD/pull/446)
 **Cenário:** `npm run quest -- 16 --case EH-04` ([docs/quests/16-ehre.md](../quests/16-ehre.md)); caso de teste [#12](https://github.com/Jean1dev/wyd-automation-tests/issues/12)
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `0a54fd1a`)

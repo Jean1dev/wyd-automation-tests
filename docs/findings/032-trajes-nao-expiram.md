@@ -1,6 +1,8 @@
 # 032 — Trajes e montarias com prazo não vencem com o personagem online
 
-**Status:** aberto, correção em PR.
+**Situação (2026-12-04): corrigido.** Reteste depois do deploy `b37eef5a` (13:40 UTC) passa: `reports/2026-12-04T13-40-44-519Z-quest-16` e `reports/2026-12-04T13-44-56-799Z-quest-17`.
+
+**Status:** corrigido.
 **Issue:** [Jean1dev/w2pp-OpenWYD#443](https://github.com/Jean1dev/w2pp-OpenWYD/issues/443), correção [#444](https://github.com/Jean1dev/w2pp-OpenWYD/pull/444)
 **Cenário:** `npm run quest -- 17` ([docs/quests/17-expiracao-trajes.md](../quests/17-expiracao-trajes.md)); caso de teste [#10](https://github.com/Jean1dev/wyd-automation-tests/issues/10)
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `0a54fd1a`)

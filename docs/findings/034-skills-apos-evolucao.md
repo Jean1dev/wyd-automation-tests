@@ -1,6 +1,8 @@
 # 034 — BM/FM: skills que não dá para aprender depois da evolução
 
-**Status:** aberto, correção em PR.
+**Situação (2026-12-04): correção mergeada no #441 (deploy `b37eef5a`).** A regressão do Mortal passa: `npm run scenario:bm-magia` (`reports/2026-12-04T13-41-00-926Z-bm-magic`, 17 min) e `npm run scenario:foema-black` (`reports/2026-12-04T13-41-00-925Z-foema-black-magic`, 15,9 min). Ainda não há caso no jogo em que um Celestial aprenda uma skill; a correção está coberta só pelos testes unitários do servidor.
+
+**Status:** corrigido (sem caso no jogo para o Celestial).
 **Issue:** [Jean1dev/w2pp-OpenWYD#439](https://github.com/Jean1dev/w2pp-OpenWYD/issues/439), correção [#441](https://github.com/Jean1dev/w2pp-OpenWYD/pull/441)
 **Origem:** report de jogador [#16](https://github.com/Jean1dev/wyd-automation-tests/issues/16) ("BM/FM: pontos de skill's; pontos de habilidade das skills, não dá usar")
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `0a54fd1a`)
