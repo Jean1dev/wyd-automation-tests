@@ -6,7 +6,9 @@
 // primeiros vazios). Lv40: MSG_CombineItemOdin com a receita nas posições 0..6 (sem andar até o Odin:
 // nem o legado nem o Go conferem a distância). Pedra da Fúria: MSG_UseItem (botão direito) na 3020.
 // O efeito é conferido no banco depois do relog. "Voltar a ganhar exp" e o level up do Sub são medidos
-// matando um dragão ao norte de Azran (rota do cenário 6): a exp do kill passa pelo applyLevelUps.
+// matando mobs de nível alto (CHAOS_ORC, a leste de Armia): o GetExpApply conta o Celestial como nível 399,
+// então mob abaixo de ~203 (os dragões de Azran, nível ~94) dá 0 de exp. A exp é semeada em limiar − 1 da curva
+// (CEL_CURVE): o 1º kill que der ≥ 1 de exp sobe o nível. A exp do kill passa pelo applyLevelUps.
 import type { GameClient } from '../../client/GameClient.ts';
 import { fight } from '../../bot/combat.ts';
 import { walkPath, walkTo } from '../../bot/movement.ts';
@@ -18,8 +20,8 @@ import { Op } from '../../protocol/opcodes.ts';
 import * as P from '../../protocol/packets.ts';
 import { isInArea } from '../../world/quests/06-terra-mistica.ts';
 import {
-  CEL_SEED, celExp, DRAGON_AREA, DRAGON_MOBS, DRAGON_SPAWNS, EF_AC, EF_HP, EQUIP_SLOT, FURY_FAME, GRIFF_WARP, HUNT_GEAR,
-  ITEM, LV40_RECIPE, RESET_EXP, REST_SPOT, ROUTE_TO_EXPLOR, SUB_ADDS,
+  CEL_SEED, celExp, celLevel, CHAOS_ORC, EF_AC, EF_HP, EQUIP_SLOT, FURY_FAME, HUNT_GEAR, type HuntSpot, ITEM, LV40_RECIPE,
+  RESET_EXP, SUB_ADDS,
 } from '../../world/quests/13-celestial-destravas.ts';
 import { effValue } from './helpers.ts';
 import type { CaseCtx, CaseResult, QuestSpec } from './runner.ts';
@@ -186,7 +188,7 @@ function combineRefused(s: Step): CaseResult {
   return { pass, evidence: { ...s }, note: noteStep(s) };
 }
 
-// ---------------------------------------------------------------- dragão (exp de kill)
+// ---------------------------------------------------------------- caça (exp de kill)
 
 interface Hunt {
   kills: { t: string; mob: string; level: number; exp: number }[];
@@ -198,10 +200,8 @@ interface Hunt {
   expAfter: number;
 }
 
-const inHunt = (c: GameClient) => isInArea(DRAGON_AREA, c.self!.x, c.self!.y);
-
-/** Vai do Jardim dos Deuses até os dragões ao norte de Azran e mata até o nível passar de `level` (ou acabar o tempo). */
-async function huntUntilLevel(ctx: CaseCtx, level: number, untilMs: number): Promise<Hunt> {
+/** Vai até o `spot` (Grifo opcional e rota a pé desde Armia) e mata até o nível passar de `level` (ou acabar o tempo). */
+async function huntUntilLevel(ctx: CaseCtx, level: number, untilMs: number, spot: HuntSpot = CHAOS_ORC): Promise<Hunt> {
   const c = () => ctx.c;
   const t0 = Date.now();
   const me0 = c().self!;
@@ -210,26 +210,26 @@ async function huntUntilLevel(ctx: CaseCtx, level: number, untilMs: number): Pro
     const me = c().self!;
     if (c().isClosed) throw new Error('conexão caiu na caça');
     if (me.hp <= 0) { h.deaths++; await reviveAfterDeath(c(), ctx.log); continue; }
-    if (!inHunt(c())) {
-      if (dist(me.x, me.y, DRAGON_SPAWNS[0].x, DRAGON_SPAWNS[0].y) > 150) {
+    if (!isInArea(spot.area, me.x, me.y)) {
+      if (dist(me.x, me.y, spot.spawns[0].x, spot.spawns[0].y) > 150) {
         if (!isInArmia(me.x, me.y)) await returnToArmia(c(), ctx.log);
-        await griffTravel(c(), ctx.log, GRIFF_WARP.jardimDosDeuses);
-        await walkPath(c(), ROUTE_TO_EXPLOR, { abort: () => me.hp <= 0 });
+        if (spot.griff !== undefined) await griffTravel(c(), ctx.log, spot.griff);
+        await walkPath(c(), spot.route, { abort: () => me.hp <= 0 });
       }
-      await walkTo(c(), DRAGON_SPAWNS[0].x + 4, DRAGON_SPAWNS[0].y + 4, { abort: () => me.hp <= 0 });
+      await walkTo(c(), spot.spawns[0].x, spot.spawns[0].y, { abort: () => me.hp <= 0 });
       continue;
     }
     if (me.hp < me.maxHp * 0.4) {
-      await walkTo(c(), REST_SPOT.x, REST_SPOT.y, { abort: () => me.hp <= 0 });
+      await walkTo(c(), spot.rest.x, spot.rest.y, { abort: () => me.hp <= 0 });
       const r0 = Date.now();
       while (me.hp > 0 && me.hp < me.maxHp * 0.85 && Date.now() - r0 < 60_000) await sleep(2000);
       continue;
     }
     const targets = c().liveMobs()
-      .filter((m) => (DRAGON_MOBS as readonly string[]).includes(m.name) && isInArea(DRAGON_AREA, m.x, m.y))
+      .filter((m) => spot.mobs.includes(m.name) && isInArea(spot.area, m.x, m.y))
       .sort((a, b) => dist(me.x, me.y, a.x, a.y) - dist(me.x, me.y, b.x, b.y));
     if (!targets.length) {
-      const p = DRAGON_SPAWNS[Math.floor(Math.random() * DRAGON_SPAWNS.length)];
+      const p = spot.spawns[Math.floor(Math.random() * spot.spawns.length)];
       await walkTo(c(), p.x, p.y + 1, { abort: () => me.hp <= 0 });
       await sleep(1500);
       continue;
@@ -287,8 +287,8 @@ const quest: QuestSpec = {
       title: 'Lv40',
       type: 'feliz',
       timeoutMs: 30 * 60_000,
-      // Exp já no limiar do 40 (c[40]): travado no 39 sem a destrava; o 1º kill depois dela sobe para o 40.
-      seed: (db, ch) => seedChar(db, ch, { level: 39, exp: celExp(40), carry: RECIPE, equip: { [EQUIP_SLOT.cythera]: { index: ITEM.cytheraPrateada }, ...HUNT_EQUIP } }),
+      // Exp em c[40] − 1: sem a destrava o kill dá 0 (GetExpApply, GetFunc.cpp:1040-1047); depois dela o 1º kill sobe para o 40.
+      seed: (db, ch) => seedChar(db, ch, { level: 39, exp: celExp(40) - 1, carry: RECIPE, equip: { [EQUIP_SLOT.cythera]: { index: ITEM.cytheraPrateada }, ...HUNT_EQUIP } }),
       run: async (ctx) => {
         // g_pOdinRate[4] = 40 %: repete a receita (pelo banco) até 6 vezes.
         const tries: Step[] = [];
@@ -376,9 +376,11 @@ const quest: QuestSpec = {
       type: 'feliz',
       seed: (db, ch) => seedChar(db, ch, { ...CEL200, circle: 1, exp: celExp(199) + 30_000_000, carry: FURY, equip: { [EQUIP_SLOT.cythera]: { index: ITEM.cytheraArcana } } }),
       run: async (ctx) => {
-        // Legado: Exp −20M, nível recalculado (c[199] ≤ exp: fica 199), Fama −500, Reset +1 (celestial_reset).
+        // Legado: Exp −20M, nível recalculado pela g_pNextLevel_2 (c[199] + 10M: fica 199), Fama −500, Reset +1 (celestial_reset).
         const s = await useFury(ctx);
-        const pass = furyGone(s) && famePaid(s) && s.after.exp === s.before.exp - RESET_EXP && s.after.level === 199 && s.after.reset === s.before.reset + 1;
+        const wantLevel = celLevel(s.before.exp - RESET_EXP);
+        const pass = furyGone(s) && famePaid(s) && s.after.exp === s.before.exp - RESET_EXP && s.after.level === wantLevel && wantLevel === 199
+          && s.after.reset === s.before.reset + 1;
         return { pass, evidence: { ...s }, note: noteStep(s) };
       },
     },
@@ -399,9 +401,9 @@ const quest: QuestSpec = {
       title: 'Adds do Sub',
       type: 'feliz',
       timeoutMs: 25 * 60_000,
-      // Sub-Celestial armazenado 119 com a exp já no limiar do 120: o 1º kill sobe para o 120.
+      // Sub-Celestial armazenado 119 com a exp em c[120] − 1: o 1º kill sobe para o 120.
       seed: (db, ch) => seedChar(db, ch, {
-        level: 119, classMaster: CLASS_MASTER.SCELESTIAL, exp: celExp(120), ...CEL40, lv90: 1,
+        level: 119, classMaster: CLASS_MASTER.SCELESTIAL, exp: celExp(120) - 1, ...CEL40, lv90: 1,
         equip: { [EQUIP_SLOT.cythera]: { index: ITEM.cytheraPrateada }, ...HUNT_EQUIP },
       }),
       run: async (ctx) => {

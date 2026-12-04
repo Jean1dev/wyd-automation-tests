@@ -1,6 +1,8 @@
 # 033 — Celestial "não ganha exp": curva placeholder e EXP por kill fora do legado
 
-**Status:** aberto, correção em PR (paridade com o legado; o ritmo final é decisão de design).
+**Situação (2026-12-04): corrigido para a paridade com o legado** no #442 (deploy `b37eef5a`). A quest 13 foi ajustada à curva real e passou a caçar os ChaosOrc__ (nível 290, (2220,2144), ~80–95 de EXP por kill), porque os dragões (nível ~94) não dão EXP a um Celestial, como no legado. Reteste: quest 13 com 10 ✅ (`reports/2026-12-04T14-49-56-021Z-quest-13`) e quest 14 com 13 ✅ e 2 ⏸️. Acelerar o ritmo além do legado continua sendo decisão de balanceamento.
+
+**Status:** corrigido (paridade); ritmo em aberto.
 **Issue:** [Jean1dev/w2pp-OpenWYD#437](https://github.com/Jean1dev/w2pp-OpenWYD/issues/437), correção [#442](https://github.com/Jean1dev/w2pp-OpenWYD/pull/442)
 **Origem:** report de jogador [#17](https://github.com/Jean1dev/wyd-automation-tests/issues/17) ("após virar celestial não ganha xp")
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `0a54fd1a`)
