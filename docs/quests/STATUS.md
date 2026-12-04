@@ -12,7 +12,7 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | [02](#02) | Quest 256: as cinco arenas e os troféus | 14 | 14 | 0 | 0 | 0 |
 | [03](#03) | Capa Verde (Formatura Aprendiz) | 13 | 13 | 0 | 0 | 0 |
 | [04](#04) | Molar do Gárgula | 10 | 10 | 0 | 0 | 0 |
-| [05](#05) | Capa do Reino (azul / vermelha) e a borda | 13 | 13 | 0 | 0 | 0 |
+| [05](#05) | Capa do Reino (azul / vermelha) e a borda | 15 | 15 | 0 | 0 | 0 |
 | [06](#06) | Terra Mística (Defendendo a Terra Mística) | 11 | 11 | 0 | 0 | 0 |
 | [07](#07) | Pílula do Poder Mágico (Conquista do Castelo Orc) | 5 | 5 | 0 | 0 | 0 |
 | [08](#08) | Círculo Divino (Jeffi e Shama) | 7 | 7 | 0 | 0 | 0 |
@@ -25,7 +25,7 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | [15](#15) | PvP em Armia e duelo 1x1 | 20 | 20 | 0 | 0 | 0 |
 | [16](#16) | Combinações do Ehre | 13 | 13 | 0 | 0 | 0 |
 | [17](#17) | Expiração de trajes | 5 | 5 | 0 | 0 | 0 |
-| | **Total** | **194** | **194** | **0** | **0** | **0** |
+| | **Total** | **196** | **196** | **0** | **0** | **0** |
 
 <a id="01"></a>
 ## 01 — Novato: os quatro treinadores do Campo de Treino
@@ -128,6 +128,8 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | CR-11 | Borda pelo emblema | feliz | ✅ | [~~#399~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/399) corrigida no #411 | 2026-10-26 19:11 UTC: 545, exibido 256, 4081 e sem safiras: Equip[13] vazio, Equip[15] 543, clan 7 (banco igual), Bless1 |
 | CR-12 | Pagamento em safiras | feliz | ✅ | [~~#400~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/400) corrigida no #411 | 2026-10-26 19:14 UTC: 2 × 4131 (20 safiras) para o preço 12: as safiras somem (0), Equip[15] 545, clan 7 (banco igual), Bless1 — o Clan pela guilda do líder (pendência do #411) não é coberto |
 | CR-13 | Mortal acima de 254 no Guarda | controle | ✅ | | 2026-10-26 19:17 UTC: Mortal exibido 255: o Guarda_Real recusa (NoticeReqNotMet 15), sem teleporte |
+| CR-14 | Líder de guilda recebe a capa | feliz | ✅ | [~~#449~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/449) corrigida no #452 | 2026-12-04 19:07 UTC: Mortal exibido 220, clan 0, 4081, líder (guild_level 9) de uma guilda semeada clan 8, Fama 123: Equip[15] 545, clan 7 (banco igual), Bless1; guilda clan 8 → 7, Fama 123 (o ramo Mortal não zera a Fama, como o legado) |
+| CR-15 | Membro comum recebe a capa | controle | ✅ |  | 2026-12-04 19:08 UTC: o mesmo com guild_level 1: Equip[15] 545, clan 7; a guilda fica clan 8, Fama 123 |
 
 <a id="06"></a>
 ## 06 — Terra Mística (Defendendo a Terra Mística)
@@ -377,7 +379,7 @@ Os casos rodaram pela primeira vez em 2026-10-18 (w2pp-OpenWYD b392705): 95 ✅ 
 - No #425 (deploy `66102a6b`, reteste de 2026-10-25 20:40–20:58 UTC): #420 (PV-02, DU-03), #421 (PV-04/05/06), #422 (PV-08/09) e #424 (DU-02, DU-05…08, DU-10/11; DU-04 só falta o texto da #427). Findings 026–029.
 - No #429 (deploy de 2026-10-26 12:49 UTC; reteste de 2026-10-26 12:57 UTC e regressão da quest 15 de 12:58–13:16 UTC, 20 ✅ de 20): #427 (DU-04, texto 143 na morte do duelo no mapa (1,31)). Finding 029.
 
-A #400 foi fechada, mas o Clan pela guilda do líder não foi portado: [#449](https://github.com/Jean1dev/w2pp-OpenWYD/issues/449). Nenhum caso cobre isso ainda.
+A #400 foi fechada, mas o Clan pela guilda do líder não tinha sido portado: [~~#449~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/449) corrigida no #452, coberto pelos casos CR-14/15 (2026-12-04).
 - No #440, #444 e #446 (deploy `b37eef5a`, reteste de 2026-12-04 13:40–13:52 UTC): #438 (EH-13), #443 (EX-03/04/05) e #445 (EH-04). Findings 030–032. No #442 (curva real do Celestial e o GetExpApply): a quest 13 foi ajustada à curva real e passou a caçar ChaosOrc__ (nível 290); reteste 14:49–15:01 UTC com a quest 13 em 10 ✅ e a 14 em 13 ✅ e 2 ⏸️ (finding 033). No #448 (deploy `2cf636d6`, 16:37 UTC: EXP do Celestial ×10 e mínimo de 100% nos mobs fracos), as quests 12 (9 ✅), 13 (14 ✅) e 14 (13 ✅, 2 ⏸️) passam entre 16:37 e 17:00 UTC. Um kill de ChaosOrc__ dá 2.160 de EXP a um Celestial de nível 39 (antes ~95). Regressão na mesma janela do #440–#446: quests 12 (9 ✅) e 14 (13 ✅, 2 ⏸️), e os cenários `bm-magia` e `foema-black` passam.
 
 ## Controles e casos informativos
@@ -399,7 +401,7 @@ Diferenças sem efeito no estado, só anotadas: na segunda Pílula (07) o Go ree
 1. **Corrigir no servidor:** salvar a coluna `class` (#410). Depois, `npm run quest -- 14 --case SC-08` e `--case SC-09`.
 2. **Duelo (15):** depois da #427, `npm run quest -- 15 --case DU-04`.
 3. **Kefra derrotado:** resolvido pelo `/gm kefra` ([#451](https://github.com/Jean1dev/w2pp-OpenWYD/pull/451)); SC-14/15 passam (2026-12-04). Para repetir: `npm run gm:kefra -- derrotado`, `npm run quest -- 14 --case SC-14` e `--case SC-15`, `npm run gm:kefra -- vivo`.
-4. **Casos que faltam:** o Clan pela guilda do líder (#400, agora [#449](https://github.com/Jean1dev/w2pp-OpenWYD/issues/449)), quando for portado.
+4. **Casos que faltam:** nenhum; o Clan pela guilda do líder (#400/#449) é o CR-14, com o CR-15 de controle.
 5. **Infraestrutura de teste:** o papel do banco aceita só 5 conexões (o tmServer usa 2). Não aninhe `ctx.query` e não mate o runner no meio, porque a conexão fica presa no proxy do Railway.
 6. **Pendências de teste sem issue:**
    - Na Poeira de Fada, o Celestial usaria a curva de exp mortal (`item.go:877`, contra `_MSG_UseItem.cpp:1017`). Isso vem só da leitura do código e não foi medido.

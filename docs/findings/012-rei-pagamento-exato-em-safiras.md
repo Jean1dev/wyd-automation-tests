@@ -1,10 +1,12 @@
+**Situação (2026-12-04, 19:07 UTC): corrigido.** O Clan da guilda do líder foi portado no [#452](https://github.com/Jean1dev/w2pp-OpenWYD/pull/452) ([~~#449~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/449)) e passa nos casos novos CR-14 (líder: guilda clan 8 → 7, Fama mantida, como o ramo Mortal do legado) e CR-15 (membro comum: guilda igual), com `npm run quest -- 05 --case CR-14`/`CR-15`. O `Clan` gravado no personagem segue como diferença intencional (`misc.go`, comentário do `kingCapePurchase`).
+
 **Situação (2026-10-22): parcialmente corrigido em w2pp-OpenWYD#411 (2866b8c), verificado com `npm run quest -- 05`: o pagamento com sobra funciona; o Clan pela guilda do líder não foi portado.**
 
 **Situação (2026-12-04): a pendência virou a [#449](https://github.com/Jean1dev/w2pp-OpenWYD/issues/449) (Clan da guilda do líder e o `Clan` gravado no personagem).**
 
 # 012 — Rei exige pagamento exato em safiras: com sobra, a capa do reino não sai
 
-**Status:** aberto.
+**Status:** corrigido (#411 e #452).
 **Issue:** [Jean1dev/w2pp-OpenWYD#400](https://github.com/Jean1dev/w2pp-OpenWYD/issues/400)
 **Cenário:** `npm run quest -- 05 --case CR-12` (casos em [docs/quests/05-capa-real.md](../quests/05-capa-real.md))
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `b392705`)

@@ -184,6 +184,36 @@ export class Db {
     return { ...g.rows[0], members: m.rows.map((r) => ({ name: r.name as string, level: Number(r.guild_level) })) } as GuildRow;
   }
 
+  /**
+   * Guilda semeada direto no banco (guild, guild_member e character.guild_id/guild_level), com um id
+   * livre em 60000–65535 e o nome do personagem. O tmServer só carrega as guildas no boot, então
+   * ela não está no cache do mundo; serve para conferir o que o dbserver grava. Devolve o id.
+   */
+  async seedGuild(charName: string, g: { clan: number; fame: number; level: number }): Promise<number> {
+    const ch = await this.character(charName);
+    const free = await this.c.query('SELECT g AS id FROM generate_series(60000, 65535) g WHERE NOT EXISTS (SELECT 1 FROM guild WHERE id = g) LIMIT 1');
+    const id = Number(free.rows[0].id);
+    await this.c.query('INSERT INTO guild (id, name, clan, fame, citizen) VALUES ($1, $2, $3, $4, 0)', [id, charName, g.clan, g.fame]);
+    await this.c.query(
+      'INSERT INTO guild_member (guild_id, character_id, account_id, slot, name, guild_level) VALUES ($1, $2, $3, $4, $5, $6)',
+      [id, ch.id, ch.account_id, ch.slot, charName, g.level],
+    );
+    await this.c.query('UPDATE character SET guild_id = $1, guild_level = $2 WHERE id = $3', [id, g.level, ch.id]);
+    return id;
+  }
+
+  /** Clan e Fama de uma guilda pelo id; undefined se não existe. */
+  async guildById(id: number): Promise<{ id: number; clan: number; fame: number } | undefined> {
+    const r = await this.c.query('SELECT id, clan, fame FROM guild WHERE id = $1', [id]);
+    return r.rows[0] ? { id: Number(r.rows[0].id), clan: Number(r.rows[0].clan), fame: Number(r.rows[0].fame) } : undefined;
+  }
+
+  /** Apaga a guilda semeada (os membros saem pelo ON DELETE CASCADE) e tira o guild_id dos personagens. */
+  async dropGuild(id: number): Promise<void> {
+    await this.c.query('UPDATE character SET guild_id = 0, guild_level = 0 WHERE guild_id = $1', [id]);
+    await this.c.query('DELETE FROM guild WHERE id = $1', [id]);
+  }
+
   async items(name: string, kind: ItemKind): Promise<ItemRow[]> {
     return this.itemsById((await this.character(name)).id, kind);
   }
