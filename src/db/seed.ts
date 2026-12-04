@@ -45,6 +45,8 @@ const OWNER: Record<ItemKind, string> = { equip: 'char_equip', carry: 'char_carr
 export interface SeedItem {
   index: number;
   eff?: [number, number][];
+  /** Validade do item (coluna item.expires_at, migração 0003; null = permanente). */
+  expiresAt?: Date;
 }
 
 export interface GuildRow {
@@ -59,6 +61,7 @@ export interface ItemRow {
   slot: number;
   index: number;
   eff: [number, number][];
+  expiresAt?: Date;
 }
 
 /** Espera máxima por uma conexão com o banco saturado (WYD_DB_WAIT_MS, padrão 5 min). */
@@ -188,10 +191,13 @@ export class Db {
   /** Itens pelo id do personagem (para quando há dois com o mesmo nome, como o mortal e o Arch). */
   async itemsById(id: number, kind: ItemKind): Promise<ItemRow[]> {
     const r = await this.c.query(
-      'SELECT slot, item_index, eff1, effv1, eff2, effv2, eff3, effv3 FROM item WHERE character_id = $1 AND owner_kind = $2 ORDER BY slot',
+      'SELECT slot, item_index, eff1, effv1, eff2, effv2, eff3, effv3, expires_at FROM item WHERE character_id = $1 AND owner_kind = $2 ORDER BY slot',
       [id, OWNER[kind]],
     );
-    return r.rows.map((x) => ({ slot: x.slot, index: x.item_index, eff: [[x.eff1, x.effv1], [x.eff2, x.effv2], [x.eff3, x.effv3]] }));
+    return r.rows.map((x) => ({
+      slot: x.slot, index: x.item_index, eff: [[x.eff1, x.effv1], [x.eff2, x.effv2], [x.eff3, x.effv3]],
+      expiresAt: x.expires_at ? new Date(x.expires_at) : undefined,
+    }));
   }
 
   /** Põe um item no slot (substitui o que houver). */
@@ -200,9 +206,9 @@ export class Db {
     const e = [...(item.eff ?? []), [0, 0], [0, 0], [0, 0]].slice(0, 3);
     await this.c.query('DELETE FROM item WHERE character_id = $1 AND owner_kind = $2 AND slot = $3', [ch.id, OWNER[kind], slot]);
     await this.c.query(
-      `INSERT INTO item (owner_kind, character_id, slot, item_index, eff1, effv1, eff2, effv2, eff3, effv3)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
-      [OWNER[kind], ch.id, slot, item.index, e[0][0], e[0][1], e[1][0], e[1][1], e[2][0], e[2][1]],
+      `INSERT INTO item (owner_kind, character_id, slot, item_index, eff1, effv1, eff2, effv2, eff3, effv3, expires_at)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
+      [OWNER[kind], ch.id, slot, item.index, e[0][0], e[0][1], e[1][0], e[1][1], e[2][0], e[2][1], item.expiresAt ?? null],
     );
   }
 
