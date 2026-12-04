@@ -742,6 +742,13 @@ O MP e a corrida bateram em todas.
 - **Relogin:** `Learn` 0x7F, 0x7F00 e 0x7F0000; `SkillBonus` 260, 222 e 212, iguais ao esperado. ✅
 - Nenhuma queda: as conexões fechadas no log são os relogins do próprio cenário.
 
+### Situação (2026-12-04): passa; HP máximo de Astaroth e Titã corrigido no #436
+
+Reteste com o deploy `2cf636d6` (16:37 UTC), que inclui o [w2pp-OpenWYD#436](https://github.com/Jean1dev/w2pp-OpenWYD/pull/436). Uma execução `--fresh --until-done` numa conta BM nova, com o BM `bot0ized2xe8`, das 17:45 às 18:13 UTC (`reports/2026-12-04T17-45-44-107Z-bm-transform`), **passou** nas sete skills:
+
+- Astaroth 382 → 412 (legado 412), Asas do Inferno com o Astaroth refeito 425 → 480 (480) e Titã 565 → 638 (638). [~~#430~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/430) corrigida no #436 ([finding 006](docs/findings/006-transformacao-bm-arredondamento.md), [#19](https://github.com/Jean1dev/wyd-automation-tests/issues/19)).
+- Lobisomem 110 (161 com o Coração de Lobo) e Homem-Urso 254 (347 com o Escudo do Tormento), iguais ao legado.
+
 ## Cenário 10 — Skills da Huntress (três árvores)
 
 ```
@@ -991,6 +998,10 @@ Reteste com o deploy de main de 12:49 UTC, que inclui o [w2pp-OpenWYD#415](https
 - **Relogin:** `Learn` 0x7F, 0x7F00 e 0x7F0000; `SkillBonus` 224, 230 e 227, iguais ao esperado. ✅
 - **Correção no bot:** a verificação `maxHpExact` do Assalto calculava o legado como ⌊⌊M×9/10⌋×105/100⌋, que é a ordem do Go, e por isso não pegava o desvio do EF_HPADD. Agora ela usa ⌊H×9/10⌋ sobre o HP mostrado, como o `Basedef.cpp` (`src/scenarios/skillTree.ts`).
 - Nenhuma queda: as conexões fechadas no log são os relogins do próprio cenário.
+
+### Situação (2026-12-04): Assalto com o HP máximo do legado (#436)
+
+Reteste com o deploy `2cf636d6` (16:37 UTC), que inclui o [w2pp-OpenWYD#436](https://github.com/Jean1dev/w2pp-OpenWYD/pull/436), numa conta TK nova, com o TK `bot05dtma87d`. A árvore 2 `--fresh --until-done` das 17:45 às 17:58 UTC (`reports/2026-12-04T17-45-44-409Z-tk-tree2`) **passou**, e a repetição `--skill 11` no exibido 220 às 17:59 UTC (`reports/2026-12-04T17-58-36-644Z-tk-tree2`) também: HP máximo 1158 → 1042 (legado 1042; em 2026-10-26 dava 1041), affect 13 Level 200, MP 94. [~~#430~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/430) corrigida no #436 ([#19](https://github.com/Jean1dev/wyd-automation-tests/issues/19)).
 
 ## Cenário 12 — Guilda
 
