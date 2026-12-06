@@ -111,6 +111,13 @@ describe('builders C→S', () => {
     expect([b.length, b.readInt32LE(0), b.readInt32LE(4)]).toEqual([8, 2001, 1]);
   });
 
+  it('UseItem com WarpID@20 e SplitItem: Slot@0 sIndex@4 Num@8', () => {
+    const u = P.useItemWarp(7, 3, 2100, 2101);
+    expect([u.length, u.readInt32LE(0), u.readInt32LE(4), u.readUInt16LE(16), u.readUInt16LE(18), u.readUInt16LE(20)]).toEqual([22, P.PLACE_CARRY, 7, 2100, 2101, 3]);
+    const s = P.splitItem(10, 413, 3);
+    expect([s.length, s.readInt32LE(0), s.readInt32LE(4), s.readInt32LE(8)]).toEqual([12, 10, 413, 3]);
+  });
+
   it('ApplyBonus: 6 B, BonusType@0, Detail@2', () => {
     const b = P.applyBonus(P.STAT.str);
     expect(b.length).toBe(6);
@@ -291,5 +298,46 @@ describe('PvP e duelo', () => {
     b.writeInt32LE(1, 0);
     b.writeInt32LE(2000, 4);
     expect(P.parseHpDam(b)).toEqual({ hp: 1, dam: 2000 });
+  });
+});
+
+describe('autovenda (protocol/autotrade.go)', () => {
+  it('SendAutoTrade: 184 B, Item@24 CarryPos@120 Coin@132 Tax@180; vazio com CarryPos −1', () => {
+    const it0 = { index: 1101, eff: [[127, 1], [0, 0], [0, 0]] as [number, number][] };
+    const b = P.sendAutoTrade({ title: 'loja', slots: [{ item: it0, cargoPos: 0, price: 1000 }] });
+    expect(b.length).toBe(P.AUTOTRADE_BODY_SIZE);
+    expect(b.readUInt16LE(24)).toBe(1101);
+    expect(b[26]).toBe(127);
+    expect(b.readInt8(120)).toBe(0);
+    expect(b.readInt8(121)).toBe(-1);
+    expect(b.readInt32LE(132)).toBe(1000);
+    const list = Buffer.alloc(516);
+    b.copy(list);
+    list.writeInt16LE(5, 180);
+    list.writeInt16LE(7, 182);
+    const s = P.parseAutoTrade(list);
+    expect(s).toMatchObject({ title: 'loja', tax: 5, index: 7 });
+    expect(s.slots[0]).toMatchObject({ cargoPos: 0, price: 1000, item: { index: 1101 } });
+    expect(s.slots[1]).toBeUndefined();
+  });
+
+  it('ReqBuy: 24 B com Price@8 depois do alinhamento', () => {
+    const b = P.reqBuy({ pos: 2, sellerId: 300, price: 200000, tax: 5, item: { index: 1101, eff: [] } });
+    expect(b.length).toBe(24);
+    expect([b.readInt32LE(0), b.readUInt16LE(4), b.readInt32LE(8), b.readInt32LE(12), b.readUInt16LE(16)]).toEqual([2, 300, 200000, 5, 1101]);
+  });
+
+  it('CNFAddParty: linha do membro com LeaderConn 30000', () => {
+    const b = Buffer.alloc(28);
+    b.writeUInt16LE(30000, 0);
+    b.writeUInt16LE(60, 2);
+    b.writeUInt16LE(321, 8);
+    b.write('membro', 10, 'latin1');
+    expect(P.parseCNFAddParty(b)).toEqual({ leaderConn: 30000, level: 60, partyId: 321, name: 'membro' });
+  });
+
+  it('Sell do baú: MyType 2', () => {
+    const b = P.sellFrom(0, 2, 3);
+    expect([b.readUInt16LE(0), b.readInt16LE(2), b.readInt16LE(4)]).toEqual([0, 2, 3]);
   });
 });
