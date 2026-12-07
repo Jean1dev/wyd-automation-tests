@@ -199,6 +199,25 @@ export function useItemOn(slot: number, destSlot: number, destType = PLACE_CARRY
   return b;
 }
 
+/** MSG_UseItem com o WarpID@20 (Pedido de Caça 3432–3437: destino 1..10 da linha do item, _MSG_UseItem.cpp Vol 195). */
+export function useItemWarp(slot: number, warpId: number, gridX = 0, gridY = 0): Buffer {
+  const b = useItem(slot, gridX, gridY);
+  b.writeUInt16LE(warpId, 20);
+  return b;
+}
+
+/**
+ * MSG_SplitItem (0x02E5), 12 B: Slot i32@0 (pilha no Carry), sIndex i32@4, Num i32@8 (unidades da pilha nova)
+ * (Basedef.h:2381-2390, messages.go MsgSplitItemBody).
+ */
+export function splitItem(slot: number, index: number, num: number): Buffer {
+  const b = Buffer.alloc(12);
+  b.writeInt32LE(slot, 0);
+  b.writeInt32LE(index, 4);
+  b.writeInt32LE(num, 8);
+  return b;
+}
+
 /** MSG_DropItem (0x0272), 16 B: SourType@0 SourPos@4 Rotate@8 GridX u16@12 GridY u16@14 (messages.go MsgDropItemBody). */
 export function dropItem(slot: number, gridX: number, gridY: number): Buffer {
   const b = Buffer.alloc(16);
@@ -591,6 +610,14 @@ export function parseStandardParm2(body: Buffer): { parm1: number; parm2: number
   return { parm1: body.readInt32LE(0), parm2: body.readInt32LE(4) };
 }
 
+/**
+ * MSG_CNFAddParty (0x037D), 28 B: LeaderConn u16@0 (o próprio id na linha do líder, 30000 nas dos membros)
+ * Level u16@2 MaxHP u16@4 HP u16@6 PartyID u16@8 (id da linha) MobName[16]@10 Target u16@26 (messages.go).
+ */
+export function parseCNFAddParty(body: Buffer): { leaderConn: number; level: number; partyId: number; name: string } {
+  return { leaderConn: body.readUInt16LE(0), level: body.readUInt16LE(2), partyId: body.readUInt16LE(8), name: cstr(body, 10, 16) };
+}
+
 /** MSG_EnvEffect (0x03A2), 12 B: X1 Y1 X2 Y2 Effect EffectParm (u16; messages.go EncodeEnvEffect). */
 export function parseEnvEffect(body: Buffer): { x1: number; y1: number; x2: number; y2: number; effect: number; parm: number } {
   return { x1: body.readUInt16LE(0), y1: body.readUInt16LE(2), x2: body.readUInt16LE(4), y2: body.readUInt16LE(6), effect: body.readUInt16LE(8), parm: body.readUInt16LE(10) };
@@ -796,4 +823,77 @@ export function parseUpdateCarry(body: Buffer): { carry: Item[]; coin: number } 
   const carry: Item[] = [];
   for (let i = 0; i < MAX_CARRY; i++) carry.push(parseItem(body, i * 8));
   return { carry, coin: body.readInt32LE(MAX_CARRY * 8) };
+}
+
+// ---------------------------------------------------------------- autovenda (loja pessoal)
+
+/** Tipos da autovenda (types.go): 0x0397 C↔S abre/lista a loja, 0x0398 compra, 0x039A pede a lista, 0x0339 gold do baú, 0x039B item vendido. */
+export const OP_AUTOTRADE = { SendAutoTrade: 0x0397, ReqBuy: 0x0398, ReqTradeList: 0x039a, UpdateCargoCoin: 0x0339, ItemSold: 0x039b } as const;
+/** MAX_AUTOTRADE (Basedef.h:140). */
+export const MAX_AUTOTRADE = 12;
+/** MSG_SendAutoTrade sem o header: Title[24]@0, Item[12]@24, CarryPos[12] i8@120, Coin[12] i32@132, Tax i16@180, Index i16@182 (protocol/autotrade.go). */
+export const AUTOTRADE_BODY_SIZE = 184;
+
+export interface AutoTradeSlot {
+  item: Item;
+  /** Slot do baú (Cargo) de onde o item sai. */
+  cargoPos: number;
+  price: number;
+}
+
+export interface AutoTradeShop {
+  title: string;
+  slots: (AutoTradeSlot | undefined)[];
+  tax: number;
+  /** Na lista S→C, o id do dono da loja. */
+  index: number;
+}
+
+/** MSG_SendAutoTrade (0x0397), 184 B: abre a loja com os itens do baú (posições vazias com CarryPos −1). */
+export function sendAutoTrade(o: { title: string; slots: (AutoTradeSlot | undefined)[]; tax?: number }): Buffer {
+  const b = Buffer.alloc(AUTOTRADE_BODY_SIZE);
+  putCstr(b, 0, 24, o.title);
+  for (let i = 0; i < MAX_AUTOTRADE; i++) {
+    const s = o.slots[i];
+    b.writeInt8(s ? s.cargoPos : -1, 120 + i);
+    if (!s) continue;
+    writeItem(b, 24 + i * 8, s.item);
+    b.writeInt32LE(s.price, 132 + i * 4);
+  }
+  b.writeInt16LE(o.tax ?? 0, 180);
+  return b;
+}
+
+/** Lista da loja (0x0397 S→C, 516 B com zeros no fim): mesmo layout; slot com CarryPos −1 ou item 0 é vazio. */
+export function parseAutoTrade(body: Buffer): AutoTradeShop {
+  const slots: (AutoTradeSlot | undefined)[] = [];
+  for (let i = 0; i < MAX_AUTOTRADE; i++) {
+    const item = parseItem(body, 24 + i * 8);
+    const cargoPos = body.readInt8(120 + i);
+    slots.push(item.index && cargoPos >= 0 ? { item, cargoPos, price: body.readInt32LE(132 + i * 4) } : undefined);
+  }
+  return { title: cstr(body, 0, 24), slots, tax: body.readInt16LE(180), index: body.readInt16LE(182) };
+}
+
+/** MSG_ReqBuy (0x0398), 24 B: Pos i32@0, TargetID u16@4 (+2 de alinhamento), Price i32@8, Tax i32@12, Item@16 (protocol/autotrade.go). */
+export function reqBuy(o: { pos: number; sellerId: number; price: number; tax: number; item: Item }): Buffer {
+  const b = Buffer.alloc(24);
+  b.writeInt32LE(o.pos, 0);
+  b.writeUInt16LE(o.sellerId, 4);
+  b.writeInt32LE(o.price, 8);
+  b.writeInt32LE(o.tax, 12);
+  writeItem(b, 16, o.item);
+  return b;
+}
+
+/** MSG_Sell (0x037A) de um lugar qualquer: MyType 0 Equip, 1 Carry, 2 Cargo (o baú). */
+export function sellFrom(npcId: number, place: number, slot: number): Buffer {
+  const b = sell(npcId, slot);
+  b.writeInt16LE(place, 2);
+  return b;
+}
+
+/** _MSG_UpdateCargoCoin (0x0339): Parm i32@0 = gold do baú. */
+export function parseCargoCoin(body: Buffer): number {
+  return body.length >= 4 ? body.readInt32LE(0) : -1;
 }

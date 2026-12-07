@@ -32,6 +32,12 @@ export const CHAR_COLUMNS = [
   'guild_id', 'guild_level',
   // Migração 0016: ponto caos (75 neutro, [1,150]) e o contador Guilty do nick vermelho.
   'pk_point', 'guilty',
+  // Migração 0002: cidade do spawn do login e do Pergaminho do Retorno (0 Armia, 1 Azran, 2 Erion, 3 Nippleheim).
+  'last_city',
+  // Migração 0016: CurKill, abates de PvP que o Governo (GODGOVERNMENT) troca por PK.
+  'cur_kill',
+  // Migração 0024: entradas do Pesadelo Arcano (extra.NT do legado; /nt e Escritura 5137).
+  'nightmare_entries',
 ] as const;
 export type CharColumn = (typeof CHAR_COLUMNS)[number];
 export type CharRow = Record<CharColumn, number> & { id: number; account_id: number; slot: number; name: string };
@@ -248,6 +254,82 @@ export class Db {
     const x = r.rows[0];
     if (!x) throw new Error('sapphire_balance vazia');
     return { revision: Number(x.version), hekalotia: x.hekalotia_cost, akelonia: x.akelonia_cost };
+  }
+
+  /** Põe um item no baú da conta do personagem (owner_kind account_cargo, slot 0..127); substitui o que houver. */
+  async putCargoItem(name: string, slot: number, item: SeedItem): Promise<void> {
+    const ch = await this.character(name);
+    const e = [...(item.eff ?? []), [0, 0], [0, 0], [0, 0]].slice(0, 3);
+    await this.c.query("DELETE FROM item WHERE account_id = $1 AND owner_kind = 'account_cargo' AND slot = $2", [ch.account_id, slot]);
+    await this.c.query(
+      `INSERT INTO item (owner_kind, account_id, slot, item_index, eff1, effv1, eff2, effv2, eff3, effv3, expires_at)
+       VALUES ('account_cargo', $1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+      [ch.account_id, slot, item.index, e[0][0], e[0][1], e[1][0], e[1][1], e[2][0], e[2][1], item.expiresAt ?? null],
+    );
+  }
+
+  /** Itens do baú da conta do personagem. */
+  async cargoItems(name: string): Promise<ItemRow[]> {
+    const ch = await this.character(name);
+    const r = await this.c.query(
+      "SELECT slot, item_index, eff1, effv1, eff2, effv2, eff3, effv3, expires_at FROM item WHERE account_id = $1 AND owner_kind = 'account_cargo' ORDER BY slot",
+      [ch.account_id],
+    );
+    return r.rows.map((x) => ({
+      slot: x.slot, index: x.item_index, eff: [[x.eff1, x.effv1], [x.eff2, x.effv2], [x.eff3, x.effv3]],
+      expiresAt: x.expires_at ? new Date(x.expires_at) : undefined,
+    }));
+  }
+
+  /** Gold do baú da conta do personagem (account.cargo_coin, 0001_init; o tmServer carrega no login e grava no save). */
+  async setCargoCoin(name: string, coin: number): Promise<void> {
+    const ch = await this.character(name);
+    await this.c.query('UPDATE account SET cargo_coin = $2 WHERE id = $1', [ch.account_id, coin]);
+  }
+
+  async cargoCoin(name: string): Promise<number> {
+    const ch = await this.character(name);
+    const r = await this.c.query('SELECT cargo_coin FROM account WHERE id = $1', [ch.account_id]);
+    return Number(r.rows[0]?.cargo_coin ?? 0);
+  }
+
+  /** account.role (migração 0005: 'player', 'moderator', 'admin') pelo login; undefined se a conta não existe. */
+  async accountRole(account: string): Promise<string | undefined> {
+    const r = await this.c.query('SELECT role FROM account WHERE name = lower($1)', [account]);
+    return r.rows[0]?.role as string | undefined;
+  }
+
+  /** Troca o account.role (o tmServer só o lê no login: entre de novo depois). */
+  async setAccountRole(account: string, role: 'player' | 'moderator' | 'admin'): Promise<void> {
+    const r = await this.c.query('UPDATE account SET role = $2 WHERE name = lower($1)', [account, role]);
+    if (r.rowCount !== 1) throw new Error(`conta "${account}" não está no banco`);
+  }
+
+  /** Clan da zona de guilda (tabela guild_zone, migração 0012; 4 = Noatum). Só leitura. */
+  async guildZoneClan(zone: number): Promise<number> {
+    const r = await this.c.query('SELECT clan FROM guild_zone WHERE zone = $1', [zone]);
+    return Number(r.rows[0]?.clan ?? 0);
+  }
+
+  /** Dono e imposto da cidade (guild_zone.charge_guild/city_tax; o tmServer só lê no boot). Só leitura. */
+  async guildZoneTax(zone: number): Promise<{ chargeGuild: number; cityTax: number }> {
+    const r = await this.c.query('SELECT charge_guild, city_tax FROM guild_zone WHERE zone = $1', [zone]);
+    return { chargeGuild: Number(r.rows[0]?.charge_guild ?? 0), cityTax: Number(r.rows[0]?.city_tax ?? 0) };
+  }
+
+  /** Troca os buffs persistidos do personagem (tabela affect; Time em ticks de 8 s, a Divina 34 guarda o prazo Unix). */
+  async setAffects(name: string, affects: { type: number; value?: number; level?: number; time: number }[]): Promise<void> {
+    const ch = await this.character(name);
+    await this.c.query('DELETE FROM affect WHERE character_id = $1', [ch.id]);
+    for (const a of affects) {
+      await this.c.query('INSERT INTO affect (character_id, type, value, level, time) VALUES ($1, $2, $3, $4, $5)', [ch.id, a.type, a.value ?? 0, a.level ?? 0, a.time]);
+    }
+  }
+
+  async affects(name: string): Promise<{ type: number; value: number; level: number; time: number }[]> {
+    const ch = await this.character(name);
+    const r = await this.c.query('SELECT type, value, level, time FROM affect WHERE character_id = $1 ORDER BY type', [ch.id]);
+    return r.rows.map((x) => ({ type: Number(x.type), value: Number(x.value), level: Number(x.level), time: Number(x.time) }));
   }
 
   async clearItem(name: string, kind: ItemKind, slot: number): Promise<void> {

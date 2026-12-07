@@ -25,7 +25,17 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | [15](#15) | PvP em Armia e duelo 1x1 | 20 | 20 | 0 | 0 | 0 |
 | [16](#16) | Combinações do Ehre | 13 | 13 | 0 | 0 | 0 |
 | [17](#17) | Expiração de trajes | 5 | 5 | 0 | 0 | 0 |
-| | **Total** | **196** | **196** | **0** | **0** | **0** |
+| [18](#18) | Vida da montaria (choco, cria, Âmago, ração, Mestre, Perzen, bônus, absorção) | 32 | 27 | 5 | 0 | 0 |
+| [19](#19) | Serviços de NPC: Mestre de Habilidade, Carbuncle, Curandeiro, Governo e Líder Aprendiz | 22 | 18 | 4 | 0 | 0 |
+| [21](#21) | Refinação Ori/Lac e bloqueios | 19 | 1 | 18 | 0 | 0 |
+| [22](#22) | Loja, venda e guarda-volumes | 24 | 12 | 8 | 4 | 0 |
+| [23](#23) | Morte, Hold e PK | 20 | 13 | 5 | 2 | 0 |
+| [24](#24) | Grupo e EXP compartilhada | 8 | 3 | 5 | 0 | 0 |
+| [25](#25) | Pergaminho da Água M | 9 | 3 | 5 | 1 | 0 |
+| [28](#28) | Teleportes e itens de uso | 25 | 18 | 7 | 0 | 0 |
+| [30](#30) | Autovenda e itens no chão | 16 | 6 | 7 | 3 | 0 |
+| [31](#31) | Pesadelos | 13 | 7 | 6 | 0 | 0 |
+| | **Total** | **384** | **304** | **70** | **10** | **0** |
 
 <a id="01"></a>
 ## 01 — Novato: os quatro treinadores do Campo de Treino
@@ -359,6 +369,274 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | EX-04 | Traje novo ganha 30 dias ao ser movido | feliz | ✅ | [~~#443~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/443) corrigida no #444 | 2026-12-04: (13:48 UTC, deploy b37eef5a com #440–#446) reteste/regressão passa: 2026-12-04T13:48:44.717Z: Carry[20] 4150 sem validade movido para o 21; banco depois do relog Carry[20] vazio, Carry[21] 4150 vence 2027-01-03T13:48:44.000Z |
 | EX-05 | Montaria com prazo vence com o personagem online | feliz | ✅ | [~~#443~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/443) corrigida no #444 | 2026-12-04: (13:52 UTC, deploy b37eef5a com #440–#446) reteste/regressão passa: 2026-12-04T13:49:04.378Z: no login Equip[14] = 3980 (vence 2026-12-04T13:50:29.468Z); sumiu online às 2026-12-04T13:52:29.707Z, SendItem [14:0]; banco depois do relog vazio |
 
+<a id="18"></a>
+## 18 — Vida da montaria
+
+[Casos de uso](18-vida-montaria.md) · `npm run quest -- 18`
+
+| ID | Caso | Tipo | Resultado | Issue | Nota |
+|---|---|---|---|---|---|
+| MT-01 | PO choca o Ovo de Porco no slot 14 | feliz | ✅ |  | 2026-12-05: (23:35 UTC) Equip[14] 2300 + PO → "Obteve sucesso na refinação. \| Incubação sucedida."; banco 2330 {hp 20000, nv 1, vit 23, ração 30, abates 1}, PO gasto |
+| MT-02 | Ovo com INCUDELAY > 0 recusa o PO | controle | ✅ | [~~#466~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/466) corrigida no [#470](https://github.com/Jean1dev/w2pp-OpenWYD/pull/470) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:28:48.730Z: Equip[14] 2302 [[84,3]], Carry[20] 412 → textos [Incubação não está pronta.]; ao vivo 2302 [[84,3]]; banco depois do relog Equip[14] 2302 [[43,0],[84,3]], Carry[20] 412 |
+| MT-03 | Ovo de Javali (INCUBATE 1) choca no 1º sucesso | borda | ✅ |  | 2026-12-05: (23:36 UTC) 2301 + PO → 2331 {hp 20000, nv 1, vit 26, ração 30, abates 1} |
+| MT-05 | Cria de Porco sobe de nível no limiar de abates (nível+25) | feliz | ❌ | [#498](https://github.com/Jean1dev/w2pp-OpenWYD/issues/498) | 2026-12-06: (06:02–06:09 UTC) pet invocado seguiu o dono ao Campo de Treino mas deu 0 golpes em ~30 ataques do dono; 0 mortes pela cria, contador fica em 24 (finding 037) |
+| MT-06 | Cria nível 10 não conta abate de mob de nível ≤ 10 | controle | ❌ | [#498](https://github.com/Jean1dev/w2pp-OpenWYD/issues/498) | 2026-12-06: (05:27 UTC) 26 mortes, todas pelo dono; a cria não ataca, a guarda não é exercitada |
+| MT-07 | Cria nível 99 sem ganho com mobs do campo | borda | ❌ | [#498](https://github.com/Jean1dev/w2pp-OpenWYD/issues/498) | 2026-12-06: (05:33 UTC) Cria de Porco nv 99: 26 mortes, todas pelo dono; a cria não ataca. Antes (01:06 UTC) a Cria de Lobo 2332 nem foi invocada no login |
+| MT-08 | Âmago evolui a Cria de Lobo nível 99 para o Lobo 2362 | feliz | ✅ | [#472](https://github.com/Jean1dev/w2pp-OpenWYD/pull/472) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:49:04.664Z: Equip[14] 2332 {hp 20000, nv 99, vit 20, ração 30, abates 3}, Carry[20] 2392 → textos [Crescimento da montaria foi finalizado.]; ao vivo 2362 {hp 7000, nv 0, vit 109, ração 100, abates 0}; banco depois do relog Equip[14] 2362 {hp 7000, nv 0, vit 109, ração 100, abates 0}, Carry[20] vazio |
+| MT-09 | Âmago na Cria de Porco nível 24 (limiar 25) | borda | ✅ | [#472](https://github.com/Jean1dev/w2pp-OpenWYD/pull/472) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:49:24.533Z: Equip[14] 2330 {hp 20000, nv 24, vit 20, ração 30, abates 3}, Carry[20] 2390 → textos [Crescimento da montaria foi finalizado.]; ao vivo 2360 {hp 7000, nv 0, vit 44, ração 100, abates 0}; banco depois do relog Equip[14] 2360 {hp 7000, nv 0, vit 44, ração 100, abates 0}, Carry[20] vazio |
+| MT-10 | Âmago de outra espécie é recusado | controle | ✅ | [#472](https://github.com/Jean1dev/w2pp-OpenWYD/pull/472) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:49:45.186Z: Equip[14] 2362 {hp 10000, nv 5, vit 20, ração 50, abates 0}, Carry[20] 2390 → textos [Não corresponde à montaria.]; ao vivo 2362 {hp 10000, nv 5, vit 20, ração 50, abates 0}; banco depois do relog Equip[14] 2362 {hp 10000, nv 5, vit 20, ração 50, abates 0}, Carry[20] 2390 |
+| MT-11 | Svadilfari: Âmago 2417 recusado, Andaluz N 2400 aceito (27→10) | borda | ✅ | [#472](https://github.com/Jean1dev/w2pp-OpenWYD/pull/472) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:50:05.177Z: 2417 → textos [Não corresponde à montaria.], Equip[14] 2387 {hp 10000, nv 5, vit 20, ração 50, abates 0}; 2400 → sem texto; banco depois do relog Equip[14] 2387 {hp 20000, nv 6, vit 20, ração 100, abates 1}, Carry[20] 2417, Carry[21] vazio |
+| MT-12 | Adulta nível 120: Âmago devolvido, mas cura HP/ração | borda | ✅ | [#472](https://github.com/Jean1dev/w2pp-OpenWYD/pull/472) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:50:27.836Z: Equip[14] 2362 {hp 100, nv 120, vit 20, ração 10, abates 0}, Carry[20] 2392 → textos [Não é mais possível aprimorar.]; ao vivo 2362 {hp 7000, nv 120, vit 20, ração 100, abates 0}; banco depois do relog Equip[14] 2362 {hp 7000, nv 120, vit 20, ração 100, abates 0}, Carry[20] 2392 |
+| MT-13 | Adulta nível 105: 50 Âmagos (~80% de sucesso) | borda | ❌ | [#103](https://github.com/Jean1dev/w2pp-OpenWYD/issues/103) (divergência intencional) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:50:55.521Z: 50 Âmagos na adulta nível 105: 3 sucessos (6%, esperado ~80%), 47 falhas, 9 perderam 1 nível (esperado ~1/5 das falhas); maior nível 106 (teto 120); passos coerentes: true O Go lê as linhas "Âmago" do SancRate.txt (5% no índice 10) por decisão da #103; o legado as grava na linha do PO (CReadFiles.cpp:157) e fica com o padrão de Basedef.cpp:68 (80%). |
+| MT-14 | Âmago na montaria com HP 0 é devolvido | controle | ✅ | [#472](https://github.com/Jean1dev/w2pp-OpenWYD/pull/472) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:52:41.560Z: Equip[14] 2362 {hp 0, nv 5, vit 20, ração 0, abates 0}, Carry[20] 2392 → sem texto; ao vivo 2362 {hp 0, nv 5, vit 20, ração 0, abates 0}; banco depois do relog Equip[14] 2362 {hp 0, nv 5, vit 20, ração 0, abates 0}, Carry[20] 2392 |
+| MT-15 | Ração de Lobo: +5000 HP, +2 ração, pacote 5→4, som 270 | feliz | ✅ | [#472](https://github.com/Jean1dev/w2pp-OpenWYD/pull/472) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T12:11:46.201Z: Equip[14] 2362 {hp 1000, nv 5, vit 20, ração 50, abates 0}, Carry[20] 2422 [[61,5]] → sem texto, som 270; ao vivo 2362 {hp 6000, nv 5, vit 20, ração 52, abates 0}; banco depois do relog Equip[14] 2362 {hp 6000, nv 5, vit 20, ração 52, abates 0}, Carry[20] 2422 [[61,4]] (semeado com HP 1000: o legado também corta no MaxHp do molde do Lobo, 7000, pelo ProcessAdultMount logo depois da ração) |
+| MT-16 | Ração de Javali no Lobo é recusada | controle | ✅ | [#472](https://github.com/Jean1dev/w2pp-OpenWYD/pull/472) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:53:20.687Z: Equip[14] 2362 {hp 10000, nv 5, vit 20, ração 50, abates 0}, Carry[20] 2421 [[61,5]] → textos [Não corresponde à montaria.]; ao vivo 2362 {hp 10000, nv 5, vit 20, ração 50, abates 0}; banco depois do relog Equip[14] 2362 {hp 10000, nv 5, vit 20, ração 50, abates 0}, Carry[20] 2421 [[61,5]] |
+| MT-17 | Sleipnir: Ração 2432 recusada, 2429 aceita (28→9) | borda | ✅ | [#472](https://github.com/Jean1dev/w2pp-OpenWYD/pull/472) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:53:40.662Z: 2432 → textos [Não corresponde à montaria.]; 2429 → sem texto; banco depois do relog Equip[14] 2388 {hp 15000, nv 5, vit 20, ração 52, abates 0}, Carry[20] 2432 [[61,5]], Carry[21] 2429 [[61,4]] |
+| MT-18 | Ração com alvo fora do slot 14 é devolvida | controle | ✅ | [#472](https://github.com/Jean1dev/w2pp-OpenWYD/pull/472) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:54:03.014Z: Ração de Lobo com DestType 1/DestPos 21 → sem texto, devolvida no Carry: true; banco depois do relog Equip[14] 2362 {hp 10000, nv 5, vit 20, ração 50, abates 0}, Carry[20] 2422 [[61,5]] |
+| MT-19 | Ração na montaria com HP 0 é devolvida sem consumo | borda | ✅ | [#472](https://github.com/Jean1dev/w2pp-OpenWYD/pull/472) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:54:22.633Z: Equip[14] 2362 {hp 0, nv 5, vit 20, ração 0, abates 0}, Carry[20] 2422 [[61,5]] → sem texto; ao vivo 2362 {hp 0, nv 5, vit 20, ração 0, abates 0}; banco depois do relog Equip[14] 2362 {hp 0, nv 5, vit 20, ração 0, abates 0}, Carry[20] 2422 [[61,5]] |
+| MT-22 | Mestre de Montaria: preço (confirm 0) e cura (confirm 1) | feliz | ✅ | [~~#457~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/457) corrigida no [#471](https://github.com/Jean1dev/w2pp-OpenWYD/pull/471) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:54:44.159Z: confirm 0 → NPC [Se deseja curar Lobo, o custo será de 100000 Gold.] textos [Se deseja curar Lobo, o custo será de 100000 Gold.]; confirm 1 → NPC [Montaria foi curada.] textos [Montaria foi curada.]; gold 300000→200000 (preço 100000); banco depois do relog Equip[14] 2362 {hp 20, nv 5, vit 19, ração 5, abates 0} |
+| MT-23 | Mestre de Montaria com a montaria viva | controle | ✅ | [~~#457~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/457) corrigida no [#471](https://github.com/Jean1dev/w2pp-OpenWYD/pull/471) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:55:09.174Z: montaria viva, confirm 1 → NPC [Se trouxer um animal doente, eu irei curá-lo.] textos [Se trouxer um animal doente, eu irei curá-lo.]; gold 300000→300000 |
+| MT-24 | Mestre de Montaria sem gold suficiente | controle | ✅ | [~~#457~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/457) corrigida no [#471](https://github.com/Jean1dev/w2pp-OpenWYD/pull/471) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:55:21.008Z: gold 1000, confirm 1 → NPC [] textos [Não possui gold suficiente.]; banco depois do relog Equip[14] 2362 {hp 0, nv 5, vit 20, ração 0, abates 0}, gold 1000 |
+| MT-25 | Mestre: vitalidade chega a ≤ 0 e a montaria some | borda | ✅ | [~~#457~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/457) corrigida no [#471](https://github.com/Jean1dev/w2pp-OpenWYD/pull/471) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:55:43.956Z: gold 500000→470000, NPC [Montaria foi curada.], Equip[14] 2330 {hp 20, nv 5, vit 1, ração 5, abates 0}; 2026-12-07T11:56:00.314Z: gold 470000→440000, NPC [Tratamento de montaria falhou.], Equip[14] vazio; banco depois do relog Equip[14] vazio |
+| MT-27 | Perzen_Normal troca a Esfera N pelo Thoroughbred de 30 dias | feliz | ✅ |  | 2026-12-05: (23:36 UTC) Carry[20] 4128 → 3987 vence 2027-01-04T23:36:47Z (30,00 dias) |
+| MT-28 | Perzen sem a Esfera fala _SN_BRINGITEM | controle | ❌ | [#496](https://github.com/Jean1dev/w2pp-OpenWYD/issues/496) | 2026-12-05: (23:37 UTC) Perzen_Mistico (Armia) sem a Esfera (M): nenhuma fala (log `perzen: player lacks input item want=4129`); inventário inalterado (finding 036) |
+| MT-29 | Perzen_Arcano dá o Thoroughbred 3987 pela Esfera A | borda | ✅ | [#468](https://github.com/Jean1dev/w2pp-OpenWYD/issues/468) (dado do legado) | 2026-12-06: (05:54 UTC) a primeira Esfera (A) do inventário (kit inicial, Carry[2]) virou 3987 vence 2027-01-05T05:54:52Z (30,00 dias); sem Gullfaxi |
+| MT-30 | Perzen grade 10 (Noatum) não troca nada | controle | ✅ |  | 2026-12-06: (01:09 UTC) Perzen (1054,1721) com 4128: sem fala, Carry[20] continua 4128 sem validade |
+| MT-31 | Lobo adulto vivo: velocidade 6 e bônus de combate | feliz | ✅ |  | 2026-12-06: (01:10 UTC) 2362 nv 10 equipado (personagem nv 100): dano 122→347 (Δ 225), corrida 4→6, resist. 0→32; magia/evasão não vêm no UpdateScore |
+| MT-32 | Porco adulto: velocidade 6 sem bônus de combate | borda | ✅ |  | 2026-12-05: (23:37 UTC) 2360 equipado: dano 22→22, corrida 4→6, resist. 0→0 |
+| MT-33 | Adulta absorve 1/4 do dano de mob | feliz | ✅ | [#472](https://github.com/Jean1dev/w2pp-OpenWYD/pull/472) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T12:12:22.927Z: 4 golpes de mob recebidos: 2026-12-07T12:14:01.420Z D' 3, montaria 7000→6999 ok; 2026-12-07T12:14:01.429Z D' 3, montaria 6999→6998 ok; 2026-12-07T12:14:04.420Z D' 3, montaria 6998→6997 ok; 2026-12-07T12:14:10.423Z D' 3, montaria 6997→6996 ok (o bot agora casa cada SendItem da montaria com o golpe pendente e lê o último depois de fechar a contagem) |
+| MT-34 | Adulta com HP 0: sem absorção, bônus nem velocidade | controle | ✅ | [#472](https://github.com/Jean1dev/w2pp-OpenWYD/pull/472) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T12:14:38.511Z: Lobo HP 0 no Equip[14]: 2 golpes recebidos (8,6), montaria mudou: false; com a montaria dano 20, corrida 2, resist. [0,0,0,0]; sem ela (tirada: true) dano 20, corrida 2, resist. [0,0,0,0] |
+| MT-35 | Tirar a cria do slot 14 remove o pet invocado | borda | ✅ |  | 2026-12-05: (23:38 UTC) pet 3400 invocado no login; Equip[14]→Carry[20] e RemoveMob 3400 |
+| MT-36 | Catalisador/Restaurador de outra espécie é recusado | controle | ✅ | [#472](https://github.com/Jean1dev/w2pp-OpenWYD/pull/472) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T11:59:38.837Z: Catalisador 3345 na cria 2333 → textos [Não corresponde à montaria.], Equip[14] 2333 {hp 20000, nv 5, vit 20, ração 50, abates 0}; Restaurador 3352 no 2363 → textos [Não corresponde à montaria.]; banco depois do relog Equip[14] 2363 {hp 20000, nv 5, vit 20, ração 50, abates 0}, Carry[20] 3345, Carry[21] 3352 |
+
+<a id="19"></a>
+## 19 — Serviços de NPC: Mestre de Habilidade, Carbuncle, Curandeiro, Governo e Líder Aprendiz
+
+[Casos de uso](19-servicos-npc.md) · `npm run quest -- 19`
+
+| ID | Caso | Tipo | Resultado | Issue | Nota |
+|---|---|---|---|---|---|
+| CB-01 | Mortal nível 99 recebe os buffs | feliz | ❌ | [#497](https://github.com/Jean1dev/w2pp-OpenWYD/issues/497) | 2026-12-06: (05:41 UTC) Mortal armazenado 99, `MSG_Quest` pelo id do Ajudante (o Campo de Treino só deixa entrar até o 35): "Apenas mortais iniciantes podem receber esta ajuda.", nenhum buff; o legado aplica os tipos 2/11/9/15 no nível 100 e diz "Sente-se mais forte agora" |
+| CB-02 | Mortal nível 100 | borda | ❌ | [#497](https://github.com/Jean1dev/w2pp-OpenWYD/issues/497) | 2026-12-06: (05:42 UTC) Mortal armazenado 100: "Apenas mortais iniciantes…", nenhum buff; esperado `_NN_Level_Limit2` "Seu nível não permite o uso disto." |
+| CB-03 | Celestial de nível baixo | controle | ❌ | [#497](https://github.com/Jean1dev/w2pp-OpenWYD/issues/497) | 2026-12-06: (05:43 UTC) Celestial armazenado 10: "Apenas mortais iniciantes…"; esperado `_NN_Level_Limit2` |
+| CB-04 | Duração dos buffs até expirar | borda | ❌ | [#497](https://github.com/Jean1dev/w2pp-OpenWYD/issues/497) | 2026-12-06: (04:53 UTC) Mortal armazenado 30 (para o Go também aplicar): "Que a força esteja com você!"; tipo 2 com valor 20 e Time 75, tipos 9/11/15 com Time 45, todos no nível 200; o tipo 2 sumiu em 600 s, a unidade real é ≈8 s. Legado: Time 64/604/604/604 no nível 100 (o tipo 2 some em 512 s, os outros em ~80 min) |
+| CU-01 | Cura em Armia | feliz | ✅ | [~~#461~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/461) corrigida no [#471](https://github.com/Jean1dev/w2pp-OpenWYD/pull/471) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 10:58:51 UTC em (2120,2125): "HP e MP cheios com Sucesso!"; HP 2100/2100, MP 525/525, gold 1000 |
+| CU-02 | Fora de Armia | controle | ✅ | [~~#461~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/461) corrigida no [#471](https://github.com/Jean1dev/w2pp-OpenWYD/pull/471) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 12:11:18 UTC em (2100,2046): "Apenas na cidade."; HP 240/2100, MP 190/525, gold 1000 (semeado no nível 30: o Campo de Treino barra quem passa do 35) |
+| CU-03 | Armia com X = 2115 | borda | ✅ | [~~#461~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/461) corrigida no [#471](https://github.com/Jean1dev/w2pp-OpenWYD/pull/471) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 11:09:16 UTC em (2115,2125): "Aproxime-se"; HP 220/2100, MP 170/525, gold 1000 |
+| GV-01 | CurKill 100 e PK 140: teto 150 | borda | ✅ | [~~#460~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/460) corrigida no [#471](https://github.com/Jean1dev/w2pp-OpenWYD/pull/471) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 11:09:37 UTC: CurKill 100, PK 140 → banco CurKill 0, PK 150; sem resposta (silêncio total: deploy sem a rota do w2pp-OpenWYD#471?) |
+| GV-02 | CurKill 99 | controle | ✅ | [~~#460~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/460) corrigida no [#471](https://github.com/Jean1dev/w2pp-OpenWYD/pull/471) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 11:10:08 UTC: CurKill 99, PK 75 → banco CurKill 99, PK 75; "Faltam pontos de PvP (Kills)." |
+| GV-03 | CurKill 250: uma conversão por clique | feliz | ✅ | [~~#460~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/460) corrigida no [#471](https://github.com/Jean1dev/w2pp-OpenWYD/pull/471) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 11:10:38 UTC: CurKill 250, PK 75 → banco CurKill 150, PK 95; sem resposta (silêncio total: deploy sem a rota do w2pp-OpenWYD#471?) |
+| LA-01 | Arch 120 sem capa | feliz | ✅ |  | 2026-12-06: (05:05 UTC) "Você concluiu a Quest Formatura Aprendiz."; Equip[15] 4006 (banco também) |
+| LA-02 | Mortal | controle | ✅ |  | 2026-12-06: (05:07 UTC) "Somente personagem Arch."; Equip[15] vazio |
+| LA-03 | Arch 150 | borda | ✅ |  | 2026-12-06: (05:09 UTC) "Seu nível não permite o uso disto."; Equip[15] vazio |
+| LA-04 | Arch 120 com capa | controle | ✅ |  | 2026-12-06: (05:12 UTC) "Você já completou esta Quest."; Equip[15] continua 4006 |
+| MH-01 | Reset com 30 safiras | feliz | ✅ |  | 2026-12-06: (05:13 UTC) FOR 158 → 58, bônus 345 → 445, safiras 30 → 0, affect 44 aplicado, "Pontos de atributos foram redistribuídos." (StatSapphire 30, #469) |
+| MH-02 | Confirm 0 só cota o preço | controle | ✅ |  | 2026-12-06: (05:14 UTC) "100 pontos de atributos serão redistribuídos se trouxer 30 safiras."; nada muda |
+| MH-03 | Arma equipada | controle | ✅ |  | 2026-12-06: (05:15 UTC) "No momento você não pode equipar arma e armadura."; nada muda |
+| MH-04 | 29 safiras | controle | ✅ |  | 2026-12-06: (05:16 UTC) "Você precisa de 30 safiras."; nada muda |
+| MH-05 | 3 Pacotes de safiras | borda | ✅ |  | 2026-12-06: (05:17 UTC) reset feito; os 3 × 4131 consumidos |
+| MH-06 | Retorno da Habilidade sem safiras | feliz | ✅ |  | 2026-12-06: (05:18 UTC) reset feito; o 3336 consumido |
+| MH-07 | Atributos na base | borda | ✅ |  | 2026-12-06: (05:19 UTC) atributos e bônus 495 iguais; as 30 safiras consumidas mesmo assim |
+| MH-08 | FOR +250 em duas visitas | borda | ✅ |  | 2026-12-06: (05:20 UTC) FOR 258 → 58 (−100 por visita), bônus 245 → 445; 6 × 4131 consumidos |
+
+<a id="21"></a>
+## 21 — Refinação Ori/Lac e bloqueios
+
+[Casos de uso](21-refinacao-ori-lac.md) · `npm run quest -- 21`
+
+| ID | Caso | Tipo | Resultado | Issue | Nota |
+|---|---|---|---|---|---|
+| RF-01 | Ori na arma +0 equipada | feliz | ❌ | [#480](https://github.com/Jean1dev/w2pp-OpenWYD/issues/480) | 2026-12-05: (14:55 UTC) a Espada_Curta vai a +1 e a Ori some (banco), o que confere com o legado; mas "Obteve sucesso na refinação." chega com HEADER.ID 1, não 0 |
+| RF-02 | Ori na arma +5 com pilha de 2 | feliz | ❌ | [#480](https://github.com/Jean1dev/w2pp-OpenWYD/issues/480) | 2026-12-05: (14:56 UTC) +5 → +6 e a pilha fica 1 (ok); o texto chega com ID 1 |
+| RF-03 | Ori na arma +6 | controle | ❌ | [#480](https://github.com/Jean1dev/w2pp-OpenWYD/issues/480) | 2026-12-05: (14:56 UTC) recusa, a Ori volta por SendItem e a arma fica (ok); "Este item não pode ser mais refinado." chega com ID 1 |
+| RF-04 | Lac na arma +6 | feliz | ❌ | [#480](https://github.com/Jean1dev/w2pp-OpenWYD/issues/480) | 2026-12-05: (14:56 UTC) +6 com sucesso acumulado 10 (100 %) → +7 com sucesso 0 (ok); o texto chega com ID 1 |
+| RF-05 | Lac na arma +9 | controle | ❌ | [#480](https://github.com/Jean1dev/w2pp-OpenWYD/issues/480) | 2026-12-05: (14:56 UTC) recusa e a Lac fica (ok); o texto chega com ID 1 |
+| RF-06 | Item +0 com 3 adicionais | borda | ❌ | [#480](https://github.com/Jean1dev/w2pp-OpenWYD/issues/480) | 2026-12-05: (14:57 UTC) recusa, a poeira é devolvida e o item fica (ok); o texto chega com ID 1 |
+| RF-07 | Destino é uma poção | controle | ❌ | [#480](https://github.com/Jean1dev/w2pp-OpenWYD/issues/480) | 2026-12-05: (14:57 UTC) recusa (ok), mas o texto é "Possível somente com armas e armaduras." (sem "equipadas") e chega com ID 1 |
+| RF-08 | Destino com EF_NOSANC | controle | ❌ | [#480](https://github.com/Jean1dev/w2pp-OpenWYD/issues/480) | 2026-12-05: (14:57 UTC) a 1742 no Equip[10] é recusada e a Ori fica (ok); o texto chega com ID 1 |
+| RF-09 | Destino no baú | borda | ❌ | [#481](https://github.com/Jean1dev/w2pp-OpenWYD/issues/481) | 2026-12-05: (14:58 UTC) a Espada_Curta do Cargo[0] vai a +1 e a Ori some; o legado responde "Possível somente com armas e armaduras equipadas." |
+| RF-10 | Destino é o rosto (Equip[0]) | borda | ❌ | [#481](https://github.com/Jean1dev/w2pp-OpenWYD/issues/481) | 2026-12-05: (18:28 UTC) o rosto (item 1) vira +1 (43:1) e a Ori some; o legado recusa com _NN_Only_To_Equips |
+| RF-11 | Lac na arma +10 (15%) | feliz | ❌ | [#480](https://github.com/Jean1dev/w2pp-OpenWYD/issues/480) | 2026-12-05: (18:29 UTC) 60 usos: 11 sucessos (esperado 9,6), todos +11 com a jóia 1; as falhas não mudam o item (ok); os textos chegam com ID 1/2 |
+| RF-12 | Lac no Celestial +8 até falhar | borda | ❌ | [#483](https://github.com/Jean1dev/w2pp-OpenWYD/issues/483) | 2026-12-05: (18:30 UTC) o 1005 +8 falha e fica +8 com sucesso 1 (43:18); no legado, a falha leva o Celestial a +0 |
+| RF-13 | Lac no selado 1234 +8 (inventário) até falhar | borda | ❌ | [#483](https://github.com/Jean1dev/w2pp-OpenWYD/issues/483) | 2026-12-05: (18:31 UTC) falha e o selado fica +8 com sucesso 1, também no banco; no legado, a falha destrói o selado |
+| RF-14 | Lac no brinco +9 (Equip[8]) até falhar | borda | ❌ | [#483](https://github.com/Jean1dev/w2pp-OpenWYD/issues/483) | 2026-12-05: (18:31 UTC) o 591 +9 é recusado com "Este item não pode ser mais refinado."; no legado sobe com 15 % e a falha destrói o brinco |
+| RF-15 | Poeira na Pedra do Lorde Orc 1752 | feliz | ❌ | [#480](https://github.com/Jean1dev/w2pp-OpenWYD/issues/480) | 2026-12-05: (14:58 UTC) recusa por EF_NOSANC, como no legado; a pedra e a Ori ficam (ok); o texto chega com ID 1 |
+| RF-16 | Pedra de Spinner 575 sobre armadura de outro UniqueType | controle | ❌ | [#482](https://github.com/Jean1dev/w2pp-OpenWYD/issues/482) | 2026-12-05: (14:59 UTC) a 575 volta e a 1179 fica, mas não chega texto; o legado manda "Disponível somente para Aço, Sombrio, Águia, Metal." |
+| RF-17 | Falha de Lac acumula sucesso (75%) | borda | ❌ | [#480](https://github.com/Jean1dev/w2pp-OpenWYD/issues/480) | 2026-12-05: (18:31 UTC) arma +8, 30 usos: 26 falhas mantêm +8 e o sucesso acumulado sobe em 21 (esperado 19,5) (ok); os textos chegam com ID 1 |
+| RF-18 | Bot com HP 0 | controle | ✅ |  | 2026-12-05: (18:33 UTC) morto por um segundo personagem na arena de Armia (o login restaura o HP semeado 0). A Ori sobre a arma é ignorada: sem texto, arma e Ori iguais no banco. O legado ainda devolve a Ori por SendItem; o caso não confere isso |
+| RF-19 | Ori na arma +0 no inventário (extra) | controle | ❌ | [#481](https://github.com/Jean1dev/w2pp-OpenWYD/issues/481) | 2026-12-05: (14:59 UTC) a Espada_Curta do Carry[1] vai a +1 e a Ori some; no legado, só os selados refinam fora do equipamento |
+
+<a id="22"></a>
+## 22 — Loja, venda e guarda-volumes
+
+[Casos de uso](22-loja-venda-guarda-volumes.md) · `npm run quest -- 22`
+
+| ID | Caso | Tipo | Resultado | Issue | Nota |
+|---|---|---|---|---|---|
+| CG-01 | Depositar 1.000 de 1.000 | feliz | ✅ |  | 2026-12-05: (18:36 UTC) 2026-12-05T18:36:34.293Z: Deposit 1000 com gold 1000: gold 0, eco, UpdateCargoCoin (SendCargoCoin) [1000]; banco depois do relog: gold 0, baú 1000 |
+| CG-02 | Depositar mais que o gold | controle | ✅ |  | 2026-12-05: (18:37 UTC) 2026-12-05T18:37:00.189Z: Deposit 101 com gold 100: gold 100, sem eco, UpdateCargoCoin []; textos [Esta quantia não pode ser armazenada.]; notices []; frames [MessagePanel]; esperado o texto "Esta quantia não pode ser armazenada."; banco depois do relog: gold 100, baú 0 |
+| CG-03 | Depósito que passa de 2G no baú | borda | ❌ | [#485](https://github.com/Jean1dev/w2pp-OpenWYD/issues/485) | 2026-12-05: (18:37 UTC) 2026-12-05T18:37:25.990Z: Deposit 2 com gold 10: gold 10, sem eco, UpdateCargoCoin []; textos []; notices [14]; frames [MessageBoxOk]; esperado o texto "Não é possível armazenar mais que 2 bilhões de Gold."; banco depois do relog: gold 10, baú 1999999999 |
+| CG-04 | Depositar −1 | borda | ✅ |  | 2026-12-05: (18:37 UTC) 2026-12-05T18:37:51.747Z: Deposit -1 com gold 100: gold 100, sem eco, UpdateCargoCoin []; textos [Esta quantia não pode ser armazenada.]; notices []; frames [MessagePanel,UpdateScore]; esperado o texto "Esta quantia não pode ser armazenada."; banco depois do relog: gold 100, baú 0 |
+| CG-05 | Retirada que passa de 2G no inventário | borda | ❌ | [#485](https://github.com/Jean1dev/w2pp-OpenWYD/issues/485) | 2026-12-05: (18:38 UTC) 2026-12-05T18:38:17.531Z: Withdraw 1 com gold 2000000000: gold 2000000000, sem eco, UpdateCargoCoin []; textos []; notices [14]; frames [MessageBoxOk]; esperado o texto "Não é possível armazenar mais que 2 bilhões de Gold."; banco depois do relog: gold 2000000000, baú 1 |
+| CG-06 | Item do inventário para o baú perto do Guarda_Carga | feliz | ✅ |  | 2026-12-05: (18:38 UTC) 2026-12-05T18:38:49.789Z: ao lado do Guarda_Carga 1651 (2144,2082), TradingItem Carry[0] (413) → baú[0]: ecoado, SendItem [1:0=0 2:0=413], Carry[0] vazio; banco depois do relog: carry [1=401 2=406 3=4130 4=4144], baú [0=413] |
+| CG-07 | Baú longe do Guarda_Carga (não HT) | controle | ❌ | [#485](https://github.com/Jean1dev/w2pp-OpenWYD/issues/485) | 2026-12-05: (18:39 UTC) 2026-12-05T18:39:42.961Z: em (2060,2140) longe de todo Guarda_Carga, TradingItem Carry[0] → baú[0] com WarpID 1651 (Guarda_Carga, Merchant 2): sem eco, sinal 412 NÃO recebido, SendItem []; Carry[0] = 413; banco depois do relog: carry [0=413 1=401 2=406 3=4130 4=4144], baú []; esperado: nada move e sinal 412 |
+| CG-08 | WarpID de um mercador (Merchant 1) | controle | ❌ | [#485](https://github.com/Jean1dev/w2pp-OpenWYD/issues/485) | 2026-12-05: (18:40 UTC) 2026-12-05T18:40:16.377Z: em (2143,2090) ao lado da Aki, TradingItem Carry[0] → baú[0] com WarpID 1625 (Aki, Merchant 1): sem eco, sinal 412 NÃO recebido, SendItem []; Carry[0] = 413; banco depois do relog: carry [0=413 1=401 2=406 3=4130 4=4144], baú []; esperado: nada move e sinal 412 |
+| CG-09 | Baú é da conta: outro personagem da conta vê o item | feliz | ✅ |  | 2026-12-05: (18:40 UTC) 2026-12-05T18:40:48.518Z: A (bot07g8f7tgt) moveu Carry[0] (413) → baú[0] (ecoado) e saiu; 2026-12-05T18:41:17.205Z: B (bot0rnsgr0s8, mesma conta) abriu o Guarda_Carga 1651: SendItem [2:0=413], UpdateCargoCoin [0]; baú da conta no banco [0=413] |
+| CG-10 | DestSlot 128 no baú | borda | ✅ |  | 2026-12-05: (18:41 UTC) 2026-12-05T18:41:37.421Z: em (2142,2084) ao lado do Guarda_Carga, TradingItem Carry[0] → baú[128] com WarpID 1651 (Guarda_Carga, Merchant 2): sem eco, sinal 412 NÃO recebido, SendItem []; Carry[0] = 413; banco depois do relog: carry [0=413 1=401 2=406 3=4130 4=4144], baú []; esperado: nada move |
+| CG-11 | Depósito e retirada longe de qualquer NPC | borda | ✅ |  | 2026-12-05: (18:42 UTC) 2026-12-05T18:42:15.348Z: em (2060,2140) sem NPC na visão []: Deposit 500 ecoado (UpdateCargoCoin [500]), Withdraw 200 ecoado (UpdateCargoCoin [300]); gold 700; banco depois do relog: gold 700, baú 300 (esperado 700 e 300) |
+| SH-01 | Compra com CityTax 10, sem guilda | feliz | ⏸️ |  | 2026-12-05: (18:47 UTC) pré-condição inalcançável: guild_zone de Armia tem CityTax 0 (sem guilda dona; o /guildtax exige o líder da guilda dona e guild_zone só é lida no boot); além disso o port não aplica imposto na loja de NPC (divergência documentada em w2pp-OpenWYD#469) |
+| SH-02 | Compra de membro da guilda dona da cidade | feliz | ⏸️ |  | 2026-12-05: (18:47 UTC) pré-condição inalcançável: nenhuma guilda é dona de Armia (guild_zone.charge_guild 0; o dono só muda na guerra de cidades e é lido no boot) |
+| SH-03 | Gold = preço − 1 | controle | ✅ |  | 2026-12-05: (18:42 UTC) 2026-12-05T18:42:37.418Z: gold 1499, comprou o 410 (Price 1500) na Aki: gold 1499, Carry[4] vazio; textos [Não possui gold suficiente.]; notices []; frames [MessagePanel] |
+| SH-04 | Compra para slot ocupado | controle | ✅ |  | 2026-12-05: (18:43 UTC) 2026-12-05T18:43:00.474Z: comprou o 410 para o Carry[5] ocupado (413): gold 100000 → 100000, Carry[5] = 413, sem eco, SendItem [1:5=413] (o legado reenvia o slot, _MSG_Buy.cpp:159-162) |
+| SH-05 | Compra de NPC com Merchant ≠ 1 | controle | ✅ |  | 2026-12-05: (18:43 UTC) 2026-12-05T18:43:38.228Z: MSG_Buy no Guarda_Carga 1651 (Merchant 2), slot 0 da lista: gold 100000 → 100000, Carry[4] vazio; textos [Pode comprar itens apenas do mercador.]; notices []; frames [MessagePanel] |
+| SH-06 | Compra e venda com troca aberta | controle | ❌ | [#486](https://github.com/Jean1dev/w2pp-OpenWYD/issues/486) | 2026-12-05: (18:44 UTC) 2026-12-05T18:44:18.636Z: bot0mscz32a6 abriu a troca com bot0jp8c2n1z (repassada) e comprou o 410 na Aki: gold 100000 → 98500, Carry[5] 410, sem QuitTrade; reabriu a troca (repassada) e vendeu a 850 do Carry[3]: gold 98500 → 105166, Carry[3] vazio, sem QuitTrade. Esperado: as duas recusadas (RemoveTrade, _MSG_Buy.cpp:32-43, _MSG_Sell.cpp:32-37) |
+| SH-07 | Venda de item de Price 40.000 | feliz | ✅ |  | 2026-12-05: (18:44 UTC) 2026-12-05T18:44:44.294Z: vendeu o 850 (Price 40000) na Aki com CityTax 0 em guild_zone: ganhou 6666 (gold 0 → 6666), esperado 6666; Carry[0] vazio; banco depois do relog gold 6666, carry [1=401 2=406 3=4130 4=4144]. Com a taxa 10 do roteiro o legado pagaria 5999; a taxa não é semeável (guild_zone só é lida no boot) e o port não aplica imposto na loja (w2pp-OpenWYD#469) |
+| SH-08 | Venda de item de Price 100.000 | feliz | ✅ |  | 2026-12-05: (18:45 UTC) 2026-12-05T18:45:18.850Z: vendeu o 1161 (Price 100000) na Aki com CityTax 0 em guild_zone: ganhou 12500 (gold 0 → 12500), esperado 12500; Carry[0] vazio; banco depois do relog gold 12500, carry [1=401 2=406 3=4130 4=4144]. Com a taxa 10 do roteiro o legado pagaria 11250; a taxa não é semeável (guild_zone só é lida no boot) e o port não aplica imposto na loja (w2pp-OpenWYD#469) |
+| SH-09 | Venda de poção (Vol 1) | controle | ❌ | [#486](https://github.com/Jean1dev/w2pp-OpenWYD/issues/486) | 2026-12-05: (18:45 UTC) 2026-12-05T18:45:53.080Z: vendeu a Poção de Cura (400, EF_VOLATILE 1) na Aki: gold 0 → 37, Carry[0] vazio; textos []; notices []; frames [Sell,SendItem,UpdateEtc]; banco depois do relog carry [1=401 2=406 3=4130 4=4144]; esperado "Poções não podem ser vendidas." e nada muda |
+| SH-10 | Venda que passa de 2G | borda | ❌ | [#468](https://github.com/Jean1dev/w2pp-OpenWYD/issues/468) (quirk, sem issue nova) | 2026-12-05: (18:46 UTC) 2026-12-05T18:46:26.045Z: gold 1999999000, vendeu a Faca Quimérica (835, rende 5000 com CityTax 0): gold 2000004000, Carry[0] vazio, textos []; banco depois do relog gold 2000004000; esperado 2000000000 (satura em 2G, _MSG_Sell.cpp:216-219; quirk listado em w2pp-OpenWYD#468) |
+| SH-11 | Venda de item equipado | borda | ❌ | [#486](https://github.com/Jean1dev/w2pp-OpenWYD/issues/486) | 2026-12-05: (18:46 UTC) 2026-12-05T18:46:57.641Z: MSG_Sell MyType 0 (Equip) MyPos 1 com o Elmo de Aço (1161) na Aki: ganhou 0 (gold 0 → 0), esperado 12500; Equip[1] 1161; frames []; banco depois do relog gold 0, equip [0=1 1=1161] |
+| SH-12 | CityTax 30: compra sem imposto, venda com −30% | borda | ⏸️ |  | 2026-12-05: (18:47 UTC) pré-condição inalcançável: guild_zone de Armia tem CityTax 0; o /guildtax 30 exige o líder da guilda dona da cidade e não há dono (quirk da assimetria listado em w2pp-OpenWYD#468; o port não aplica imposto na loja, w2pp-OpenWYD#469) |
+| SH-13 | Medalha da Guilda (508) sem GuildLevel | controle | ⏸️ |  | 2026-12-05: (18:47 UTC) nenhum mercador vende o 508: a sondagem de 2026-12-05 das lojas de todos os Merchant 1 de Armia e os arquivos Release/TMsrv/run/npc (nenhum Carry com 508/509/446/526–531) não têm o item; sem loja não há MSG_Buy para conferir a mensagem 114 (_MSG_Buy.cpp:179-184) |
+
+<a id="23"></a>
+## 23 — Morte, Hold e PK
+
+[Casos de uso](23-morte-hold-pk.md) · `npm run quest -- 23`
+
+| ID | Caso | Tipo | Resultado | Issue | Nota |
+|---|---|---|---|---|---|
+| MO-01 | Mortal 34 morre para mob | borda | ❌ | [#492](https://github.com/Jean1dev/w2pp-OpenWYD/issues/492) | 2026-12-05: (23:38 UTC) morto pelo ChaosOrc fora de Armia: EXP 180000 → 180000 (certo), mas sem "Abaixo de nível 20 não há perda de EXP." (finding 055) |
+| MO-02 | Mortal 35 morre para mob | feliz | ✅ |  | 2026-12-05: (23:39 UTC) EXP 200000 → 196030 (−3970 = 5·17472/22) e "Voce perdeu 3970…"; o port desconta do Exp em vez do Hold (DEADPOINT sem Hold, divergência intencional do w2pp-OpenWYD#469, sem issue) |
+| MO-03 | Mortal 60 morto por jogador no campo | feliz | ✅ |  | 2026-12-05: (23:40 UTC) A em (2171,2100), B em (2172,2100): EXP de B 1160000 → 1158405 (−1595 = (5·67035/35)/6); Hold → Exp como no MO-02 (#469) |
+| MO-04 | Morte na arena de Armia | controle | ✅ |  | 2026-12-05: (23:40 UTC) "Na arena não há perda de EXP", EXP igual, CurKill/TotKill de A 0/0 → 1/1 (MobName[13..15]) |
+| MO-05 | Hold > 0 abate a EXP dos kills | feliz | ⏸️ |  | 2026-12-06: (01:15 UTC) o port não tem extra.Hold (DEADPOINT sem Hold, divergência intencional do w2pp-OpenWYD#469); sem issue |
+| MO-06 | Restart com cidade Azran | feliz | ✅ |  | 2026-12-06: (01:12 UTC) HP 2 em (2502,1717), spawn de Azran; o bot não morreu para os Orc Arqueiro em 90 s e o Restart foi dado vivo (o servidor não exige a morte) |
+| MO-07 | Restart de Mortal 20 com cidade Erion | borda | ❌ | [#493](https://github.com/Jean1dev/w2pp-OpenWYD/issues/493) | 2026-12-05: (23:44 UTC) HP 2 em (2453,2002), Erion; esperado o ponto de novato de Armia (2109..2113, 2039..2043) (finding 056) |
+| MO-08 | 753 com 1 carga, duas mortes | borda | ❌ | [#492](https://github.com/Jean1dev/w2pp-OpenWYD/issues/492) | 2026-12-05: (23:45 UTC) 753 +1 → +1 → +1 (banco [[43,1]]); esperado +0 e depois vazio (finding 055) |
+| MO-09 | Morte na arena de guerra de guilda | borda | ⏸️ |  | 2026-12-06: (01:15 UTC) a WarArea (x 141–238, y 149–230) só se alcança pelo teleporte da guerra de guildas; sem caminho para o bot |
+| PK-01 | Neutro mata neutro no campo | feliz | ✅ |  | 2026-12-05: (23:34 UTC) CP de A 75 → 66 e "Pontos Caos atual: -9 (-9)" (texto do Go; legado "Seu ponto caos é -9 (Menos_9)") |
+| PK-02 | Vítima com capa 548 | borda | ❌ | [#494](https://github.com/Jean1dev/w2pp-OpenWYD/issues/494) | 2026-12-05: (23:46 UTC) CP de A 75 → 66 (−9); esperado 48 (−27, ×3 depois do teto, ver #468) (finding 057) |
+| PK-03 | Vítima Guilty (PK 60) | controle | ✅ |  | 2026-12-05: (23:47 UTC) CP de A fica 75, sem aviso; CP de B 60 → 61 |
+| PK-04 | Vítima com PK 75 | controle | ✅ |  | 2026-12-05: (23:48 UTC) CP de B continua 75 (A 75 → 66) |
+| PK-05 | Regeneração de PK (/gm tick regen) | feliz | ✅ | [#470](https://github.com/Jean1dev/w2pp-OpenWYD/pull/470) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 2026-12-07T10:41:49.885Z: esperado (legado, Server.cpp:4872-4881): PK 70 → 71 e "_DD_PKPointPlus" (-4, Mais_1) depois de 1 passo horário (/gm tick regen 1). Visto: {"cp71":true,"avisoMais1":true,"respostaGm":true}, banco 71, textos ["Pontos Caos atual: -4 (+1)","tick regen 1: pk 70->71 racao - hpmontaria - incubacao -"] |
+| PK-06 | Reinos opostos (Clan 7 × 8) | feliz | ❌ | [#494](https://github.com/Jean1dev/w2pp-OpenWYD/issues/494) | 2026-12-05: (23:49 UTC) vítima Clan 8 PK 50: CP de A 75 → 69 (−6, regra de campo); esperado 68 (−7) (finding 057) |
+| XP-03 | Mortal 60 × Troll 40 | borda | ✅ |  | 2026-12-06: (01:12 UTC) 708 de EXP = 34% (com 67% seriam 1394) |
+| XP-04 | Mortal 48 (exibe 49) × Meio Orc 32 | borda | ✅ |  | 2026-12-06: (01:12 UTC) 978 de EXP = 67% (com a penalidade dura seriam 467) |
+| XP-05 | Arch 354 sem a 355 | controle | ✅ |  | 2026-12-06: (01:13 UTC) ChaosOrc 290 deu 0 de EXP |
+| XP-06 | Celestial 39 sem Lv40 | controle | ✅ |  | 2026-12-06: (01:14 UTC) ChaosOrc 290 deu 0 de EXP |
+| XP-07 | Mortal 1 × Gremlin 4 | borda | ✅ |  | 2026-12-05: (23:35 UTC) 274 de EXP = 200% (com 250% seriam 342) |
+
+<a id="24"></a>
+## 24 — Grupo e EXP compartilhada
+
+[Casos de uso](24-grupo-exp.md) · `npm run quest -- 24`
+
+| ID | Caso | Tipo | Resultado | Issue | Nota |
+|---|---|---|---|---|---|
+| PT-01 | Líder nível 50 convida alvo nível 60 e ele aceita | feliz | ✅ |  | 2026-12-05: (18:34 UTC, main f0f79bf7) convite repassado, o líder recebe a linha CNFAddParty de 1 membro e o membro recebe a do líder |
+| PT-02 | Mortal 10 convida Celestial 11 (210) e Celestial 10 (209) | borda | ❌ | [#488](https://github.com/Jean1dev/w2pp-OpenWYD/issues/488) | 2026-12-05: (18:34 UTC) o Celestial 11 foi repassado e entrou no grupo, sem o texto 215 (no legado, 210 ≥ 10+200 recusa); o Celestial 10 entra, como esperado. O PARTY_DIF 100 (#469) não decide o caso |
+| PT-03 | Mortal 1 convida Mortal 250 | borda | ✅ |  | 2026-12-05: (18:35 UTC) aceito: mesmo ClassMaster |
+| PT-04 | Grupo com 12 membros convida o 13º | borda | ❌ | [#488](https://github.com/Jean1dev/w2pp-OpenWYD/issues/488) | 2026-12-05: (23:24 UTC) os 12 entraram e o 13º não entra, como esperado, mas sem "O grupo está cheio." (texto 122) |
+| PT-05 | Convidar quem já está em grupo e quem está offline | controle | ❌ | [#488](https://github.com/Jean1dev/w2pp-OpenWYD/issues/488) | 2026-12-05: (18:35 UTC) o membro de outro grupo não é repassado, como esperado, mas nenhum dos dois convites recebe texto (no legado, 119 "já é membro de um grupo" e 91 "não está conectado") |
+| PT-06 | Grupo de 2 Mortais perto: A mata, B ganha EXP pelo próprio nível | feliz | ❌ | [#489](https://github.com/Jean1dev/w2pp-OpenWYD/issues/489) | 2026-12-05: (23:24 UTC) 3 Porcos com B a 1–4 tiles: A +1164 em cada um e B +0 (no legado, B ganharia +1026 com as flags do port e o Kefra vivo). O UNK_3 = ClassMaster não restringe nada: os tiers 1..5 cabem em ≤ MAX_PARTY |
+| PT-07 | Membro fora do HALFGRID não ganha EXP | controle | ✅ |  | 2026-12-05: (23:25 UTC) B a 35–42 tiles: +0 nos 3 kills, e A ganha +1164 em cada um. Passa também porque o Go não reparte a EXP ([#489](https://github.com/Jean1dev/w2pp-OpenWYD/issues/489)) |
+| PT-08 | Líder Celestial 10 e Mortal na borda de 200 (convite +199, aceite +200) | borda | ❌ | [#488](https://github.com/Jean1dev/w2pp-OpenWYD/issues/488) | 2026-12-05: (18:36 UTC) o Mortal 9 foi repassado e entrou no grupo (no legado, o aceite recusa porque 9 < 210−200, com o texto 215); o Mortal 10 entra, como esperado |
+
+<a id="25"></a>
+## 25 — Pergaminho da Água M
+
+[Casos de uso](25-pergaminho-agua-m.md) · `npm run quest -- 25`
+
+| ID | Caso | Tipo | Resultado | Issue | Nota |
+|---|---|---|---|---|---|
+| AQ-01 | Líder solo entra na sala 1 | feliz | ✅ |  | 2026-12-05: (14:51 UTC) UseItem 777 em (1965,1773) → teleporte para (1250,3682); StartTime 60; 25 Elfo_Negro_ na sala; SendItem [0:0], pergaminho consumido |
+| AQ-02 | Membro não-líder usa o pergaminho | controle | ❌ | [#474](https://github.com/Jean1dev/w2pp-OpenWYD/issues/474) | 2026-12-05: (14:52 UTC) grupo formado; membro na entrada: sem teleporte, SendItem [0:777], item mantido, mas veio `MessageChat` "Somente o líder do grupo pode usar o pergaminho." em vez de "Uso restrito ao líder do grupo." (MessagePanel) |
+| AQ-03 | Sala ocupada por outro jogador | borda | ❌ | [#474](https://github.com/Jean1dev/w2pp-OpenWYD/issues/474) | 2026-12-05: (14:52 UTC) A na sala 3; B usa o 779 da entrada: sem teleporte, item mantido, mas veio `MessageChat` "<A> e mais 0 jogador(es) estão nesta sala." em vez de "Outros jogadores já estão realizando esta quest." (o texto do legado não tem o nome) |
+| AQ-04 | Longe da entrada e das salas | controle | ❌ | [#474](https://github.com/Jean1dev/w2pp-OpenWYD/issues/474) | 2026-12-05: (14:51 UTC) 777 em Armia (2088,2098): sem teleporte, SendItem [0:777], mas veio `MessageBoxOk` código 39 em vez de "Não está disponível nesta área." |
+| AQ-05 | Limpar a sala reduz o timer | feliz | ✅ |  | 2026-12-05: (18:22 UTC) nível 399 com Hrotti(Anct) +9 (dano 3836): 25/25 Elfo_Negro_ mortos em 103 s; StartTime 8 (≤ 30) e o 778 (LV2) no inventário. Só cabe no timer de 120 s do Go (#473); nos 60 s do legado o bot solo não limparia |
+| AQ-06 | Fim do timer devolve para (1965,1769) | feliz | ❌ | [#473](https://github.com/Jean1dev/w2pp-OpenWYD/issues/473) | 2026-12-05: (14:53 UTC) entrou às 14:53:19 com StartTime 60; devolvido para (1965,1769) às 14:55:19, 119,9 s depois (legado: 60 s) |
+| AQ-07 | Pergaminho da sala central (Vol 29) na entrada | borda | ⏸️ |  | 2026-12-05: nenhum item da ItemList.csv tem Vol 29/139/169 (777–784 = Vol 21–28, 785 Evocação = Vol 30): o ramo não é alcançável. O Go recusa igual (water.go:46) |
+| AQ-08 | Portal da entrada sem pergaminho | borda | ❌ | [#475](https://github.com/Jean1dev/w2pp-OpenWYD/issues/475) | 2026-12-05: (14:51 UTC) ReqTeleport em (1965,1773): sem teleporte e sem texto (legado: "Requer o uso do Pergaminho da Água para entrar na Zona Elemental."). A issue pedia "na sala", mas o legado só responde no quadrado da entrada |
+| AQ-09 | Evocação: distribuição do chefe em 20 usos | borda | ✅ |  | 2026-12-05: (18:49–19:09 UTC) 20 Evocações da entrada: gerador 18=12, 19=5, 20=0, 21=3, todos classificados; p-valores binomiais 0,113/0,086/0,243/0,032 (≥ 1%); StartTime 30 em todos. A volta veio ~57 s depois de cada uso (legado: 30 s, ver #473) |
+
+<a id="28"></a>
+## 28 — Teleportes e itens de uso
+
+[Casos de uso](28-teleportes-itens-uso.md) · `npm run quest -- 28`
+
+| ID | Caso | Tipo | Resultado | Issue | Nota |
+|---|---|---|---|---|---|
+| TP-01 | Teleporte de Armia para Noatum cobra 700 | feliz | ✅ |  | 2026-12-05: (15:00 UTC) 2026-12-05T15:00:12.554Z: em (2117,2101) teleportou para (1046,1726), gold 1000→300; gold no banco 300 |
+| TP-02 | Teleporte com 699 de gold | borda | ✅ |  | 2026-12-05: (15:00 UTC) 2026-12-05T15:00:38.365Z: em (2117,2101) sem teleporte, gold 699, "Não possui gold suficiente." |
+| TP-03 | Clan dono da zona 4 teleporta de graça | controle | ❌ | [#477](https://github.com/Jean1dev/w2pp-OpenWYD/issues/477) | 2026-12-05: (15:00 UTC) guild_zone 4 clan 0 = clan do personagem, gold 0; 2026-12-05T15:00:54.392Z: em (2117,2101) sem teleporte, gold 0, "Não possui gold suficiente." |
+| TP-04 | Pergaminho do Retorno no campo | feliz | ✅ |  | 2026-12-05: (15:01 UTC) 2026-12-05T15:01:34.752Z: em (2200,2110) teleportou para (2098,2096), gold 1000, SendItem Carry[10] 410×2; banco depois do relog Carry[10] 3→410×2 |
+| TP-05 | Pergaminho do Portal leva ao ponto salvo na cidade | feliz | ✅ |  | 2026-12-05: (15:02 UTC) 2026-12-05T15:02:25.024Z: em (2200,2110) teleportou para (2458,2004), gold 1000, SendItem Carry[10] 3430×2; banco depois do relog Carry[10] 3→3430×2 |
+| TP-06 | Pergaminho do Portal em mapa com atributo 4 | controle | ❌ | [#484](https://github.com/Jean1dev/w2pp-OpenWYD/issues/484) | 2026-12-05: (18:47 UTC) 2026-12-05T18:47:54.542Z: em (2624,1724) teleportou para (2458,2004), gold 1000, SendItem Carry[10] 3430×2; banco depois do relog Carry[10] 3→3430×2 |
+| TP-07 | Portal do Vale sem a Fada do Vale | controle | ✅ |  | 2026-12-05: (15:11 UTC) Equip[13] vazio; 2026-12-05T15:11:06.310Z: em (2548,1740) sem teleporte, gold 1000 |
+| TP-08 | Pergaminho do Portal com o ponto salvo no Pesadelo (9,1) | borda | ✅ |  | 2026-12-05: (15:11 UTC) 2026-12-05T15:11:44.651Z: em (2200,2110) sem teleporte, gold 1000, MessageBoxOk [39], SendItem Carry[10] 3430×3; banco depois do relog Carry[10] 3→3430×3 |
+| UI-01 | Poção com HP abaixo do máximo | feliz | ✅ |  | 2026-12-05: (15:12 UTC) 2026-12-05T15:12:04.540Z: HP 131/2100 → 631 em 6 s; SetHpMp hp 131 req 631 (esperado ReqHp ≥ 631); banco Carry[10] 3→404×2 |
+| UI-02 | Poção com quantidade 1 | borda | ✅ |  | 2026-12-05: (15:12 UTC) 2026-12-05T15:12:27.418Z: em (2094,2106) sem teleporte, gold 1000, SendItem Carry[10] 0×0; banco depois do relog Carry[10] 1→vazio |
+| UI-03 | Dividir uma pilha de 10 em 7 e 3 | feliz | ✅ |  | 2026-12-05: (15:12 UTC) 2026-12-05T15:12:47.243Z: MSG_SplitItem(Carry[10] 413×10, 3); SendItem [4:413×3 10:413×7]; banco depois do relog Carry[4] 413×3, Carry[10] 413×7 |
+| UI-04 | Pílula Orc do chão com a flag já usada | borda | ✅ |  | 2026-12-05: (15:13 UTC) 2026-12-05T15:13:06.736Z: pilula_orc 1, SkillBonus 156; largou e pegou a 470 (id —, sem CNFGetItem), "Você já completou esta Quest."; SkillBonus 156 (+9 seria 165), depois do relog 156, flag 1 |
+| UI-05 | Poeira de Fada ×20 abaixo do cap e no cap | feliz | ✅ |  | 2026-12-05: (15:13 UTC) 2026-12-05T15:13:51.968Z: nível 100 + 20 poeiras → 101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120; banco nível 120 (esperado 120), Carry[10] vazio; no cap: nível 399 → 399, banco nível 399, Carry[10] 2→414×1 |
+| UI-06 | Gema Estelar em mapa com atributo 4 | controle | ✅ |  | 2026-12-05: (18:48 UTC) 2026-12-05T18:48:47.504Z: em (2624,1724) sem teleporte, gold 1000, MessageBoxOk [39], SendItem Carry[10] 700×2; banco depois do relog Carry[10] 2→700×2; ponto salvo no banco (2458,2004) (semeado (2458,2004)) |
+| UI-07 | Barra de Prata 100Mi com gold 0 | feliz | ✅ |  | 2026-12-05: (15:23 UTC) 2026-12-05T15:23:04.768Z: em (2092,2103) sem teleporte, gold 0→100000000, SendItem Carry[10] 0×0; banco gold 100000000, Carry[10] vazio |
+| UI-08 | Barra de 1Bi com 1,5Bi de gold | borda | ✅ |  | 2026-12-05: (15:23 UTC) 2026-12-05T15:23:24.737Z: em (2087,2094) sem teleporte, gold 1500000000, MessageBoxOk [14], SendItem Carry[10] 4011×1; recusou; banco gold 1500000000, Carry[10] 4011×1 |
+| UI-09 | Pergaminho do Vale do Deserto | feliz | ❌ | [#478](https://github.com/Jean1dev/w2pp-OpenWYD/issues/478) | 2026-12-05: (15:23 UTC) 2026-12-05T15:23:45.338Z: em (2098,2105) sem teleporte, gold 1000, MessageBoxOk [39], SendItem Carry[10] 3221×1; banco depois do relog Carry[10] 1→3221×1 |
+| UI-10 | Pergaminho do Vale Congelado | feliz | ❌ | [#478](https://github.com/Jean1dev/w2pp-OpenWYD/issues/478) | 2026-12-05: (15:24 UTC) 2026-12-05T15:24:05.776Z: em (2090,2104) sem teleporte, gold 1000, MessageBoxOk [39], SendItem Carry[10] 4149×1; banco depois do relog Carry[10] 1→4149×1 |
+| UI-11 | Fama da Guild sem ser líder | controle | ✅ | [#478](https://github.com/Jean1dev/w2pp-OpenWYD/issues/478) | 2026-12-05: (15:24 UTC) recusa passa; o texto do legado falta (#478). 2026-12-05T15:24:26.278Z: em (2100,2106) sem teleporte, gold 1000, MessageBoxOk [39], SendItem Carry[10] 3220×1; banco depois do relog Carry[10] 1→3220×1; sem o texto do legado ("Uso permitido somente ao líder da Guild") |
+| UI-12 | Selo das Almas num Celestial (não Sub) | controle | ❌ | [#479](https://github.com/Jean1dev/w2pp-OpenWYD/issues/479) | 2026-12-05: (15:24 UTC) 2026-12-05T15:24:46.749Z: em (2089,2102) sem teleporte, gold 1000, MessageBoxOk [39], SendItem Carry[10] 3443×1; banco depois do relog Carry[10] 1→3443×1 |
+| UI-13 | Panqueca de 7 dias vence em 8 | borda | ✅ |  | 2026-12-05: (15:25 UTC) 2026-12-05T15:25:06.773Z: em (2096,2097) sem teleporte, gold 1000, SendItem Carry[10] 0×0; affect 34 no cliente: sim; banco depois do relog: DivineEnd 2026-12-13T15:25:06.000Z (esperado 2026-12-13T15:25:06.000Z), Carry[10] vazio |
+| UI-14 | Chocolate com os 32 slots de affect ocupados | borda | ✅ |  | 2026-12-05: (15:25 UTC) 2026-12-05T15:25:32.182Z: em (2100,2104) sem teleporte, gold 1000, MessageBoxOk [16], SendItem Carry[10] 1739×3; 32 affects no cliente antes; sessão sobreviveu e o relog entrou; recusou (pilha 3); 32 affects no banco |
+| UI-15 | Contrato de outro reino | controle | ❌ | [#479](https://github.com/Jean1dev/w2pp-OpenWYD/issues/479) | 2026-12-05: (15:25 UTC) 2026-12-05T15:25:53.006Z: em (2091,2106) sem teleporte, gold 1000, MessageBoxOk [39], SendItem Carry[10] 436×1; banco depois do relog Carry[10] 1→436×1 |
+| UI-16 | Pedido de Caça 3432 (WarpID 1) | feliz | ✅ |  | 2026-12-05: (15:26 UTC) 2026-12-05T15:26:13.436Z: em (2092,2098) teleportou para (2370,2106), gold 1000, SendItem Carry[10] 3432×2; banco depois do relog Carry[10] 3→3432×2 |
+| UI-17 | Fogos de artifício | feliz | ❌ | [#479](https://github.com/Jean1dev/w2pp-OpenWYD/issues/479) | 2026-12-05: (15:26 UTC) 2026-12-05T15:26:33.774Z: em (2096,2095) sem teleporte, gold 1000, MessageBoxOk [39], SendItem Carry[10] 1728×10; banco depois do relog Carry[10] 10→1728×10 |
+
+<a id="30"></a>
+## 30 — Autovenda e itens no chão
+
+[Casos de uso](30-autovenda-itens-chao.md) · `npm run quest -- 30`
+
+| ID | Caso | Tipo | Resultado | Issue | Nota |
+|---|---|---|---|---|---|
+| AT-01 | Loja aberta em Armia com o Tax da vila | feliz | ✅ |  | 2026-12-05: (18:33 UTC) loja aberta em (2098,2104), Tax 5, slot 0 = 1101 a 1000, com pose de loja. O legado sem NewbieEventServer recusaria; o port abre sempre (divergência documentada no #469) |
+| AT-02 | Vendedor fora da cidade | controle | ❌ | [#491](https://github.com/Jean1dev/w2pp-OpenWYD/issues/491) | 2026-12-05: (23:26 UTC) em (2095,2172) sem loja, mas só MessageBoxOk 42, sem "Apenas na cidade." |
+| AT-03 | Item EF_NOTRADE não vai à loja | controle | ❌ | [#490](https://github.com/Jean1dev/w2pp-OpenWYD/issues/490) | 2026-12-05: (23:26 UTC) 1101 com EF_NOTRADE 1: a loja abriu com o item, sem mensagem; esperado "Este item não pode ser movimentado." e sem loja |
+| AT-04 | Preço acima do teto (2.000.000.000) | borda | ✅ |  | 2026-12-05: (23:26 UTC) sem loja e sem mensagem |
+| AT-05 | Item declarado diferente do baú | borda | ✅ |  | 2026-12-05: (23:26 UTC) declara 1102 com 1101 no baú: sem loja e sem mensagem |
+| AT-06 | Compra: item ao comprador, gold ao baú menos o imposto | feliz | ✅ |  | 2026-12-05: (23:26 UTC) compra de 200000: comprador 1000000 → 800000 com 1101 no Carry[4]; UpdateCargoCoin 190000 (imposto 10000); banco igual depois do logout. Obs.: o vendedor recebeu MessageBoxOk 46 em vez de "O item foi vendido." (#491) |
+| AT-07 | Compra com Price ou Tax adulterados | controle | ✅ |  | 2026-12-05: (23:27 UTC) ReqBuy com 199999 e com Tax 0: sem transferência; baú do vendedor intacto |
+| AT-08 | Baú do vendedor passaria de 2 bilhões | borda | ❌ | [#491](https://github.com/Jean1dev/w2pp-OpenWYD/issues/491) | 2026-12-05: (23:28 UTC) baú 1999999500 + 1000: sem transferência, mas só MessageBoxOk 44, sem o texto do legado |
+| AT-09 | Inventário do comprador cheio | borda | ❌ | [#491](https://github.com/Jean1dev/w2pp-OpenWYD/issues/491) | 2026-12-05: (23:28 UTC) 30 slots ocupados: sem transferência, mas só MessageBoxOk 45, sem o texto. (No legado a mensagem nunca sai por bug do laço; o Go acerta em recusar) |
+| AT-10 | Em autovenda não larga nem vende do baú | controle | ❌ | [#491](https://github.com/Jean1dev/w2pp-OpenWYD/issues/491) | 2026-12-05: (23:29 UTC) DropItem: item fica, só MessageBoxOk 10; Sell do baú: nada; sem "Não é possiível durante a auto venda." |
+| AT-11 | Retângulo sem loja dentro de Armia | borda | ❌ | [#491](https://github.com/Jean1dev/w2pp-OpenWYD/issues/491) | 2026-12-05: (23:29 UTC) em (2135,2148) sem loja, mas só MessageBoxOk 42, sem "Apenas na cidade." |
+| CH-01 | DropItem não faz nada (isDropItem 0) | controle | ❌ | [#487](https://github.com/Jean1dev/w2pp-OpenWYD/issues/487) | 2026-12-05: (18:34 UTC) CNFDropItem e Carry[0] vazio depois do relog: o item foi para o chão. Esperado: nada (legado DropItem 0; decisão do dono na #33) |
+| CH-02 | Outro jogador pega o item largado a ≤ 3 células | feliz | ⏸️ |  | 2026-12-05: descartado: o jogo não terá itens largados no chão (comentário do dono na #33); o CH-01 cobre a regra |
+| CH-03 | GetItem a 4 células é recusado | borda | ⏸️ |  | 2026-12-05: descartado: sem itens largados no chão (#33) |
+| CH-04 | Gold no chão com o bot perto de 2 bilhões | borda | ⏸️ |  | 2026-12-05: descartado: sem itens largados no chão (#33) |
+| CH-05 | Medalha da Guilda não sai do inventário | controle | ✅ |  | 2026-12-05: (23:29 UTC) sem CNFDropItem, 508 no Carry[0] depois do relog (com DropItem 0 o legado também sai em silêncio) |
+
+<a id="31"></a>
+## 31 — Pesadelos
+
+[Casos de uso](31-pesadelos.md) · `npm run quest -- 31`
+
+| ID | Caso | Tipo | Resultado | Issue | Nota |
+|---|---|---|---|---|---|
+| PS-01 | Mortal líder entra no Pesadelo N na janela | feliz | ✅ |  | 2026-12-06: (00:20 UTC) relógio real, servidor 20:02: teleporte para (1304,335), StartTime 238 (= 240 − passados), ticket consumido |
+| PS-02 | Arch com o Pesadelo N | controle | ❌ | [#495](https://github.com/Jean1dev/w2pp-OpenWYD/issues/495) | 2026-12-05: (23:49 UTC) "Entrada permitida somente à Mortais" e item devolvido, mas num MessagePanel com HEADER.ID 1 (o cliente 7662 não mostra) |
+| PS-03 | Mortal com o Pesadelo N fora da janela | controle | ❌ | [#495](https://github.com/Jean1dev/w2pp-OpenWYD/issues/495) | 2026-12-05: (23:49 UTC) minuto 49: "Horário não permitido." com HEADER.ID 1; item devolvido |
+| PS-04 | Mortal com o Pesadelo N fora do bloco (19,15) | controle | ❌ | [#495](https://github.com/Jean1dev/w2pp-OpenWYD/issues/495) | 2026-12-05: (23:49 UTC) em Armia: "Não é possível usar este item aqui." (ID 1) em vez de "Não está disponível nesta área."; item devolvido |
+| PS-05 | Membro não-líder usa o Pesadelo N | controle | ❌ | [#495](https://github.com/Jean1dev/w2pp-OpenWYD/issues/495) | 2026-12-05: (23:50 UTC) "Somente o líder do grupo pode usar este item." (ID 2) em vez de "Uso restrito ao líder do grupo."; item devolvido |
+| PS-06 | Grupo Mortal com um Arch: o Arch fica | borda | ✅ |  | 2026-12-06: (00:20 UTC) líder usa 3324: líder em (1304,335) e o Mortal do grupo em (1303,334); o Arch não é teleportado |
+| PS-07 | 4º grupo no mesmo ciclo do N | borda | ❌ | [#495](https://github.com/Jean1dev/w2pp-OpenWYD/issues/495) | 2026-12-06: (04:21 UTC, sozinho no ciclo) três líderes entram e o 4º fica com o 3324 (limite 3 ok), mas o texto é "Limite de entradas do Pesadelo atingido." (ID 4) em vez de "Há muitos jogadores." |
+| PS-08 | Arch entra no Pesadelo M na janela | feliz | ✅ |  | 2026-12-06: (00:25 UTC) servidor 25:02: teleporte para (1083,308), StartTime 238 |
+| PS-09 | Celestial com NT 0 no Pesadelo A | controle | ❌ | [#495](https://github.com/Jean1dev/w2pp-OpenWYD/issues/495) | 2026-12-06: (00:30 UTC) "Saldo de entradas insuficiente; consulte /nt." (ID 1) em vez de "Entrada não permitida. Cheque sua quantidade de entradas com o comando /nt"; item devolvido |
+| PS-10 | Celestial com NT 1 entra no Pesadelo A | feliz | ✅ |  | 2026-12-06: (00:30 UTC) /nt 1 → teleporte para (1204,152), StartTime 228 → /nt 0 |
+| PS-11 | Escritura 5137 duas vezes seguidas | borda | ✅ |  | 2026-12-05: (23:50 UTC) /nt 0 → 13 → 26 em 2 s, escrituras consumidas |
+| PS-12 | Minuto 19: mobs apagados e expulsão | feliz | ✅ |  | 2026-12-06: (00:59 UTC) entrou às 40:02; 20 mobs no minuto 4; às 59:00 expulso para (2454,2014) e RemoveMob dos 20 |
+| PS-13 | Minuto 4: mobs gerados e StartTime 900 | feliz | ✅ |  | 2026-12-06: (01:04 UTC) entrou às 00:02; às 04:00 StartTime 900 e 20 mobs criados no mapa |
+
 ## Issues
 
 Os casos rodaram pela primeira vez em 2026-10-18 (w2pp-OpenWYD b392705): 95 ✅ 49 ❌ de 144. O reteste foi em 2026-10-19/22: depois do [#411](https://github.com/Jean1dev/w2pp-OpenWYD/pull/411) (2866b8c), 141 ✅ 3 ❌; depois do [#414](https://github.com/Jean1dev/w2pp-OpenWYD/pull/414) e do [#415](https://github.com/Jean1dev/w2pp-OpenWYD/pull/415) (deploy 55cbf4a3), 148 ✅ 2 ❌ 2 ⏸️ de 152 (oito casos novos da quest 14). Todas as issues estão em [Jean1dev/w2pp-OpenWYD](https://github.com/Jean1dev/w2pp-OpenWYD/issues).
@@ -382,6 +660,25 @@ Os casos rodaram pela primeira vez em 2026-10-18 (w2pp-OpenWYD b392705): 95 ✅ 
 A #400 foi fechada, mas o Clan pela guilda do líder não tinha sido portado: [~~#449~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/449) corrigida no #452, coberto pelos casos CR-14/15 (2026-12-04).
 - No #440, #444 e #446 (deploy `b37eef5a`, reteste de 2026-12-04 13:40–13:52 UTC): #438 (EH-13), #443 (EX-03/04/05) e #445 (EH-04). Findings 030–032. No #442 (curva real do Celestial e o GetExpApply): a quest 13 foi ajustada à curva real e passou a caçar ChaosOrc__ (nível 290); reteste 14:49–15:01 UTC com a quest 13 em 10 ✅ e a 14 em 13 ✅ e 2 ⏸️ (finding 033). No #448 (deploy `2cf636d6`, 16:37 UTC: EXP do Celestial ×10 e mínimo de 100% nos mobs fracos), as quests 12 (9 ✅), 13 (14 ✅) e 14 (13 ✅, 2 ⏸️) passam entre 16:37 e 17:00 UTC. Um kill de ChaosOrc__ dá 2.160 de EXP a um Celestial de nível 39 (antes ~95). Regressão na mesma janela do #440–#446: quests 12 (9 ✅) e 14 (13 ✅, 2 ⏸️), e os cenários `bm-magia` e `foema-black` passam.
 
+### Quests 18–31 (2026-12-05/06)
+
+Primeira rodada das quests 18–31 no Railway (2026-12-05/06): 82 ✅ 70 ❌ 36 ⏸️ de 188 casos. Reteste das quests 18, 19 e 23 em 2026-12-07, depois do deploy de #469–#472 e #476 (2026-12-06 12:51 UTC): 108 ✅ 70 ❌ 10 ⏸️. Issues novas em w2pp-OpenWYD, por quest:
+
+| Quest | Issues abertas | Findings |
+|---|---|---|
+| 18 | [#496](https://github.com/Jean1dev/w2pp-OpenWYD/issues/496), [#498](https://github.com/Jean1dev/w2pp-OpenWYD/issues/498) (e evidência na #466) | 035–037 |
+| 19 | [#497](https://github.com/Jean1dev/w2pp-OpenWYD/issues/497) | 040 |
+| 21 | [#480](https://github.com/Jean1dev/w2pp-OpenWYD/issues/480), [#481](https://github.com/Jean1dev/w2pp-OpenWYD/issues/481), [#482](https://github.com/Jean1dev/w2pp-OpenWYD/issues/482), [#483](https://github.com/Jean1dev/w2pp-OpenWYD/issues/483) | 045–048 |
+| 22 | [#485](https://github.com/Jean1dev/w2pp-OpenWYD/issues/485), [#486](https://github.com/Jean1dev/w2pp-OpenWYD/issues/486) (e a #468 já aberta) | 050–051 |
+| 23 | [#492](https://github.com/Jean1dev/w2pp-OpenWYD/issues/492), [#493](https://github.com/Jean1dev/w2pp-OpenWYD/issues/493), [#494](https://github.com/Jean1dev/w2pp-OpenWYD/issues/494) | 055–057 |
+| 24 | [#488](https://github.com/Jean1dev/w2pp-OpenWYD/issues/488), [#489](https://github.com/Jean1dev/w2pp-OpenWYD/issues/489) | 060–061 |
+| 25 | [#473](https://github.com/Jean1dev/w2pp-OpenWYD/issues/473), [#474](https://github.com/Jean1dev/w2pp-OpenWYD/issues/474), [#475](https://github.com/Jean1dev/w2pp-OpenWYD/issues/475) | 065–067 |
+| 28 | [#477](https://github.com/Jean1dev/w2pp-OpenWYD/issues/477), [#478](https://github.com/Jean1dev/w2pp-OpenWYD/issues/478), [#479](https://github.com/Jean1dev/w2pp-OpenWYD/issues/479), [#484](https://github.com/Jean1dev/w2pp-OpenWYD/issues/484) | 070–073 |
+| 30 | [#487](https://github.com/Jean1dev/w2pp-OpenWYD/issues/487), [#490](https://github.com/Jean1dev/w2pp-OpenWYD/issues/490), [#491](https://github.com/Jean1dev/w2pp-OpenWYD/issues/491) | 075–077 |
+| 31 | [#495](https://github.com/Jean1dev/w2pp-OpenWYD/issues/495) | 080 |
+
+Os PRs do servidor [#469](https://github.com/Jean1dev/w2pp-OpenWYD/pull/469), [#470](https://github.com/Jean1dev/w2pp-OpenWYD/pull/470), [#471](https://github.com/Jean1dev/w2pp-OpenWYD/pull/471), [#472](https://github.com/Jean1dev/w2pp-OpenWYD/pull/472) e [#476](https://github.com/Jean1dev/w2pp-OpenWYD/pull/476) foram mergeados e deployados em 2026-12-06. No reteste de 2026-12-07, os 26 ⏸️ que dependiam deles rodaram: 25 passam (MT-08…12, MT-14…19, MT-22…25, MT-33/34/36, CU-01…03, GV-01…03, PK-05) e o MT-02 (#466) também passa. O MT-13 reprova por uma divergência intencional do Go ([#103](https://github.com/Jean1dev/w2pp-OpenWYD/issues/103)): o Go lê a taxa do Âmago do SancRate.txt (5% no nível 105) e o legado, por um erro de copiar e colar em CReadFiles.cpp:157, fica com os 80% de Basedef.cpp:68. Os ⏸️ que sobram (AQ-07, SH-01/02/12/13, CH-02…04, MO-05, MO-09) têm o motivo na nota e não dependem de PR.
+
 ## Controles e casos informativos
 
 Os controles que passavam "no vácuo" foram refeitos no reteste e agora exigem a recusa real do legado (fala ou silêncio, e estado inalterado): CV-11/12, MG-07, CD-01/03/05, CE-04/05/06, CL-04, SC-01/02/04/05/07. Todos passam.
@@ -403,7 +700,8 @@ Diferenças sem efeito no estado, só anotadas: na segunda Pílula (07) o Go ree
 3. **Kefra derrotado:** resolvido pelo `/gm kefra` ([#451](https://github.com/Jean1dev/w2pp-OpenWYD/pull/451)); SC-14/15 passam (2026-12-04). Para repetir: `npm run gm:kefra -- derrotado`, `npm run quest -- 14 --case SC-14` e `--case SC-15`, `npm run gm:kefra -- vivo`.
 4. **Casos que faltam:** nenhum; o Clan pela guilda do líder (#400/#449) é o CR-14, com o CR-15 de controle.
 5. **Infraestrutura de teste:** o papel do banco aceita só 5 conexões (o tmServer usa 2). Não aninhe `ctx.query` e não mate o runner no meio, porque a conexão fica presa no proxy do Railway.
-6. **Pendências de teste sem issue:**
+6. **Quests 18–31:** os ⏸️ que dependiam dos PRs #469–#472 e #476 foram retestados em 2026-12-07. Falta decidir o MT-13: manter a tabela do SancRate.txt (#103) ou voltar aos 80% do legado.
+7. **Pendências de teste sem issue:**
    - Na Poeira de Fada, o Celestial usaria a curva de exp mortal (`item.go:877`, contra `_MSG_UseItem.cpp:1017`). Isso vem só da leitura do código e não foi medido.
    - O Pergaminho_Selado 4127 e a Fama ainda não têm fonte mapeada no jogo; nos casos, vêm do banco.
    - As arenas dos passos 2 a 5 da Quest 256 só estão cobertas pelo cenário 4. Os troféus delas não foram rodados.

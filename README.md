@@ -1098,7 +1098,7 @@ Execução de 2026-10-27 00:20–00:35 UTC (`npm run scenario:coliseu`, com banc
 
 ## Mapa das quests principais
 
-[docs/quests/README.md](docs/quests/README.md) mapeia as quests principais do jogo para os próximos cenários. São 14 grupos, do novato ao Sub-Celestial, mais as combinações do Ehre (16) e a expiração de trajes (17). Para cada quest, o mapa traz:
+[docs/quests/README.md](docs/quests/README.md) mapeia as quests principais do jogo para os próximos cenários. São 14 grupos, do novato ao Sub-Celestial, mais as combinações do Ehre (16), a expiração de trajes (17) e os sistemas cobertos pelas quests 18–31 (vida da montaria, serviços de NPC, refinação, loja e baú, morte e PK, grupo, Pergaminho da Água, teleportes e itens de uso, autovenda e Pesadelos). Para cada quest, o mapa traz:
 - NPC, requisitos e recompensa, com file:line do legado e do Go;
 - a situação no Go (✅/⚠️/❌);
 - os casos de uso: caminho feliz, controles e bordas;
