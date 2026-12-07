@@ -36,7 +36,7 @@ O estado da montaria mora nos efeitos do item (`Basedef.cpp:1599-1612`): `stEffe
 | MT-12 | Teto 120 | Lobo nv 120, HP 100, ração 10 | Âmago 2392 | `_NN_Cant_Upgrade_More`, Âmago volta, HP curado (≤ MaxHp) e ração 100 | borda |
 | MT-13 | Estatística | Lobo nv 105 | 50 Âmagos (2 rodadas de 25) | ~80% sucesso, ~1/5 das falhas perde 1 nv, nunca > 120 | borda |
 | MT-14 | HP 0 | Lobo HP 0 | Âmago | devolvido sem efeito | controle |
-| MT-15 | Ração | Lobo HP 10000, ração 50 | Ração de Lobo 2422 (pacote 5) | HP 15000, ração 52, pacote 4, som 270 | feliz |
+| MT-15 | Ração | Lobo HP 1000, ração 50 | Ração de Lobo 2422 (pacote 5) | HP 6000, ração 52, pacote 4, som 270 (abaixo do MaxHp 7000 do molde do Lobo) | feliz |
 | MT-16 | Ração errada | Lobo | Ração de Javali 2421 | `_NN_Mount_Not_Match`, devolvida | controle |
 | MT-17 | Sleipnir | 2388 | Ração 2432, depois 2429 | 2432 recusada; 2429 aceita (28→9) | borda |
 | MT-18 | Alvo fora do 14 | Lobo | Ração com DestType 1 | devolvida, sem efeito | controle |
@@ -61,7 +61,8 @@ Divergências da issue em relação ao legado:
 - MT-05: o choco começa o contador em 1. "26º abate" conta de 0; o caso semeia o contador em 24 e espera a subida no 2º abate.
 - MT-07: no legado, a cria nv 99 **ainda ganha** com mob de nível > 99; a guarda `< 100` só trava no 100. Os mobs acima de 99 ficam fora do alcance de um personagem novo, então o caso confere só a guarda "nível do mob".
 - MT-08: no legado o pet da cria **não** some na evolução (o `MountProcess(conn, 0)` é no-op). O PR #472 o remove de propósito. Não é critério.
-- MT-15: o teto é 30000 e depois o MaxHp do molde (`ProcessAdultMount`).
+- MT-15: o teto é 30000 e depois o MaxHp do molde (`ProcessAdultMount`), que no Lobo é 7000; por isso o caso parte de HP 1000.
+- MT-13: o Go lê as linhas "Âmago" do SancRate.txt (5% no índice 10) por decisão da w2pp-OpenWYD#103; o legado as grava na linha do PO (CReadFiles.cpp:157) e fica com os 80% de Basedef.cpp:68.
 - MT-33: no ataque de mob, a montaria perde o absorvido inteiro. Metade é só no ataque de jogador.
 
 ## Viabilidade do bot

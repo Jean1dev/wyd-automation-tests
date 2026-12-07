@@ -360,6 +360,29 @@ async function takeHits(ctx: CaseCtx, want: number, maxMs: number): Promise<Hit[
   const hits: Hit[] = [];
   const deadline = Date.now() + maxMs;
   let seenSeq = c.mark;
+  let mountHp = readMount(liveMount(c)?.eff).hp;
+  const paired = new Set<Hit>();
+  const drain = (hp: number, onlyItems: boolean): number => {
+    for (const f of c.framesSince(seenSeq)) {
+      seenSeq = f.seq;
+      if (!onlyItems && (f.header.type === Op.Attack || f.header.type === Op.AttackOne || f.header.type === Op.AttackTwo) && f.body.length >= 48) {
+        const a = P.parseAttack(f.body);
+        const d = a.dam.find((x) => x.targetId === me.clientId && x.damage > 0);
+        if (d && a.attackerId >= 1000) hits.push({ t: new Date(f.at).toISOString(), seen: d.damage, mountBefore: hp, mountAfter: hp });
+      }
+      if (f.header.type === Op.SendItem) {
+        const it = P.parseSendItem(f.body);
+        if (it.place === P.PLACE_EQUIP && it.slot === MOUNT_SLOT) {
+          // Cada golpe absorvido gera um SendItem do Equip[14], na ordem dos golpes: casa com o 1º golpe pendente.
+          const next = readMount(it.item.eff).hp;
+          const h = hits.find((x) => !paired.has(x));
+          if (h) { paired.add(h); h.mountBefore = hp; h.mountAfter = next; }
+          hp = next;
+        }
+      }
+    }
+    return hp;
+  };
   while (hits.length < want && Date.now() < deadline && me.hp > me.maxHp * 0.3) {
     const target = c.liveMobs().filter((m) => !m.isPlayer && !m.merchant && isInTrainingField(m.x, m.y) && m.level >= 2 && m.level <= 15)
       .sort((a, b) => dist(me.x, me.y, a.x, a.y) - dist(me.x, me.y, b.x, b.y))[0];
@@ -367,24 +390,11 @@ async function takeHits(ctx: CaseCtx, want: number, maxMs: number): Promise<Hit[
     if (dist(me.x, me.y, target.x, target.y) > 1.5) { stepTo(c, target.x + Math.sign(me.x - target.x), target.y + Math.sign(me.y - target.y)); await sleep(500); }
     c.send(Op.AttackOne, P.attack({ attackerId: me.clientId, posX: me.x, posY: me.y, targetId: target.id, targetX: target.x, targetY: target.y }), { tick: c.tick() });
     await sleep(1500);
-    let mountHp = readMount(liveMount(c)?.eff).hp;
-    for (const f of c.framesSince(seenSeq)) {
-      seenSeq = f.seq;
-      if ((f.header.type === Op.Attack || f.header.type === Op.AttackOne || f.header.type === Op.AttackTwo) && f.body.length >= 48) {
-        const a = P.parseAttack(f.body);
-        const d = a.dam.find((x) => x.targetId === me.clientId && x.damage > 0);
-        if (d && a.attackerId >= 1000) hits.push({ t: new Date(f.at).toISOString(), seen: d.damage, mountBefore: mountHp, mountAfter: mountHp });
-      }
-      if (f.header.type === Op.SendItem) {
-        const it = P.parseSendItem(f.body);
-        if (it.place === P.PLACE_EQUIP && it.slot === MOUNT_SLOT) {
-          mountHp = readMount(it.item.eff).hp;
-          const last = hits[hits.length - 1];
-          if (last) last.mountAfter = mountHp;
-        }
-      }
-    }
+    mountHp = drain(mountHp, false);
   }
+  // O SendItem da montaria do último golpe pode chegar depois que a contagem fecha: espera e lê o resto.
+  await sleep(1500);
+  drain(mountHp, true);
   return hits;
 }
 
@@ -551,8 +561,10 @@ const cases: QuestCase[] = [
     title: 'Ração de Lobo: +5000 HP, +2 ração, pacote 5→4, som 270',
     type: 'feliz',
     precheck: needs('r472'),
-    seed: seedMount(mountItem(ITEM.lobo, { hp: 10000, level: 5, racao: 50 }), [[SRC, stack(ITEM.racaoLobo, 5)]]),
-    run: (ctx) => useCase(ctx, (r, a, s) => a.hp === 15000 && a.racao === 52 && s.index === ITEM.racaoLobo && P.itemAmount(s as P.Item) === 4 && r.sounds.includes(SOUND_RACAO)),
+    // HP 1000 → 6000: abaixo do MaxHp do molde do Lobo (7000), que o ProcessAdultMount aplica logo depois
+    // (_MSG_UseItem.cpp:1522-1537, Server.cpp:4724). Com HP 10000 o legado também cortaria em 7000.
+    seed: seedMount(mountItem(ITEM.lobo, { hp: 1000, level: 5, racao: 50 }), [[SRC, stack(ITEM.racaoLobo, 5)]]),
+    run: (ctx) => useCase(ctx, (r, a, s) => a.hp === 6000 && a.racao === 52 && s.index === ITEM.racaoLobo && P.itemAmount(s as P.Item) === 4 && r.sounds.includes(SOUND_RACAO)),
   },
   {
     id: 'MT-16',

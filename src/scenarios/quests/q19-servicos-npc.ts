@@ -341,8 +341,8 @@ const carbCases: QuestCase[] = [
 // ---------------------------------------------------------------- Curandeiro
 
 const CU_HP = 2000, CU_MP = 500;
-async function seedCu(db: Db, n: string): Promise<void> {
-  await db.setCharacter(n, { level: 50, coin: 1000, class_master: CLASS_MASTER.MORTAL, max_hp: CU_HP, hp: 60, max_mp: CU_MP, mp: 10 });
+async function seedCu(db: Db, n: string, level = 50): Promise<void> {
+  await db.setCharacter(n, { level, coin: 1000, class_master: CLASS_MASTER.MORTAL, max_hp: CU_HP, hp: 60, max_mp: CU_MP, mp: 10 });
 }
 
 async function cuClick(ctx: CaseCtx, at: Pt, away?: Pt[]) {
@@ -370,7 +370,8 @@ const cuCases: QuestCase[] = [
     },
   },
   {
-    id: 'CU-02', title: 'Fora de Armia', type: 'controle', precheck: needs471, seed: seedCu,
+    // Nível 30: o Campo de Treino (fora de Armia, Y < 2052) só deixa entrar até o nível 35; com 50 o bot fica preso no portão.
+    id: 'CU-02', title: 'Fora de Armia', type: 'controle', precheck: needs471, seed: (db, n) => seedCu(db, n, 30),
     run: async (ctx) => cuRefuse(await cuClick(ctx, CURANDEIRO_SPOT.fora, ROUTE_NORTH.slice(0, 3)), SAY.onlyVillage, '_NN_OnlyVillage "Apenas na cidade."'),
   },
   {
