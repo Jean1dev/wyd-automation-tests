@@ -139,6 +139,21 @@ const quest: QuestSpec = {
       run: salaCheia(7, 'registered'),
     },
     {
+      id: 'PR-08', title: 'Inscrito e no bloco (25,13) às :20:00: teleporta para PistaPos[sala 0][grupo 1] = (3350,1622)', type: 'feliz', timeoutMs: 30 * 60_000,
+      seed: seedChar(true, true),
+      run: async (ctx): Promise<CaseResult> => {
+        const r = await talkUxmal(ctx);
+        if (!(r.before === 1 && r.after === 0 && said(r.talk, /Entrada registrada/))) return { pass: false, evidence: r, note: `não inscreveu: ${note(r)}` };
+        const since = ctx.c.mark;
+        await waitMinute((m) => m % 20 === 0 || m % 20 === 1);
+        let moved = true;
+        try { await ctx.c.waitFor((f) => isSelfTeleport(ctx.c, f), { timeoutMs: 20_000, since, what: 'teleporte às :20' }); } catch { moved = false; }
+        const pos = { x: ctx.c.self!.x, y: ctx.c.self!.y };
+        const near = Math.abs(pos.x - 3350) <= 3 && Math.abs(pos.y - 1622) <= 3;
+        return { pass: moved && near, evidence: { ...r, moved, pos }, note: `inscrito às :${r.minute}; teleporte=${moved}; posição ${pos.x},${pos.y} (legado: 3350,1622)` };
+      },
+    },
+    {
       id: 'PR-05', title: 'Já inscrito: o segundo 5134 não é aceito', type: 'borda', timeoutMs: 30 * 60_000,
       seed: seedChar(true, true, 2),
       run: async (ctx): Promise<CaseResult> => {
