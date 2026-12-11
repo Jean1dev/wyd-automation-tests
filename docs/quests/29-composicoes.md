@@ -45,8 +45,16 @@ Só a Poder chegou ao sucesso; os resultados 3200..3209 das outras nove não for
 
 Issue no servidor: [w2pp-OpenWYD#535](https://github.com/Jean1dev/w2pp-OpenWYD/issues/535).
 
+## Tiny (TN-02), rodada de 2026-12-11
+
+`MSG_CombineItemTiny` (0x03C0): com menos de 100M o legado diz "Há algo de errado na combinação." e manda CombineComplete 0 (`_MSG_CombineItemTiny.cpp:44-49`).
+
+| Caso | Resultado |
+|---|---|
+| TN-02 99.999.999 de gold | ❌ CombineComplete 0 e nada consumido, mas **sem a fala**; mesmo defeito do Ailyn, comentado no #535 |
+
 ## Pendentes (ainda na #32)
 
-AGT-01/02, ALQ-02 (Shany) e ALQ-03 (Dedekinto), ALQ-04 (Lindy 9×413), AY-02, AY-04, AY-05, CP-01..04, OD-01..05 e OD-11, TN-01/02. Faltam os opcodes de combinação da Agatha (0x03BA), da Ailyn (0x03B5), do Tiny (0x03C0) e da Shany (0x02C4) em `src/protocol/opcodes.ts`, além das regras de cada um.
+AGT-01/02, ALQ-02 (Shany) e ALQ-03 (Dedekinto), ALQ-04 (Lindy 9×413), AY-02, AY-04, AY-05, TN-01, CP-01..04, OD-01..05 e OD-11,  Faltam os opcodes de combinação da Agatha (0x03BA), da Ailyn (0x03B5), do Tiny (0x03C0) e da Shany (0x02C4) em `src/protocol/opcodes.ts`, além das regras de cada um.
 
 Suíte: `src/scenarios/quests/q29-composicoes.ts`. Constantes: `src/world/quests/29-composicoes.ts`. Comando: `npm run quest -- 29`.

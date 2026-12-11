@@ -105,12 +105,12 @@ const alqControl = (id: string, title: string, recipe: readonly number[], charCl
  * Ailyn (_MSG_CombineItemAilyn.cpp, 0x03B5): o custo de 50M vem ANTES do teste da receita. Gold curto → "Você precisa de 50000000 Gold."
  * e CombineComplete 0; receita inválida com gold → "Há algo de errado na combinação." e CombineComplete 0. Nos dois nada é consumido.
  */
-const ailyn = (id: string, title: string, coin: number, say: RegExp): QuestCase => ({
+const ailyn = (id: string, title: string, coin: number, say: RegExp, op: number = Op.CombineItemAilyn): QuestCase => ({
   id, title, type: 'controle',
   seed: async (db, ch) => { await seedGrid([413, 412, 2441, 2442, 2443, 2444, 4127])(db, ch); await db.setCharacter(ch, { coin }); },
   run: async (ctx): Promise<CaseResult> => {
     const coinBefore = ctx.c.self!.coin;
-    const r = await combineWith(ctx, Op.CombineItemAilyn, 7);
+    const r = await combineWith(ctx, op, 7);
     const coinAfter = ctx.c.self!.coin;
     const pass = r.a.combine === 0 && r.a.texts.some((t) => say.test(t)) && r.after.join() === r.before.join() && coinAfter === coinBefore;
     return { pass, evidence: { ...r, coinBefore, coinAfter }, note: `CombineComplete ${r.a.combine ?? 'nenhum'}; textos ${JSON.stringify(r.a.texts)}; gold ${coinBefore}→${coinAfter}; janela ${r.before.join(' ')} → ${r.after.join(' ')}` };
@@ -134,6 +134,8 @@ const quest: QuestSpec = {
     alqControl('ALQ-01k', 'Alquimia: receita inexistente', [413, 2441, 2441], 3),
     alqControl('ALQ-01l', 'Alquimia: receita válida com classe que não é Hunter', [413, 2441, 2442], 0),
     ailyn('AY-01', 'Ailyn: 49.999.999 de gold', 49_999_999, /precisa de 50000000 Gold/),
+    // Tiny (_MSG_CombineItemTiny.cpp, 0x03C0): gold abaixo de 100M → "Há algo de errado na combinação." e CombineComplete 0.
+    ailyn('TN-02', 'Tiny: 99.999.999 de gold', 99_999_999, /algo de errado na combina/, Op.CombineItemTiny),
     ailyn('AY-03', 'Ailyn: receita inválida com 50M', 50_000_000, /algo de errado na combina/),
   ],
 };
