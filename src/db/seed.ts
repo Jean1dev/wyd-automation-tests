@@ -24,7 +24,7 @@ export const CHAR_COLUMNS = [
   'class', 'level', 'exp', 'coin', 'str', 'int', 'dex', 'con', 'score_bonus', 'special_bonus', 'skill_bonus',
   'max_hp', 'max_mp', 'hp', 'mp', 'learned_skill', 'sec_learned_skill', 'save_x', 'save_y', 'citizen',
   'class_master', 'clan', 'soul', 'fame', 'celestial_lv40', 'celestial_lv90', 'celestial_circle', 'terra_mistica',
-  'arch_lv355', 'arch_lv370', 'mortal_level', 'celestial_arch_level', 'arch_crystal_stage',
+  'arch_lv355', 'arch_lv370', 'mortal_level', 'celestial_arch_level', 'arch_crystal_stage', 'kefra_ticket',
   // Migrações 0028–0033 (w2pp-OpenWYD#411).
   'newbie_quest', 'molar_gargula', 'pilula_orc', 'celestial_reset',
   'celestial_add120', 'celestial_add150', 'celestial_add180', 'celestial_add200', 'celestial_level', 'sub_celestial_level',

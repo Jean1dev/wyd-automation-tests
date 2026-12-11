@@ -1,0 +1,80 @@
+# 29 — Composições (Ailyn, Odin, Agatha, Tiny, Alquimia, Compositor)
+
+Os casos vêm da issue [#32](https://github.com/Jean1dev/wyd-automation-tests/issues/32) (29 casos). Esta primeira rodada cobre o **Alquimista Odin**, receitas fixas de 7 itens (`GetMatchCombineOdin`, `GetFunc.cpp:551`; `_MSG_CombineItemOdin.cpp`). O bot manda `MSG_CombineItemOdin` (0x02D2) com os slots nas posições 0..6, sem andar até o NPC (como o Ehre, quest 16).
+
+## Regras do legado confirmadas
+
+- Receitas fixas: Pista de Runas (7× 413 → 5134, resultado em `InvenPos[0]`), Pedra da Fúria (→ 3020), Secretas da Água/Terra/Sol/Vento (→ 5334..5337), Semente de Cristal (421..427 em ordem → 4032). Cada uma tem chance `g_pOdinRate[combine]` e o legado só ignora o sorteio com `LOCALSERVER`.
+- **Não existe recusa de receita no Odin.** `GetMatchCombineOdin` devolve 0 para qualquer janela fora das receitas (inclusive com o 747), e o fluxo cai na "composição de sets" (`:132`): a janela é consumida e, no sucesso, o `Item[1]` volta em `InvenPos[1]` com `sIndex = g_pItemList[Item[0]].Extra`. A issue #32 esperava "inválida" nos casos OD-10 e OD-12; o legado não faz isso.
+
+## Resultado da rodada de 2026-12-11 (Railway)
+
+`npm run quest -- 29`: 9 ✅, 0 ❌.
+
+| Caso | Resultado |
+|---|---|
+| OD-06 Pista de Runas | ✅ 5134 em `InvenPos[0]` |
+| OD-07 Pedra da Fúria | ✅ 3020 |
+| OD-08a..d Secretas | ✅ 5334, 5335, 5336, 5337 |
+| OD-09 Semente de Cristal | ✅ 4032 |
+| OD-10 cristais fora de ordem | ✅ composição de sets (janela consumida, resultado em `InvenPos[1]`) |
+| OD-12 receita com 747 | ✅ idem |
+
+Todos deram `CombineComplete` 1 na primeira tentativa; o caso aceita 2 (falha no sorteio) como "receita aceita".
+
+## Alquimia do Hunter (ALQ-01), rodada de 2026-12-11
+
+`MSG_CombineItemAlquimia` (0x02E1 = 225 | CLIENT2GAME) exige `MOB.Class` 3 (Hunter). Receita aceita consome a janela e dá `3200 + combine` em `InvenPos[0]` com chance `(Special[2]+1)/6` num sorteio 0..99; senão 2 (falhou). Fora das 10 receitas: 0 e nada muda. Os casos semeiam `Special[2]` = 100 (chance 16).
+
+| Caso | Resultado |
+|---|---|
+| ALQ-01a..j (as 10 receitas) | ✅ todas aceitas: 9 falharam no sorteio (CombineComplete 2, janela consumida) e a Poder (g) deu 3206 em `InvenPos[0]` |
+| ALQ-01k receita inexistente | ✅ CombineComplete 0, nada muda |
+| ALQ-01l receita válida com classe 0 | ✅ CombineComplete 0, nada muda |
+
+Só a Poder chegou ao sucesso; os resultados 3200..3209 das outras nove não foram vistos (a chance é de 16 %). Pendente: repetir com `Special[2]` mais alto ou várias tentativas.
+
+## Ailyn (AY-01, AY-03), rodada de 2026-12-11
+
+`MSG_CombineItemAilyn` (0x03B5): o custo de 50M é testado **antes** da receita. Legado: gold curto → "Você precisa de 50000000 Gold."; receita inválida → "Há algo de errado na combinação."; nos dois CombineComplete 0 e nada consumido.
+
+| Caso | Resultado |
+|---|---|
+| AY-01 49.999.999 de gold | ❌ CombineComplete 0 e nada consumido, mas **sem a fala** |
+| AY-03 receita inválida com 50M | ❌ idem |
+
+Issue no servidor: [w2pp-OpenWYD#535](https://github.com/Jean1dev/w2pp-OpenWYD/issues/535).
+
+## Tiny (TN-02), rodada de 2026-12-11
+
+`MSG_CombineItemTiny` (0x03C0): com menos de 100M o legado diz "Há algo de errado na combinação." e manda CombineComplete 0 (`_MSG_CombineItemTiny.cpp:44-49`).
+
+| Caso | Resultado |
+|---|---|
+| TN-02 99.999.999 de gold | ❌ CombineComplete 0 e nada consumido, mas **sem a fala**; mesmo defeito do Ailyn, comentado no #535 |
+
+## Agatha (AGT-02), rodada de 2026-12-11
+
+`MSG_CombineItemAgatha` (0x03BA): receita inválida (aqui `Item[0]` que não é Arch) → "Há algo de errado na combinação." e CombineComplete 0 (`_MSG_CombineItemAgatha.cpp:45-50`).
+
+| Caso | Resultado |
+|---|---|
+| AGT-02 receita inválida | ❌ CombineComplete 0 e nada consumido, mas **sem a fala**; mesmo defeito do Ailyn e do Tiny, comentado no #535 |
+
+## Shany (ALQ-02), rodada de 2026-12-11
+
+`MSG_CombineItemShany` (0x02C4) recusa Mortal (e Arch abaixo do nível 355) com "Há algo de errado na combinação." e CombineComplete 0.
+
+| Caso | Resultado |
+|---|---|
+| ALQ-02 Mortal recusado | ❌ CombineComplete 0 e nada consumido, mas **sem a fala**; comentado no #535 (quarto NPC com o defeito) |
+
+## Pendentes (ainda na #32)
+
+AGT-01 (Shany) e ALQ-03 (Dedekinto), ALQ-04 (Lindy 9×413), AY-02, AY-04, AY-05, TN-01, CP-01..04, OD-01..05 e OD-11,  Faltam os opcodes de combinação da Agatha (0x03BA), da Ailyn (0x03B5), do Tiny (0x03C0) e da Shany (0x02C4) em `src/protocol/opcodes.ts`, além das regras de cada um.
+
+Suíte: `src/scenarios/quests/q29-composicoes.ts`. Constantes: `src/world/quests/29-composicoes.ts`. Comando: `npm run quest -- 29`.
+
+## Dedekinto (ALQ-03): sem oráculo
+
+O legado só traz `GetMatchCombineDedekinto` (`GetFunc.cpp:508`) e os opcodes `_MSG_CombineDedekinto` (230) e `_MSG_CombineDedekinto2` (233). Não existe `Exec_MSG_CombineDedekinto` no fonte, então não há como saber o que o legado responde (fala, consumo, resultado). O caso fica ⏸️ até alguém indicar o fluxo esperado.
