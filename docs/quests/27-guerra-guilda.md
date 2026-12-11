@@ -33,8 +33,29 @@ Os casos vêm da issue [#30](https://github.com/Jean1dev/wyd-automation-tests/is
 
 Causa: o `/fimguerra` (e o `/fimirma`) não existem no chat do Go; o comando vira cochicho para um jogador "fimguerra". Issue: [w2pp-OpenWYD#537](https://github.com/Jean1dev/w2pp-OpenWYD/issues/537). Isso também trava GW-05, GW-06, GW-11 e AL-03. Nota: o caso do legado "guilda sem nome" (`_NN_Only_Named_Guild`) não é alcançável pelo `/create`, então o GW-10 do #30 virou "guilda com nome".
 
+## Declaração de guerra (GW-01, GW-07), rodada de 2026-12-11
+
+`_MSG_War` (0x0E0E, `Exec_MSG_War`): só o líder (`GuildLevel` 9) da própria guilda passa; o resto é descartado sem aviso. A declaração unilateral manda `_SS_War_Declared` às duas guildas (`Server.cpp:8594-8599`); a mútua manda `_SS_War_Started` (global) e o `SendWarInfo`.
+
+| Caso | Resultado |
+|---|---|
+| GW-01 A declara guerra a B | ❌ nenhum aviso nem em A nem em B; o Go manda `SendWarInfo` (0x03A8) só a A, que o legado só manda na guerra mútua. Issue [w2pp-OpenWYD#539](https://github.com/Jean1dev/w2pp-OpenWYD/issues/539) |
+| GW-07 membro comum envia `_MSG_War` | ✅ descartado em silêncio (nenhum texto em 5 s) |
+
+## Aliança (AL-01), rodada de 2026-12-11
+
+`_MSG_GuildAlly` (0x0E12): A sem aliado e `target` válido → aviso global `_SS_Ally_Declared` "Guilda %s solicitou aliança com Guilda %s." (`Server.cpp:8664`) e `g_pGuildAlly[A] = B`.
+
+| Caso | Resultado |
+|---|---|
+| AL-01 A sem aliado pede aliança a B | ❌ nenhum aviso em A nem em B; só A recebe `SendWarInfo` (0x03A8). Mesma causa do GW-01, comentado no [w2pp-OpenWYD#539](https://github.com/Jean1dev/w2pp-OpenWYD/issues/539) |
+
 ## Pendentes (ainda na #30)
 
-AL-01..03, GU-06, GU-07, GW-01..08 e GW-11. Vários precisam de dois ou mais bots com guildas, aliança e guerra.
+AL-02, AL-03, GU-07, GW-02..06, GW-08 e GW-11. Vários precisam de dois ou mais bots com guildas, aliança e guerra.
 
 Suíte: `src/scenarios/quests/q27-guerra-guilda.ts`. Comando: `npm run quest -- 27`.
+
+## GU-06: sem comportamento observável
+
+O legado guarda os sublíderes em `GuildInfo.Sub1/2/3` e, quando um sublíder (nível 6–8) sai, limpa o **primeiro** campo não vazio, não o dele (`_MSG_MessageWhisper.cpp:405-410`). O Go não tem esse array: representa cada sublíder como uma linha de `guild_member` com `guild_level` 6–8 (`0012_guild_system.up.sql`), então a saída só remove a linha de quem saiu. Não existe estado do Go que corresponda ao campo `Sub1/2/3`, então o caso não tem como divergir nem como confirmar; fica descartado como não observável.

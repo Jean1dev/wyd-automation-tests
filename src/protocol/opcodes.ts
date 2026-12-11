@@ -32,6 +32,9 @@ export const Op = {
   InviteGuild: 0x03d5, // recrutar para a guilda (MSG_STANDARDPARM2: TargetID, InviteType); entra direto, sem aceite
   GetItem: 0x0270, // pegar item do chão (ItemID = id do chão + 10000)
   DropItem: 0x0272, // largar item do inventário no chão
+  War: 0x0e0e, // MSG_War (Basedef.h:1618, STANDARDPARM2: Guild, Enemy)
+  GuildAlly: 0x0e12, // MSG_GuildAlly (Basedef.h:1654, Guild, Ally)
+  SendWarInfo: 0x03a8, // MSG_SendWarInfo (messages: 936, S→C)
   CombineItem: 0x03a6, // combinação do Compositor (Basedef.h:2328, 166 | GAME2CLIENT | CLIENT2GAME)
   CombineItemLindy: 0x02c3, // combinação da Lindy (MSG_CombineItem: Item[8] + InvenPos[8])
   CombineItemOdin: 0x02d2, // combinação do Alquimista Odin (mesmo corpo MSG_CombineItem)
