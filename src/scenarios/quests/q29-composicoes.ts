@@ -105,9 +105,9 @@ const alqControl = (id: string, title: string, recipe: readonly number[], charCl
  * Ailyn (_MSG_CombineItemAilyn.cpp, 0x03B5): o custo de 50M vem ANTES do teste da receita. Gold curto → "Você precisa de 50000000 Gold."
  * e CombineComplete 0; receita inválida com gold → "Há algo de errado na combinação." e CombineComplete 0. Nos dois nada é consumido.
  */
-const ailyn = (id: string, title: string, coin: number, say: RegExp, op: number = Op.CombineItemAilyn): QuestCase => ({
+const ailyn = (id: string, title: string, coin: number, say: RegExp, op: number = Op.CombineItemAilyn, grid: number[] = [413, 412, 2441, 2442, 2443, 2444, 4127]): QuestCase => ({
   id, title, type: 'controle',
-  seed: async (db, ch) => { await seedGrid([413, 412, 2441, 2442, 2443, 2444, 4127])(db, ch); await db.setCharacter(ch, { coin }); },
+  seed: async (db, ch) => { await seedGrid(grid)(db, ch); await db.setCharacter(ch, { coin }); },
   run: async (ctx): Promise<CaseResult> => {
     const coinBefore = ctx.c.self!.coin;
     const r = await combineWith(ctx, op, 7);
@@ -140,6 +140,8 @@ const quest: QuestSpec = {
     ailyn('AGT-02', 'Agatha: receita inválida (Item[0] não é Arch)', 50_000_000, /algo de errado na combina/, Op.CombineItemAgatha),
     // Shany (_MSG_CombineItemShany.cpp, 0x02C4): Mortal é recusado → "Há algo de errado na combinação." e CombineComplete 0.
     ailyn('ALQ-02', 'Shany: personagem Mortal é recusado', 0, /algo de errado na combina/, Op.CombineItemShany),
+    // Compositor (CombineItem comum): item 747 no grid → inválida (GetMatchCombine*: Item[i].sIndex == 747 → 0).
+    ailyn('CP-03', 'Compositor: grid com o item 747', 0, /algo de errado na combina/, Op.CombineItem, [2441, 747, 413, 412, 2442, 2443, 2444]),
     ailyn('AY-03', 'Ailyn: receita inválida com 50M', 50_000_000, /algo de errado na combina/),
   ],
 };

@@ -75,6 +75,14 @@ AGT-01 (Shany) e ALQ-03 (Dedekinto), ALQ-04 (Lindy 9×413), AY-02, AY-04, AY-05,
 
 Suíte: `src/scenarios/quests/q29-composicoes.ts`. Constantes: `src/world/quests/29-composicoes.ts`. Comando: `npm run quest -- 29`.
 
+## Compositor (CP-03), rodada de 2026-12-11
+
+`MSG_CombineItem` (0x03A6): grid com o item 747 → "Há algo de errado na combinação." e CombineComplete 0 (`_MSG_CombineItem.cpp:50-51`).
+
+| Caso | Resultado |
+|---|---|
+| CP-03 grid com o 747 | ❌ CombineComplete 0 e nada consumido, mas **sem a fala**; quinto NPC com o defeito do #535 |
+
 ## Dedekinto (ALQ-03): sem oráculo
 
 O legado só traz `GetMatchCombineDedekinto` (`GetFunc.cpp:508`) e os opcodes `_MSG_CombineDedekinto` (230) e `_MSG_CombineDedekinto2` (233). Não existe `Exec_MSG_CombineDedekinto` no fonte, então não há como saber o que o legado responde (fala, consumo, resultado). O caso fica ⏸️ até alguém indicar o fluxo esperado.
