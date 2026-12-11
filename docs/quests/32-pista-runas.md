@@ -26,7 +26,8 @@ Os casos vêm da issue [#35](https://github.com/Jean1dev/wyd-automation-tests/is
 Regra (`_MSG_Quest.cpp:1333-1370`): a sala vem da sanc do 5134 (acima de 6 vale 6); a sala 0 comporta 2 líderes e as outras 3.
 
 | PR-08 inscrito no bloco (25,13), às :20:00 | ✅ inscrito às :16, teleportado para (3350,1622) = `PistaPos[0][0]`, como o legado |
+| PR-10 dentro da Pista na saída (:15/:35/:55) | ✅ entrou em (3350,1622) às :40 e saiu em (3294,1701) às :55, como o legado (`ProcessSecMinTimer.cpp:1151`, a saída roda em :15, :35 e :55) |
 
-Pendentes: PR-09 a PR-13 (sair do bloco, :35, Lich, relog, 3 grupos).
+Pendentes: PR-09, PR-11, PR-12 e PR-13 (sair do bloco, Lich, relog, 3 grupos).
 
 Suíte: `src/scenarios/quests/q32-pista-runas.ts`. Comando: `npm run quest -- 32 --case PR-03` (o caso espera sozinho o minuto UTC certo).
