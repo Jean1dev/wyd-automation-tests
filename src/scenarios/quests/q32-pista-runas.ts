@@ -154,6 +154,25 @@ const quest: QuestSpec = {
       },
     },
     {
+      id: 'PR-10', title: 'Dentro da Pista às :15/:35/:55: teleporta para (3294,1701)', type: 'feliz', timeoutMs: 30 * 60_000,
+      seed: seedChar(true, true),
+      run: async (ctx): Promise<CaseResult> => {
+        const r = await talkUxmal(ctx);
+        if (!(r.before === 1 && r.after === 0 && said(r.talk, /Entrada registrada/))) return { pass: false, evidence: r, note: `não inscreveu: ${note(r)}` };
+        let since = ctx.c.mark;
+        await waitMinute((m) => m % 20 === 0 || m % 20 === 1);
+        try { await ctx.c.waitFor((f) => isSelfTeleport(ctx.c, f), { timeoutMs: 20_000, since, what: 'entrada na Pista' }); } catch { /* segue: a conferência abaixo decide */ }
+        const dentro = { x: ctx.c.self!.x, y: ctx.c.self!.y };
+        since = ctx.c.mark;
+        await waitMinute((m) => m % 20 === 15 || m % 20 === 16);
+        let moved = true;
+        try { await ctx.c.waitFor((f) => isSelfTeleport(ctx.c, f), { timeoutMs: 20_000, since, what: 'saída da Pista' }); } catch { moved = false; }
+        const pos = { x: ctx.c.self!.x, y: ctx.c.self!.y };
+        const near = Math.abs(pos.x - 3294) <= 3 && Math.abs(pos.y - 1701) <= 3;
+        return { pass: moved && near, evidence: { ...r, dentro, moved, pos }, note: `dentro em ${dentro.x},${dentro.y}; saída teleporte=${moved}; posição ${pos.x},${pos.y} (legado: 3294,1701)` };
+      },
+    },
+    {
       id: 'PR-05', title: 'Já inscrito: o segundo 5134 não é aceito', type: 'borda', timeoutMs: 30 * 60_000,
       seed: seedChar(true, true, 2),
       run: async (ctx): Promise<CaseResult> => {
