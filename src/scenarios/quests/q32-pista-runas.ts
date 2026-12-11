@@ -173,6 +173,22 @@ const quest: QuestSpec = {
       },
     },
     {
+      id: 'PR-12', title: 'Inscrito que desloga e volta antes das :20: não teleporta (o líder registrado deixou de bater)', type: 'borda', timeoutMs: 30 * 60_000,
+      seed: seedChar(true, true),
+      run: async (ctx): Promise<CaseResult> => {
+        const r = await talkUxmal(ctx);
+        if (!(r.before === 1 && r.after === 0 && said(r.talk, /Entrada registrada/))) return { pass: false, evidence: r, note: `não inscreveu: ${note(r)}` };
+        const c2 = await ctx.relog();
+        const since = c2.mark;
+        const inicio = { x: c2.self!.x, y: c2.self!.y };
+        await waitMinute((m) => m % 20 === 0 || m % 20 === 1);
+        let moved = true;
+        try { await c2.waitFor((f) => isSelfTeleport(c2, f), { timeoutMs: 20_000, since, what: 'teleporte às :20' }); } catch { moved = false; }
+        const pos = { x: c2.self!.x, y: c2.self!.y };
+        return { pass: !moved, evidence: { ...r, inicio, moved, pos }, note: `inscrito às :${r.minute}, relog; início ${inicio.x},${inicio.y}; teleporte às :20=${moved}; posição ${pos.x},${pos.y} (esperado: não teleporta)` };
+      },
+    },
+    {
       id: 'PR-05', title: 'Já inscrito: o segundo 5134 não é aceito', type: 'borda', timeoutMs: 30 * 60_000,
       seed: seedChar(true, true, 2),
       run: async (ctx): Promise<CaseResult> => {
