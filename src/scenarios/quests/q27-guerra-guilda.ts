@@ -92,6 +92,58 @@ const quest: QuestSpec = {
           note: `líder guild=${leader.guild}/${leader.level}; o membro continua com guild=${target.guild}/${target.level}` };
       },
     } satisfies QuestCase,
+    {
+      id: 'GU-04', title: '/handover: o alvo vira líder e o líder vira membro', type: 'feliz',
+      seed: seedLeader,
+      run: async (ctx): Promise<CaseResult> => {
+        const { member, guild } = await guildOfTwo(ctx);
+        say(ctx.c, 'handover', member.name);
+        await sleep(3000);
+        member.c.close();
+        await sleep(2000);
+        await ctx.relog();
+        const leader = await rowOf(ctx);
+        const target = await rowOf(ctx, member.name);
+        const fame = await ctx.query(async (db) => (await db.guildById(guild))?.fame);
+        return { pass: target.guild === guild && target.level === 9 && leader.guild === guild && leader.level === 0, evidence: { leader, target, fame },
+          note: `líder agora guild=${leader.guild}/${leader.level}; alvo guild=${target.guild}/${target.level}; fama da guilda no banco ${fame} (legado zera a fama; a guilda nasce com 0, então não distingue)` };
+      },
+    } satisfies QuestCase,
+    {
+      id: 'GU-05a', title: '/handover para jogador online de fora da guilda é ignorado', type: 'controle',
+      seed: seedLeader,
+      run: async (ctx): Promise<CaseResult> => {
+        await guildOfTwo(ctx).then((g) => g.member.c.close());
+        const outsider = await secondChar(ctx, seedMember);
+        const since = ctx.c.mark;
+        say(ctx.c, 'handover', outsider.name);
+        await sleep(3000);
+        const texts = ctx.c.framesSince(since).filter((f) => f.header.type === Op.MessagePanel || f.header.type === Op.MessageChat).map((f) => P.parseText(f.body));
+        outsider.c.close();
+        await sleep(2000);
+        await ctx.relog();
+        const leader = await rowOf(ctx);
+        const target = await rowOf(ctx, outsider.name);
+        return { pass: leader.level === 9 && target.guild === 0 && texts.length === 0, evidence: { leader, target, texts }, note: `líder ${leader.guild}/${leader.level}; alvo ${target.guild}/${target.level}; textos ${JSON.stringify(texts)}` };
+      },
+    } satisfies QuestCase,
+    {
+      id: 'GU-05b', title: '/handover para nome que não está conectado', type: 'controle',
+      seed: seedLeader,
+      run: async (ctx): Promise<CaseResult> => {
+        await guildOfTwo(ctx).then((g) => g.member.c.close());
+        const since = ctx.c.mark;
+        say(ctx.c, 'handover', 'NaoExisteX');
+        await sleep(3000);
+        const texts = ctx.c.framesSince(since).filter((f) => f.header.type === Op.MessagePanel || f.header.type === Op.MessageChat).map((f) => P.parseText(f.body));
+        const notices = ctx.c.framesSince(since).filter((f) => f.header.type === Op.MessageBoxOk).map((f) => P.parseNotice(f.body));
+        await ctx.relog();
+        const leader = await rowOf(ctx);
+        // legado: SendClientMessage (texto de chat); o Go manda o aviso como BoxOk (NoticeNotConnected). Passa só com o texto do legado.
+        return { pass: leader.level === 9 && texts.some((t) => /conectad/i.test(t)), evidence: { leader, texts, notices },
+          note: `líder ${leader.guild}/${leader.level}; textos ${JSON.stringify(texts)}; BoxOk ${JSON.stringify(notices)} (legado: texto "O jogador não está conectado.")` };
+      },
+    } satisfies QuestCase,
   ],
 };
 

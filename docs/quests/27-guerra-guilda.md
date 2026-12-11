@@ -6,7 +6,7 @@ Os casos vêm da issue [#30](https://github.com/Jean1dev/wyd-automation-tests/is
 
 `_MSG_MessageWhisper.cpp:396-443`: `sair`, `expulsar` e `abandonar` entram no **mesmo ramo**. Quem manda o comando sai da guilda (`Guild` e `GuildLevel` zerados, CreateMob novo em grade), sem trava para o líder; um sub-líder (6–8) zera o primeiro `Sub1/2/3` não vazio. O ramo `expulsar` da linha 1198 é inalcançável.
 
-## Resultado de 2026-12-11 (Railway, `npm run quest -- 27`): 2 ✅, 1 ❌
+## Resultado de 2026-12-11 (Railway, `npm run quest -- 27`): 4 ✅, 2 ❌
 
 | Caso | Resultado |
 |---|---|
@@ -14,8 +14,16 @@ Os casos vêm da issue [#30](https://github.com/Jean1dev/wyd-automation-tests/is
 | GU-02 `/sair` como membro | ✅ banco com `guild_id` 0; o líder viu o CreateMob sem guilda |
 | GU-03 `/sair` como líder | ✅ sai sem trava; o membro continua na guilda sem líder |
 
+## `/handover` (GU-04, GU-05), rodada de 2026-12-11
+
+| Caso | Resultado |
+|---|---|
+| GU-04 líder passa o cargo a um membro online | ✅ alvo vira 9 e o líder vira 0 no banco; a fama da guilda é 0 (a guilda nasce com 0, então o caso não distingue o "zera a fama" do legado) |
+| GU-05a alvo online de fora da guilda | ✅ ignorado em silêncio, líder continua 9 |
+| GU-05b nome não conectado | ❌ o Go manda BoxOk 11 em vez do texto de chat "O jogador não está conectado." ([w2pp-OpenWYD#536](https://github.com/Jean1dev/w2pp-OpenWYD/issues/536)) |
+
 ## Pendentes (ainda na #30)
 
-AL-01..03, GU-04..07, GW-01..11. Vários precisam de dois ou mais bots com guildas, aliança e guerra.
+AL-01..03, GU-06, GU-07, GW-01..11. Vários precisam de dois ou mais bots com guildas, aliança e guerra.
 
 Suíte: `src/scenarios/quests/q27-guerra-guilda.ts`. Comando: `npm run quest -- 27`.
