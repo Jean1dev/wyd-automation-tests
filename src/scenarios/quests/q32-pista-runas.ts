@@ -34,11 +34,11 @@ async function waitMinute(want: (m: number) => boolean): Promise<number> {
   }
 }
 
-const seedChar = (withTicket: boolean, wantOpen: boolean) => async (db: Db, ch: string) => {
+const seedChar = (withTicket: boolean, wantOpen: boolean, tickets = 1) => async (db: Db, ch: string) => {
   // o minuto vale na hora do clique: abertura só nos 2 primeiros minutos da janela, para sobrar tempo
   await waitMinute((m) => (wantOpen ? open(m) && [16, 17, 36, 37, 56, 57].includes(m) : closed(m) && m % 20 < 14));
   await db.setCharacter(ch, { level: 99, exp: 0, class_master: CLASS_MASTER.MORTAL, hp: 3000, max_hp: 3000, save_x: SAVE.x, save_y: SAVE.y });
-  if (withTicket) await db.putItem(ch, 'carry', TICKET_SLOT, { index: TICKET });
+  if (withTicket) for (let i = 0; i < tickets; i++) await db.putItem(ch, 'carry', TICKET_SLOT + (i ? 2 : 0), { index: TICKET });
   await db.putItem(ch, 'carry', SCROLL_SLOT, { index: SCROLL });
 };
 
@@ -85,6 +85,21 @@ const quest: QuestSpec = {
       run: async (ctx): Promise<CaseResult> => {
         const r = await talkUxmal(ctx);
         return { pass: r.before === 0 && said(r.talk, /deve trazer o item/), evidence: r, note: note(r) };
+      },
+    },
+    {
+      id: 'PR-05', title: 'Já inscrito: o segundo 5134 não é aceito', type: 'borda', timeoutMs: 30 * 60_000,
+      seed: seedChar(true, true, 2),
+      run: async (ctx): Promise<CaseResult> => {
+        const first = await talkUxmal(ctx);
+        const c = ctx.c;
+        const before = carryOf(c).filter((x) => x.index === TICKET).length;
+        const talk = await talkQuest(c, ctx.log, UXMAL, 4000);
+        await sleep(1000);
+        const after = carryOf(c).filter((x) => x.index === TICKET).length;
+        const pass = first.before === 2 && first.after === 1 && said(first.talk, /Entrada registrada/) && before === 1 && after === 1 && said(talk, /Quest em progresso/);
+        return { pass, evidence: { first, second: { talk, before, after } },
+          note: `1º clique: ${note(first)}; 2º clique: ${talk.texts.map((x) => `"${x}"`).join(' | ') || 'sem resposta'}; 5134 ${before}→${after} (legado: _NN_Night_Already e o item fica)` };
       },
     },
   ],
