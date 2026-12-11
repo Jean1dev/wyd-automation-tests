@@ -38,7 +38,7 @@ const frail = (f: Fields) => async (db: Db, n: string) =>
   db.setCharacter(n, { exp: 0, coin: 1000, clan: 0, pk_point: PK_NEUTRAL, guilty: 0, max_hp: 40, hp: 40, last_city: 0, class_master: CLASS_MASTER.MORTAL, ...f });
 
 /** Caçador forte (mata o mob do caso e aguenta a volta). */
-const hunter = (f: Fields) => async (db: Db, n: string) =>
+export const hunter = (f: Fields) => async (db: Db, n: string) =>
   db.setCharacter(n, { exp: 0, coin: 1000, clan: 0, pk_point: PK_NEUTRAL, guilty: 0, str: 1000, dex: 300, con: 600, int: 10, max_hp: 20000, hp: 20000, max_mp: 500, mp: 500, last_city: 0, class_master: CLASS_MASTER.MORTAL, ...f });
 
 const attackerSeed = (f: Fields = {}) => async (db: Db, n: string) =>
@@ -167,7 +167,7 @@ async function kefraLive(ctx: CaseCtx): Promise<boolean> {
 }
 
 /** Mata um mob do nível pedido perto de `spot` e devolve a EXP ganha (cliente). */
-async function killFor(ctx: CaseCtx, mob: { level: number }, spot: { x: number; y: number }, path: { x: number; y: number }[] = []) {
+export async function killFor(ctx: CaseCtx, mob: { level: number }, spot: { x: number; y: number }, path: { x: number; y: number }[] = []) {
   const c = ctx.c;
   if (path.length) await walkPath(c, path);
   await walkTo(c, spot.x, spot.y);

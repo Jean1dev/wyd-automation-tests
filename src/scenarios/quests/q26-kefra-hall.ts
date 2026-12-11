@@ -10,7 +10,9 @@ import type { Db } from '../../db/seed.ts';
 import { Op } from '../../protocol/opcodes.ts';
 import * as P from '../../protocol/packets.ts';
 import { CITY, COUNT_RE, HALL, ITEM, NPC, PORTAL, TICKETS_PER_SELO } from '../../world/quests/26-kefra-hall.ts';
+import { expMulti, flagCombos, MOB, soloExp, SPOT } from '../../world/quests/23-morte-hold-pk.ts';
 import { carryOf } from './helpers.ts';
+import { hunter, killFor } from './q23-morte-hold-pk.ts';
 import type { CaseCtx, CaseResult, QuestCase, QuestSpec } from './runner.ts';
 
 const ALIVE_ONLY = async (db: Db): Promise<string | undefined> => ((await db.kefraState())?.defeated
@@ -58,6 +60,28 @@ async function exchange(ctx: CaseCtx) {
 }
 
 const caso = (c: QuestCase): QuestCase => ({ precheck: ALIVE_ONLY, ...c });
+
+/**
+ * XP-01/XP-02: o mesmo Troll (nível 40) morto por um Mortal nível 60 em Erion. O legado corta o EXP pela metade com o Kefra vivo
+ * (MobKilled.cpp:1272-1384, `!KefraLive`); a fórmula `soloExp` da quest 23 entra com o estado lido do banco. Passa se o ganho
+ * está entre os valores do estado atual (os dois estados se sobrepõem em 1415/2392 por causa das flags de dobro/evento; o ambíguo é anotado). O estado do Kefra é global: o caso fica ⏸️ quando o mundo não está no estado pedido.
+ */
+const xp = (id: string, title: string, defeated: boolean): QuestCase => ({
+  id, title, type: defeated ? 'feliz' : 'controle', timeoutMs: 15 * 60_000,
+  precheck: async (db) => (((await db.kefraState())?.defeated ?? false) === defeated ? undefined
+    : `o Kefra está ${defeated ? 'vivo' : 'derrotado'} no mundo; rode npm run gm:kefra -- ${defeated ? 'derrotado' : 'vivo'} (global, autorizado em 2026-12-11) e repita`),
+  seed: hunter({ level: 60, exp: 1_140_000, last_city: 2 }),
+  run: async (ctx): Promise<CaseResult> => {
+    const k = await killFor(ctx, MOB.troll, SPOT.troll);
+    const multi = expMulti(60, MOB.troll.level);
+    const mine = flagCombos(defeated).map((f) => soloExp(MOB.troll.exp, 60, multi, f));
+    const other = flagCombos(!defeated).map((f) => soloExp(MOB.troll.exp, 60, multi, f));
+    const pass = mine.includes(k.gain);
+    const ambiguo = pass && other.includes(k.gain);
+    return { pass, evidence: { ...k, multi, defeated, mine, other, ambiguo },
+      note: `${k.t}: Kefra ${defeated ? 'derrotado' : 'vivo'}; ${k.mob} nível ${k.mobLevel} deu ${k.gain}; esperado ${JSON.stringify(mine)}; com o outro estado seria ${JSON.stringify(other)}${ambiguo ? ' (valor também cabe no outro estado: sem dobro/evento ligado)' : ''}` };
+  },
+});
 
 const quest: QuestSpec = {
   id: '26',
@@ -137,14 +161,8 @@ const quest: QuestSpec = {
         return { pass: db === 37, evidence: { db }, note: `banco kefra_ticket ${db} (semeado 37)` };
       },
     }),
-    {
-      id: 'XP-01', title: 'EXP do mesmo mob com o Kefra vivo (E)', type: 'controle',
-      blocked: 'comparação precisa dos dois estados do Kefra; o XP-02 muda o estado global em produção e pede autorização (npm run gm:kefra)',
-    },
-    {
-      id: 'XP-02', title: 'EXP do mesmo mob com o Kefra morto (≈ 2E)', type: 'feliz',
-      blocked: 'muda o estado global do Kefra em produção (npm run gm:kefra -- derrotado): precisa de autorização do dono do servidor',
-    },
+    xp('XP-01', 'EXP do Troll com o Kefra vivo (E)', false),
+    xp('XP-02', 'EXP do mesmo Troll com o Kefra morto (≈ 2E)', true),
   ],
 };
 

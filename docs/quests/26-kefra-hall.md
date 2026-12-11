@@ -41,3 +41,14 @@ Rodada de 2026-12-11 no Railway (Kefra vivo): `npm run quest -- 26`: 7 ✅, 0 �
 - O bot pede o teleporte com `MSG_ReqTeleport` (o servidor só teleporta quando o cliente pede), como `teleportTile`.
 - O saldo gasto só chega ao banco depois do relog (o servidor salva no logout).
 - XP-01 e XP-02 ⏸️: dependem de alternar o estado global do Kefra em produção, que pede autorização.
+
+## XP-01 e XP-02 (rodada de 2026-12-11, Kefra autorizado em produção)
+
+Mesmo Troll (nível 40) morto por um Mortal nível 60 em Erion, com o Kefra em cada estado (`npm run gm:kefra`; o estado voltou a **vivo** no fim).
+
+| Caso | Estado | EXP vista | Resultado |
+|---|---|---|---|
+| XP-01 | Kefra vivo | 708 | ✅ confere com o legado (metade); o outro estado daria 1415+ |
+| XP-02 | Kefra derrotado | 1415 | ✅ está na lista do legado (1415/2392/2829/4784); 1415 também cabe no estado vivo com dobro ligado, então é ambíguo |
+
+O XP-02 isolado é fraco por essa sobreposição, mas o par prova a metade: 708 → 1415 com o mesmo mob e nível.
