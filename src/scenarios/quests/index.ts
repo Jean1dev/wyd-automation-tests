@@ -29,6 +29,7 @@ export const QUESTS: Record<string, () => Promise<QuestSpec>> = {
   '24': async () => (await import('./q24-grupo-exp.ts')).default,
   '25': async () => (await import('./q25-pergaminho-agua-m.ts')).default,
   '26': async () => (await import('./q26-kefra-hall.ts')).default,
+  '29': async () => (await import('./q29-composicoes.ts')).default,
   '28': async () => (await import('./q28-teleportes-itens-uso.ts')).default,
   '30': async () => (await import('./q30-autovenda-itens-chao.ts')).default,
   '31': async () => (await import('./q31-pesadelos.ts')).default,

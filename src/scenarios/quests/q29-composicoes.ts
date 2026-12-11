@@ -1,0 +1,90 @@
+// Quest 29 — Composições (docs/quests/29-composicoes.md). Rodada atual: Alquimista Odin, receitas fixas de 7 itens.
+//
+// Cada caso é um personagem novo com os ingredientes semeados nos slots BASE.. do inventário; o bot manda
+// MSG_CombineItemOdin (0x02D2) com os slots nas posições 0..6 (sem andar até o NPC, como no Ehre), espera o
+// MSG_CombineComplete (0 inválida, 1 sucesso, 2 falhou por sorteio) e confere o inventário. Receita aceita = CombineComplete 1 ou 2
+// e os 7 ingredientes consumidos; no 1 o resultado cai em InvenPos[0]. O Odin não tem recusa de receita: fora das fixas cai na
+// composição de sets (a issue #32 esperava "inválida"; o legado consome a janela).
+import type { GameClient } from '../../client/GameClient.ts';
+import { sleep } from '../../bot/util.ts';
+import { Op } from '../../protocol/opcodes.ts';
+import * as P from '../../protocol/packets.ts';
+import { INVALID_ITEM, OUT, RUNES } from '../../world/quests/29-composicoes.ts';
+import { carryOf } from './helpers.ts';
+import type { CaseCtx, CaseResult, QuestCase, QuestSpec } from './runner.ts';
+
+const BASE = 20;
+
+interface Answer { combine?: number; texts: string[] }
+
+async function combineOdin(ctx: CaseCtx, n: number) {
+  const c: GameClient = ctx.c;
+  const grid = Array.from({ length: n }, (_, i) => c.self!.carry[BASE + i]);
+  const before = carryOf(c).filter((x) => x.slot >= BASE && x.slot < BASE + n);
+  const since = c.mark;
+  c.send(Op.CombineItemOdin, P.combineItem(grid.map((item, i) => (item?.index ? { slot: BASE + i, item } : undefined))));
+  try { await c.waitType(Op.CombineComplete, { timeoutMs: 6000, since, what: 'CombineComplete' }); } catch { /* o legado sai calado */ }
+  await sleep(1500);
+  const frames = c.framesSince(since);
+  const cc = frames.find((f) => f.header.type === Op.CombineComplete);
+  const a: Answer = {
+    combine: cc ? P.parseNotice(cc.body) : undefined,
+    texts: frames.filter((f) => f.header.type === Op.MessagePanel || f.header.type === Op.MessageChat).map((f) => P.parseText(f.body)),
+  };
+  const after = carryOf(c).filter((x) => x.slot >= BASE && x.slot < BASE + n);
+  return { a, before: before.map((x) => `${x.slot}:${x.index}`), after: after.map((x) => `${x.slot}:${x.index}`) };
+}
+
+const seedGrid = (items: readonly number[]) => async (db: Parameters<NonNullable<QuestCase['seed']>>[0], ch: string) => {
+  await db.setCharacter(ch, { level: 99, hp: 3000, max_hp: 3000 });
+  for (const [i, index] of items.entries()) await db.putItem(ch, 'carry', BASE + i, { index });
+};
+
+/** Receita fixa aceita: 1 (sucesso, com o resultado em InvenPos[0]) ou 2 (falhou no sorteio), com os 7 ingredientes consumidos. */
+const accepted = (id: string, title: string, items: readonly number[], out: number): QuestCase => ({
+  id, title, type: 'feliz',
+  seed: seedGrid(items),
+  run: async (ctx): Promise<CaseResult> => {
+    const r = await combineOdin(ctx, 7);
+    const ok = r.a.combine === 1;
+    const failed = r.a.combine === 2;
+    const consumed = r.after.filter((s) => !s.endsWith(`:${out}`)).length === 0;
+    const pass = (ok && r.after.length === 1 && r.after[0] === `${BASE}:${out}`) || (failed && r.after.length === 0);
+    return { pass: pass && consumed, evidence: r,
+      note: `CombineComplete ${r.a.combine ?? 'nenhum'} ${ok ? '(sucesso)' : failed ? '(falhou no sorteio; receita aceita)' : '(RECUSADA)'}; janela ${r.before.join(' ')} → ${r.after.join(' ') || 'vazia'}; textos ${JSON.stringify(r.a.texts)}` };
+  },
+});
+
+/**
+ * Receita fora das fixas: no legado GetMatchCombineOdin devolve 0 e o fluxo cai na "composição de sets"
+ * (_MSG_CombineItemOdin.cpp:132-): a janela é consumida e, no sucesso, o Item[1] volta em InvenPos[1] com
+ * sIndex = g_pItemList[Item[0]].Extra. Não é recusa: o item 747 e a ordem errada dos cristais passam por aqui.
+ */
+const asSetComposition = (id: string, title: string, items: readonly number[]): QuestCase => ({
+  id, title, type: 'controle',
+  seed: seedGrid(items),
+  run: async (ctx): Promise<CaseResult> => {
+    const r = await combineOdin(ctx, items.length);
+    const ok = r.a.combine === 1;
+    const pass = (ok && r.after.length === 1 && r.after[0].startsWith(`${BASE + 1}:`)) || (r.a.combine === 2 && r.after.length === 0);
+    return { pass, evidence: r, note: `CombineComplete ${r.a.combine ?? 'nenhum'}; janela ${r.before.join(' ')} → ${r.after.join(' ') || 'vazia'} (legado: composição de sets, resultado em InvenPos[1])` };
+  },
+});
+
+const quest: QuestSpec = {
+  id: '29',
+  name: 'Composições (Odin)',
+  cases: [
+    accepted('OD-06', 'Sete Lac 413 viram a Pista de Runas', [413, 413, 413, 413, 413, 413, 413], OUT.pistaDeRunas),
+    accepted('OD-07', 'Pedra da Fúria', RUNES.furia, OUT.furia),
+    accepted('OD-08a', 'Secreta da Água', RUNES.agua, OUT.agua),
+    accepted('OD-08b', 'Secreta da Terra', RUNES.terra, OUT.terra),
+    accepted('OD-08c', 'Secreta do Sol', RUNES.sol, OUT.sol),
+    accepted('OD-08d', 'Secreta do Vento', RUNES.vento, OUT.vento),
+    accepted('OD-09', 'Cristais 421–427 em ordem viram a Semente de Cristal', RUNES.cristais, OUT.semente),
+    asSetComposition('OD-10', 'Cristais fora de ordem caem na composição de sets', [422, 421, 423, 424, 425, 426, 427]),
+    asSetComposition('OD-12', 'Receita com o 747 num slot cai na composição de sets', [421, 422, 423, 424, 425, 426, INVALID_ITEM]),
+  ],
+};
+
+export default quest;
