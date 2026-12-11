@@ -6,7 +6,7 @@
 // o minuto certo (UTC; o Railway roda em UTC, e fusos de hora cheia não mudam o minuto) ANTES de entrar no mundo.
 import type { GameClient } from '../../client/GameClient.ts';
 import { type NpcSpec, type QuestTalk, talkQuest } from '../../bot/npc.ts';
-import { isSelfTeleport } from '../../bot/movement.ts';
+import { isSelfTeleport, walkTo } from '../../bot/movement.ts';
 import { sleep } from '../../bot/util.ts';
 import { CLASS_MASTER, type Db } from '../../db/seed.ts';
 import { Op } from '../../protocol/opcodes.ts';
@@ -186,6 +186,27 @@ const quest: QuestSpec = {
         try { await c2.waitFor((f) => isSelfTeleport(c2, f), { timeoutMs: 20_000, since, what: 'teleporte às :20' }); } catch { moved = false; }
         const pos = { x: c2.self!.x, y: c2.self!.y };
         return { pass: !moved, evidence: { ...r, inicio, moved, pos }, note: `inscrito às :${r.minute}, relog; início ${inicio.x},${inicio.y}; teleporte às :20=${moved}; posição ${pos.x},${pos.y} (esperado: não teleporta)` };
+      },
+    },
+    {
+      id: 'PR-09', title: 'Inscrito, mas fora do bloco (25,13) às :20: não teleporta; o ticket já foi consumido', type: 'borda', timeoutMs: 30 * 60_000,
+      seed: seedChar(true, true),
+      run: async (ctx): Promise<CaseResult> => {
+        const r = await talkUxmal(ctx);
+        if (!(r.before === 1 && r.after === 0 && said(r.talk, /Entrada registrada/))) return { pass: false, evidence: r, note: `não inscreveu: ${note(r)}` };
+        let fora = false;
+        try { await walkTo(ctx.c, 3291, 1655); } catch { /* conferido abaixo pelo bloco */ }
+        const bloco = { bx: Math.floor(ctx.c.self!.x / 128), by: Math.floor(ctx.c.self!.y / 128) };
+        fora = !(bloco.bx === 25 && bloco.by === 13);
+        const antes = { x: ctx.c.self!.x, y: ctx.c.self!.y };
+        if (!fora) return { pass: false, evidence: { ...r, antes, bloco }, note: `não consegui sair do bloco (25,13): parou em ${antes.x},${antes.y}` };
+        const since = ctx.c.mark;
+        await waitMinute((m) => m % 20 === 0 || m % 20 === 1);
+        let moved = true;
+        try { await ctx.c.waitFor((f) => isSelfTeleport(ctx.c, f), { timeoutMs: 20_000, since, what: 'teleporte às :20' }); } catch { moved = false; }
+        const pos = { x: ctx.c.self!.x, y: ctx.c.self!.y };
+        const tickets = carryOf(ctx.c).filter((x) => x.index === TICKET).length;
+        return { pass: !moved && tickets === 0, evidence: { ...r, antes, bloco, moved, pos, tickets }, note: `fora do bloco em ${antes.x},${antes.y}; teleporte às :20=${moved}; posição ${pos.x},${pos.y}; 5134 restantes=${tickets}` };
       },
     },
     {
