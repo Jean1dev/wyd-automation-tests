@@ -136,6 +136,8 @@ const quest: QuestSpec = {
     ailyn('AY-01', 'Ailyn: 49.999.999 de gold', 49_999_999, /precisa de 50000000 Gold/),
     // Tiny (_MSG_CombineItemTiny.cpp, 0x03C0): gold abaixo de 100M → "Há algo de errado na combinação." e CombineComplete 0.
     ailyn('TN-02', 'Tiny: 99.999.999 de gold', 99_999_999, /algo de errado na combina/, Op.CombineItemTiny),
+    // Agatha (_MSG_CombineItemAgatha.cpp, 0x03BA): receita inválida → "Há algo de errado na combinação." e CombineComplete 0.
+    ailyn('AGT-02', 'Agatha: receita inválida (Item[0] não é Arch)', 50_000_000, /algo de errado na combina/, Op.CombineItemAgatha),
     ailyn('AY-03', 'Ailyn: receita inválida com 50M', 50_000_000, /algo de errado na combina/),
   ],
 };
