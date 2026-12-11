@@ -132,6 +132,7 @@ const quest: QuestSpec = {
       seed: seedLeader,
       run: async (ctx): Promise<CaseResult> => {
         await guildOfTwo(ctx).then((g) => g.member.c.close());
+        await sleep(5000); // o logout do membro também gera avisos para o líder
         const since = ctx.c.mark;
         say(ctx.c, 'handover', 'NaoExisteX');
         await sleep(3000);
@@ -142,6 +143,39 @@ const quest: QuestSpec = {
         // legado: SendClientMessage (texto de chat); o Go manda o aviso como BoxOk (NoticeNotConnected). Passa só com o texto do legado.
         return { pass: leader.level === 9 && texts.some((t) => /conectad/i.test(t)), evidence: { leader, texts, notices },
           note: `líder ${leader.guild}/${leader.level}; textos ${JSON.stringify(texts)}; BoxOk ${JSON.stringify(notices)} (legado: texto "O jogador não está conectado.")` };
+      },
+    } satisfies QuestCase,
+    {
+      id: 'GW-09', title: '/fimguerra sem capa no Equip[15]: ignorado', type: 'borda',
+      seed: seedLeader,
+      run: async (ctx): Promise<CaseResult> => {
+        await guildOfTwo(ctx).then((g) => g.member.c.close());
+        await sleep(5000); // o logout do membro também gera avisos para o líder
+        const since = ctx.c.mark;
+        say(ctx.c, 'fimguerra');
+        await sleep(3000);
+        const fr = ctx.c.framesSince(since).filter((f) => new Set<number>([Op.MessagePanel, Op.MessageChat, Op.MessageBoxOk]).has(f.header.type));
+        const texts = fr.filter((f) => f.header.type !== Op.MessageBoxOk).map((f) => P.parseText(f.body));
+        const notices = fr.filter((f) => f.header.type === Op.MessageBoxOk).map((f) => P.parseNotice(f.body));
+        return { pass: texts.length === 0 && notices.length === 0, evidence: { texts, notices }, note: `textos ${JSON.stringify(texts)}; BoxOk ${JSON.stringify(notices)} (legado: ignora em silêncio)` };
+      },
+    } satisfies QuestCase,
+    {
+      id: 'GW-10', title: '/fimguerra com capa numa guilda criada pelo /create (com nome): não dá "só guildas com nomes"', type: 'controle',
+      seed: async (db, ch) => { await seedLeader(db, ch); await db.putItem(ch, 'equip', 15, { index: 4006 }); },
+      run: async (ctx): Promise<CaseResult> => {
+        await guildOfTwo(ctx).then((g) => g.member.c.close());
+        await sleep(5000); // o logout do membro também gera avisos para o líder
+        await sleep(5000); // o logout do membro também gera avisos para o líder
+        const since = ctx.c.mark;
+        say(ctx.c, 'fimguerra');
+        await sleep(3000);
+        const texts = ctx.c.framesSince(since).filter((f) => f.header.type === Op.MessagePanel || f.header.type === Op.MessageChat).map((f) => P.parseText(f.body));
+        // legado: a guilda criada tem nome (g_pGuildName) e o comando segue para o banco sem aviso
+        const notices = ctx.c.framesSince(since).filter((f) => f.header.type === Op.MessageBoxOk).map((f) => P.parseNotice(f.body));
+        const named = !texts.some((t) => /somente para guildas com nomes/i.test(t));
+        // sem guerra o efeito não aparece; o que dá para ver é que o comando é reconhecido (nenhum BoxOk de "jogador não conectado")
+        return { pass: named && notices.length === 0, evidence: { texts, notices }, note: `textos ${JSON.stringify(texts)}; BoxOk ${JSON.stringify(notices)} (legado: o comando é aceito, sem aviso)` };
       },
     } satisfies QuestCase,
   ],

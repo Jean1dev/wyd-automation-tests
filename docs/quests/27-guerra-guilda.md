@@ -6,7 +6,7 @@ Os casos vêm da issue [#30](https://github.com/Jean1dev/wyd-automation-tests/is
 
 `_MSG_MessageWhisper.cpp:396-443`: `sair`, `expulsar` e `abandonar` entram no **mesmo ramo**. Quem manda o comando sai da guilda (`Guild` e `GuildLevel` zerados, CreateMob novo em grade), sem trava para o líder; um sub-líder (6–8) zera o primeiro `Sub1/2/3` não vazio. O ramo `expulsar` da linha 1198 é inalcançável.
 
-## Resultado de 2026-12-11 (Railway, `npm run quest -- 27`): 4 ✅, 2 ❌
+## Resultado de 2026-12-11 (Railway, `npm run quest -- 27`): 4 ✅, 4 ❌
 
 | Caso | Resultado |
 |---|---|
@@ -22,8 +22,19 @@ Os casos vêm da issue [#30](https://github.com/Jean1dev/wyd-automation-tests/is
 | GU-05a alvo online de fora da guilda | ✅ ignorado em silêncio, líder continua 9 |
 | GU-05b nome não conectado | ❌ o Go manda BoxOk 11 em vez do texto de chat "O jogador não está conectado." ([w2pp-OpenWYD#536](https://github.com/Jean1dev/w2pp-OpenWYD/issues/536)) |
 
+## `/fimguerra` (GW-09, GW-10), rodada de 2026-12-11
+
+`_MSG_MessageWhisper.cpp:1217-1272`: exige guilda, `GuildLevel` ≠ 0 e capa no `Equip[15]` (senão ignora em silêncio); com capa e guilda com nome, manda `_MSG_War` com `Parm2 = 0` ao DB.
+
+| Caso | Resultado |
+|---|---|
+| GW-09 sem capa | ❌ o legado ignora; o Go responde BoxOk 11 |
+| GW-10 com capa, guilda com nome | ❌ o legado aceita o comando; o Go responde BoxOk 11 |
+
+Causa: o `/fimguerra` (e o `/fimirma`) não existem no chat do Go; o comando vira cochicho para um jogador "fimguerra". Issue: [w2pp-OpenWYD#537](https://github.com/Jean1dev/w2pp-OpenWYD/issues/537). Isso também trava GW-05, GW-06, GW-11 e AL-03. Nota: o caso do legado "guilda sem nome" (`_NN_Only_Named_Guild`) não é alcançável pelo `/create`, então o GW-10 do #30 virou "guilda com nome".
+
 ## Pendentes (ainda na #30)
 
-AL-01..03, GU-06, GU-07, GW-01..11. Vários precisam de dois ou mais bots com guildas, aliança e guerra.
+AL-01..03, GU-06, GU-07, GW-01..08 e GW-11. Vários precisam de dois ou mais bots com guildas, aliança e guerra.
 
 Suíte: `src/scenarios/quests/q27-guerra-guilda.ts`. Comando: `npm run quest -- 27`.
