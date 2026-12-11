@@ -52,6 +52,10 @@ Causa: o `/fimguerra` (e o `/fimirma`) não existem no chat do Go; o comando vir
 
 ## Pendentes (ainda na #30)
 
-AL-02, AL-03, GU-06, GU-07, GW-02..06, GW-08 e GW-11. Vários precisam de dois ou mais bots com guildas, aliança e guerra.
+AL-02, AL-03, GU-07, GW-02..06, GW-08 e GW-11. Vários precisam de dois ou mais bots com guildas, aliança e guerra.
 
 Suíte: `src/scenarios/quests/q27-guerra-guilda.ts`. Comando: `npm run quest -- 27`.
+
+## GU-06: sem comportamento observável
+
+O legado guarda os sublíderes em `GuildInfo.Sub1/2/3` e, quando um sublíder (nível 6–8) sai, limpa o **primeiro** campo não vazio, não o dele (`_MSG_MessageWhisper.cpp:405-410`). O Go não tem esse array: representa cada sublíder como uma linha de `guild_member` com `guild_level` 6–8 (`0012_guild_system.up.sql`), então a saída só remove a linha de quem saiu. Não existe estado do Go que corresponda ao campo `Sub1/2/3`, então o caso não tem como divergir nem como confirmar; fica descartado como não observável.
