@@ -138,6 +138,8 @@ const quest: QuestSpec = {
     ailyn('TN-02', 'Tiny: 99.999.999 de gold', 99_999_999, /algo de errado na combina/, Op.CombineItemTiny),
     // Agatha (_MSG_CombineItemAgatha.cpp, 0x03BA): receita inválida → "Há algo de errado na combinação." e CombineComplete 0.
     ailyn('AGT-02', 'Agatha: receita inválida (Item[0] não é Arch)', 50_000_000, /algo de errado na combina/, Op.CombineItemAgatha),
+    // Shany (_MSG_CombineItemShany.cpp, 0x02C4): Mortal é recusado → "Há algo de errado na combinação." e CombineComplete 0.
+    ailyn('ALQ-02', 'Shany: personagem Mortal é recusado', 0, /algo de errado na combina/, Op.CombineItemShany),
     ailyn('AY-03', 'Ailyn: receita inválida com 50M', 50_000_000, /algo de errado na combina/),
   ],
 };
