@@ -1,0 +1,93 @@
+// Quest 32 — Pista de Runas (docs/quests/32-pista-runas.md). Rodada atual: a inscrição pelo Uxmal (PR-01, PR-02, PR-03).
+//
+// O Uxmal (NPCGener (3293,1693), Merchant 72) fica no continente do Deserto. O bot chega com o ponto salvo (save_x/save_y) ao lado
+// dele e o Pergaminho_do_Teleporte (699), como no Urnammu (quest 14). A inscrição depende do minuto do relógio do SERVIDOR
+// (_MSG_Quest.cpp UXMAL): minutos 0–15, 20–35 e 40–55 → _NN_Night_Already; 16–19, 36–39 e 56–59 abrem a inscrição. Cada caso espera
+// o minuto certo (UTC; o Railway roda em UTC, e fusos de hora cheia não mudam o minuto) ANTES de entrar no mundo.
+import type { GameClient } from '../../client/GameClient.ts';
+import { type NpcSpec, type QuestTalk, talkQuest } from '../../bot/npc.ts';
+import { isSelfTeleport } from '../../bot/movement.ts';
+import { sleep } from '../../bot/util.ts';
+import { CLASS_MASTER, type Db } from '../../db/seed.ts';
+import { Op } from '../../protocol/opcodes.ts';
+import * as P from '../../protocol/packets.ts';
+import { carryOf } from './helpers.ts';
+import type { CaseCtx, CaseResult, QuestSpec } from './runner.ts';
+
+const UXMAL: NpcSpec = { name: 'Uxmal', merchant: 72, pos: { x: 3293, y: 1693 }, stand: { x: 3291, y: 1695 } };
+const SAVE = { x: 3291, y: 1695 };
+const TICKET = 5134;
+const SCROLL = 699;
+const TICKET_SLOT = 20;
+const SCROLL_SLOT = 21;
+
+/** Minuto em que a inscrição está aberta (16–19, 36–39, 56–59). */
+const open = (m: number) => (m >= 16 && m <= 19) || (m >= 36 && m <= 39) || (m >= 56 && m <= 59);
+const closed = (m: number) => !open(m);
+
+/** Espera o minuto UTC que o caso pede (até 16 min); devolve o minuto em que seguiu. */
+async function waitMinute(want: (m: number) => boolean): Promise<number> {
+  for (;;) {
+    const m = new Date().getUTCMinutes();
+    if (want(m)) return m;
+    await sleep(15_000);
+  }
+}
+
+const seedChar = (withTicket: boolean, wantOpen: boolean) => async (db: Db, ch: string) => {
+  // o minuto vale na hora do clique: abertura só nos 2 primeiros minutos da janela, para sobrar tempo
+  await waitMinute((m) => (wantOpen ? open(m) && [16, 17, 36, 37, 56, 57].includes(m) : closed(m) && m % 20 < 14));
+  await db.setCharacter(ch, { level: 99, exp: 0, class_master: CLASS_MASTER.MORTAL, hp: 3000, max_hp: 3000, save_x: SAVE.x, save_y: SAVE.y });
+  if (withTicket) await db.putItem(ch, 'carry', TICKET_SLOT, { index: TICKET });
+  await db.putItem(ch, 'carry', SCROLL_SLOT, { index: SCROLL });
+};
+
+async function talkUxmal(ctx: CaseCtx) {
+  const c: GameClient = ctx.c;
+  const since = c.mark;
+  c.send(Op.UseItem, P.useItem(SCROLL_SLOT, c.self!.x, c.self!.y));
+  await c.waitFor((f) => isSelfTeleport(c, f), { timeoutMs: 8000, since, what: 'teleporte do pergaminho' });
+  await sleep(1500);
+  const before = carryOf(c).filter((x) => x.index === TICKET).length;
+  const minute = new Date().getUTCMinutes();
+  const talk: QuestTalk = await talkQuest(c, ctx.log, UXMAL, 4000);
+  await sleep(1000);
+  const after = carryOf(c).filter((x) => x.index === TICKET).length;
+  return { talk, before, after, minute, pos: { x: c.self!.x, y: c.self!.y } };
+}
+
+const said = (t: QuestTalk, re: RegExp) => t.texts.some((x) => re.test(x));
+const note = (r: Awaited<ReturnType<typeof talkUxmal>>) => `minuto UTC ${r.minute}; Uxmal id ${r.talk.npcId}: ${r.talk.texts.map((x) => `"${x}"`).join(' | ') || 'sem resposta'}; 5134 ${r.before}→${r.after}`;
+
+const quest: QuestSpec = {
+  id: '32',
+  name: 'Pista de Runas (inscrição pelo Uxmal)',
+  cases: [
+    {
+      id: 'PR-01', title: 'Inscrição aberta: consome o 5134 e registra', type: 'feliz', timeoutMs: 30 * 60_000,
+      seed: seedChar(true, true),
+      run: async (ctx): Promise<CaseResult> => {
+        const r = await talkUxmal(ctx);
+        return { pass: r.before === 1 && r.after === 0 && said(r.talk, /Entrada registrada/), evidence: r, note: note(r) };
+      },
+    },
+    {
+      id: 'PR-02', title: 'Com o 5134, fora da janela de inscrição', type: 'controle', timeoutMs: 30 * 60_000,
+      seed: seedChar(true, false),
+      run: async (ctx): Promise<CaseResult> => {
+        const r = await talkUxmal(ctx);
+        return { pass: r.before === 1 && r.after === 1 && said(r.talk, /Quest em progresso/), evidence: r, note: note(r) };
+      },
+    },
+    {
+      id: 'PR-03', title: 'Sem o 5134, na janela de inscrição', type: 'controle', timeoutMs: 30 * 60_000,
+      seed: seedChar(false, true),
+      run: async (ctx): Promise<CaseResult> => {
+        const r = await talkUxmal(ctx);
+        return { pass: r.before === 0 && said(r.talk, /deve trazer o item/), evidence: r, note: note(r) };
+      },
+    },
+  ],
+};
+
+export default quest;
