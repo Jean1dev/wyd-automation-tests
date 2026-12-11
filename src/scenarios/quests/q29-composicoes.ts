@@ -10,6 +10,7 @@ import { sleep } from '../../bot/util.ts';
 import { Op } from '../../protocol/opcodes.ts';
 import * as P from '../../protocol/packets.ts';
 import { ALQ, INVALID_ITEM, OUT, RUNES } from '../../world/quests/29-composicoes.ts';
+import { sancValue } from '../../world/quests/21-refinacao-ori-lac.ts';
 import { carryOf } from './helpers.ts';
 import type { CaseCtx, CaseResult, QuestCase, QuestSpec } from './runner.ts';
 
@@ -35,12 +36,12 @@ async function combineWith(ctx: CaseCtx, op: number, n: number) {
   return { a, before: before.map((x) => `${x.slot}:${x.index}`), after: after.map((x) => `${x.slot}:${x.index}`) };
 }
 
-const seedGrid = (items: readonly (number | { index: number; sanc: number })[], special2 = 0) => async (db: Parameters<NonNullable<QuestCase['seed']>>[0], ch: string) => {
+const seedGrid = (items: readonly (number | { index: number; sanc?: number; amount?: number })[], special2 = 0) => async (db: Parameters<NonNullable<QuestCase['seed']>>[0], ch: string) => {
   await db.setCharacter(ch, { level: 99, hp: 3000, max_hp: 3000 });
   if (special2) await db.setSpecial(ch, [0, 0, special2, 0]);
   for (const [i, it] of items.entries()) {
     const index = typeof it === 'number' ? it : it.index;
-    await db.putItem(ch, 'carry', BASE + i, typeof it === 'number' ? { index } : { index, eff: [[43, it.sanc]] });
+    await db.putItem(ch, 'carry', BASE + i, typeof it === 'number' ? { index } : { index, eff: [...(it.sanc != null ? [[43, it.sanc]] : []), ...(it.amount != null ? [[61, it.amount]] : [])] as [number, number][] });
   }
 };
 
@@ -117,6 +118,23 @@ const ailyn = (id: string, title: string, coin: number, say: RegExp, op: number 
   },
 });
 
+/** Refino +11→+12 do Odin (GetMatchCombineOdin combine 2): 2× Lac(413, qtd ≥ 10), item +11 (valor empacotado, sancValue(11)), 4 Pedras Secretas distintas. */
+const REFINO = (stones: number[]) => [{ index: 413, amount: 10 }, { index: 413, amount: 10 }, { index: 1101, sanc: sancValue(11) }, ...stones];
+const odinRefino = (id: string, title: string, stones: number[], ok: boolean): QuestCase => ({
+  id, title, type: ok ? 'feliz' : 'controle',
+  seed: seedGrid(REFINO(stones)),
+  run: async (ctx): Promise<CaseResult> => {
+    const r = await combineWith(ctx, Op.CombineItemOdin, 7);
+    const item = ctx.c.self!.carry[BASE + 2];
+    const sancNow = item?.eff?.find((e) => e[0] === 43)?.[1];
+    const pass = ok
+      ? r.a.combine === 1 && item?.index === 1101 && sancNow === sancValue(12) && r.after.length === 1
+      : r.a.combine === 0 && r.after.join() === r.before.join();
+    return { pass, evidence: { ...r, sancNow },
+      note: `CombineComplete ${r.a.combine ?? 'nenhum'}; janela depois: ${r.after.join(' ') || 'vazia'}; item sanc ${sancNow ?? '—'} (legado: ${ok ? 'sucesso certo (taxa 100), item +11 → +12 (sancValue 234 → 238), resto consumido' : 'falta uma secreta distinta → CombineComplete 0, nada consumido'})` };
+  },
+});
+
 const quest: QuestSpec = {
   id: '29',
   name: 'Composições (Odin)',
@@ -142,6 +160,8 @@ const quest: QuestSpec = {
     ailyn('ALQ-02', 'Shany: personagem Mortal é recusado', 0, /algo de errado na combina/, Op.CombineItemShany),
     // Compositor (CombineItem comum): item 747 no grid → inválida (GetMatchCombine*: Item[i].sIndex == 747 → 0).
     ailyn('CP-03', 'Compositor: grid com o item 747', 0, /algo de errado na combina/, Op.CombineItem, [2441, 747, 413, 412, 2442, 2443, 2444]),
+    odinRefino('OD-03', 'Refino +11→+12 com as 4 Secretas distintas', [5334, 5335, 5336, 5337], true),
+    odinRefino('OD-04', 'Refino com só 3 Secretas distintas (5334 repetida)', [5334, 5335, 5336, 5334], false),
     ailyn('AY-03', 'Ailyn: receita inválida com 50M', 50_000_000, /algo de errado na combina/),
   ],
 };

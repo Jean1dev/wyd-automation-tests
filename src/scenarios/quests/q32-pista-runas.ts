@@ -11,7 +11,7 @@ import { sleep } from '../../bot/util.ts';
 import { CLASS_MASTER, type Db } from '../../db/seed.ts';
 import { Op } from '../../protocol/opcodes.ts';
 import * as P from '../../protocol/packets.ts';
-import { carryOf } from './helpers.ts';
+import { carryOf, makeParty, secondChar } from './helpers.ts';
 import type { CaseCtx, CaseResult, QuestSpec } from './runner.ts';
 
 const UXMAL: NpcSpec = { name: 'Uxmal', merchant: 72, pos: { x: 3293, y: 1693 }, stand: { x: 3291, y: 1695 } };
@@ -85,6 +85,21 @@ const quest: QuestSpec = {
       run: async (ctx): Promise<CaseResult> => {
         const r = await talkUxmal(ctx);
         return { pass: r.before === 0 && said(r.talk, /deve trazer o item/), evidence: r, note: note(r) };
+      },
+    },
+    {
+      id: 'PR-04', title: 'Membro (não líder) não inscreve: Uxmal responde só ao líder', type: 'controle', timeoutMs: 30 * 60_000,
+      seed: seedChar(true, true),
+      run: async (ctx): Promise<CaseResult> => {
+        // o líder é uma conta nova em Armia; o bot do runner entra no grupo e só então vai ao Uxmal
+        const leader = await secondChar(ctx, async (db, n) => db.setCharacter(n, { level: 99, hp: 3000, max_hp: 3000 }));
+        try {
+          const party = await makeParty(leader.c, ctx.c);
+          const r = await talkUxmal(ctx);
+          const pass = party.formed && r.before === 1 && r.after === 1 && said(r.talk, /restrito ao l[ií]der/i);
+          return { pass, evidence: { party, ...r },
+            note: `grupo formado=${party.formed}; ${note(r)}; 5134 ${r.before}→${r.after} (legado: _NN_Party_Leader_Only "Uso restrito ao líder do grupo." e o item fica)` };
+        } finally { leader.c.close(); }
       },
     },
     {
