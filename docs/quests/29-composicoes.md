@@ -98,3 +98,7 @@ Correção à issue #32: o legado **não** é "silencioso" no OD-04; ele manda C
 ## Dedekinto (ALQ-03): sem oráculo
 
 O legado só traz `GetMatchCombineDedekinto` (`GetFunc.cpp:508`) e os opcodes `_MSG_CombineDedekinto` (230) e `_MSG_CombineDedekinto2` (233). Não existe `Exec_MSG_CombineDedekinto` no fonte, então não há como saber o que o legado responde (fala, consumo, resultado). O caso fica ⏸️ até alguém indicar o fluxo esperado.
+
+## TN-01: receita do Tiny não montável
+
+`GetMatchCombineTiny` (`GetFunc.cpp:248-278`) exige `EF_ITEMTYPE` 4 **e** 5 no mesmo item (`!= 4 || != 5`, sempre verdadeiro), então no legado a receita é sempre inválida. No catálogo (`ItemList.csv`) nenhum item tem `EF_ITEMTYPE` 4 ou 5 (só 28 itens têm esse efeito), então uma receita "válida" nem pode ser montada com itens reais. O caso fica descartado como não testável.
