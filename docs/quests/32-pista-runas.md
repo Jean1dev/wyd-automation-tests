@@ -14,8 +14,8 @@ Os casos vêm da issue [#35](https://github.com/Jean1dev/wyd-automation-tests/is
 |---|---|
 | PR-01 inscrição aberta (minuto 57) | ✅ "Entrada registrada.", 5134 consumido |
 | PR-02 fora da janela (minuto 0) | ✅ "Quest em progresso.", 5134 mantido |
-| PR-03 sem o 5134 na janela | ⏳ não rodou: o sistema encerrou a execução por falta de memória durante a espera pelo minuto certo |
+| PR-03 sem o 5134 na janela (minuto 16) | ✅ "Você deve trazer o item Pista_da_Runas." (reteste depois que a primeira rodada foi encerrada por falta de memória) |
 
-PR-03 precisa rodar nos minutos 16–19, 36–39 ou 56–59 (UTC). Pendentes: PR-04 a PR-13 (grupo, salas lotadas, agenda das :20 e :35).
+Pendentes: PR-04 a PR-13 (grupo, salas lotadas, agenda das :20 e :35).
 
-Suíte: `src/scenarios/quests/q32-pista-runas.ts`. Comando: `npm run quest -- 32 --case PR-03`.
+Suíte: `src/scenarios/quests/q32-pista-runas.ts`. Comando: `npm run quest -- 32 --case PR-03` (o caso espera sozinho o minuto UTC certo).
