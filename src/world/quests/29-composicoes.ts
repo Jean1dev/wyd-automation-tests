@@ -18,3 +18,17 @@ export const RUNES = {
 
 export const OUT = { pistaDeRunas: 5134, furia: 3020, agua: 5334, terra: 5335, sol: 5336, vento: 5337, semente: 4032 } as const;
 export const INVALID_ITEM = 747;
+
+/** Receitas da Alquimia (GetMatchCombineAlquimia, GetFunc.cpp:~620): o índice é o `combine`; o resultado é 3200 + combine. */
+export const ALQ: { name: string; recipe: (number | { index: number; sanc: number })[] }[] = [
+  { name: 'Sagacidade', recipe: [413, 2441, 2442] },
+  { name: 'Resistência', recipe: [413, 2443, 2442] },
+  { name: 'Revelação', recipe: [4127, 4127, 4127] },
+  { name: 'Recuperação', recipe: [4127, 4127, 697] },
+  { name: 'Absorção', recipe: [412, 2441, 2444] },
+  { name: 'Proteção', recipe: [412, 2444, 2443] },
+  { name: 'Poder', recipe: [{ index: 612, sanc: 9 }, 2441, 2442] },
+  { name: 'Armazenagem', recipe: [612, 613, 614, 615] },
+  { name: 'Precisão', recipe: [{ index: 614, sanc: 9 }, 2443, 2444] },
+  { name: 'Magia', recipe: [{ index: 615, sanc: 9 }, 697, 697, 697] },
+];

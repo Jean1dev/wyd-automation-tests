@@ -9,7 +9,7 @@ import type { GameClient } from '../../client/GameClient.ts';
 import { sleep } from '../../bot/util.ts';
 import { Op } from '../../protocol/opcodes.ts';
 import * as P from '../../protocol/packets.ts';
-import { INVALID_ITEM, OUT, RUNES } from '../../world/quests/29-composicoes.ts';
+import { ALQ, INVALID_ITEM, OUT, RUNES } from '../../world/quests/29-composicoes.ts';
 import { carryOf } from './helpers.ts';
 import type { CaseCtx, CaseResult, QuestCase, QuestSpec } from './runner.ts';
 
@@ -17,12 +17,12 @@ const BASE = 20;
 
 interface Answer { combine?: number; texts: string[] }
 
-async function combineOdin(ctx: CaseCtx, n: number) {
+async function combineWith(ctx: CaseCtx, op: number, n: number) {
   const c: GameClient = ctx.c;
   const grid = Array.from({ length: n }, (_, i) => c.self!.carry[BASE + i]);
   const before = carryOf(c).filter((x) => x.slot >= BASE && x.slot < BASE + n);
   const since = c.mark;
-  c.send(Op.CombineItemOdin, P.combineItem(grid.map((item, i) => (item?.index ? { slot: BASE + i, item } : undefined))));
+  c.send(op, P.combineItem(grid.map((item, i) => (item?.index ? { slot: BASE + i, item } : undefined))));
   try { await c.waitType(Op.CombineComplete, { timeoutMs: 6000, since, what: 'CombineComplete' }); } catch { /* o legado sai calado */ }
   await sleep(1500);
   const frames = c.framesSince(since);
@@ -35,17 +35,37 @@ async function combineOdin(ctx: CaseCtx, n: number) {
   return { a, before: before.map((x) => `${x.slot}:${x.index}`), after: after.map((x) => `${x.slot}:${x.index}`) };
 }
 
-const seedGrid = (items: readonly number[]) => async (db: Parameters<NonNullable<QuestCase['seed']>>[0], ch: string) => {
+const seedGrid = (items: readonly (number | { index: number; sanc: number })[], special2 = 0) => async (db: Parameters<NonNullable<QuestCase['seed']>>[0], ch: string) => {
   await db.setCharacter(ch, { level: 99, hp: 3000, max_hp: 3000 });
-  for (const [i, index] of items.entries()) await db.putItem(ch, 'carry', BASE + i, { index });
+  if (special2) await db.setSpecial(ch, [0, 0, special2, 0]);
+  for (const [i, it] of items.entries()) {
+    const index = typeof it === 'number' ? it : it.index;
+    await db.putItem(ch, 'carry', BASE + i, typeof it === 'number' ? { index } : { index, eff: [[43, it.sanc]] });
+  }
 };
+
+/**
+ * Alquimia do Hunter (_MSG_CombineItemAlquimia.cpp): só a classe 3; receita aceita consome a janela e dá 3200+combine em
+ * InvenPos[0] com chance (Special[2]+1)/6 num sorteio 0..99 (CombineComplete 1) ou falha (2). Fora das 10 receitas: 0 e nada muda.
+ */
+const alquimia = (id: string, title: string, recipe: readonly (number | { index: number; sanc: number })[], combine: number): QuestCase => ({
+  id, title, type: 'feliz', charClass: 3,
+  seed: seedGrid(recipe, 100),
+  run: async (ctx): Promise<CaseResult> => {
+    const r = await combineWith(ctx, Op.CombineItemAlquimia, recipe.length);
+    const ok = r.a.combine === 1;
+    const failed = r.a.combine === 2;
+    const pass = (ok && r.after.length === 1 && r.after[0] === `${BASE}:${3200 + combine}`) || (failed && r.after.length === 0);
+    return { pass, evidence: r, note: `CombineComplete ${r.a.combine ?? 'nenhum'} ${ok ? '(sucesso)' : failed ? '(falhou no sorteio; receita aceita)' : '(RECUSADA)'}; janela ${r.before.join(' ')} → ${r.after.join(' ') || 'vazia'}` };
+  },
+});
 
 /** Receita fixa aceita: 1 (sucesso, com o resultado em InvenPos[0]) ou 2 (falhou no sorteio), com os 7 ingredientes consumidos. */
 const accepted = (id: string, title: string, items: readonly number[], out: number): QuestCase => ({
   id, title, type: 'feliz',
   seed: seedGrid(items),
   run: async (ctx): Promise<CaseResult> => {
-    const r = await combineOdin(ctx, 7);
+    const r = await combineWith(ctx, Op.CombineItemOdin, 7);
     const ok = r.a.combine === 1;
     const failed = r.a.combine === 2;
     const consumed = r.after.filter((s) => !s.endsWith(`:${out}`)).length === 0;
@@ -64,10 +84,20 @@ const asSetComposition = (id: string, title: string, items: readonly number[]): 
   id, title, type: 'controle',
   seed: seedGrid(items),
   run: async (ctx): Promise<CaseResult> => {
-    const r = await combineOdin(ctx, items.length);
+    const r = await combineWith(ctx, Op.CombineItemOdin, items.length);
     const ok = r.a.combine === 1;
     const pass = (ok && r.after.length === 1 && r.after[0].startsWith(`${BASE + 1}:`)) || (r.a.combine === 2 && r.after.length === 0);
     return { pass, evidence: r, note: `CombineComplete ${r.a.combine ?? 'nenhum'}; janela ${r.before.join(' ')} → ${r.after.join(' ') || 'vazia'} (legado: composição de sets, resultado em InvenPos[1])` };
+  },
+});
+
+const alqControl = (id: string, title: string, recipe: readonly number[], charClass: number): QuestCase => ({
+  id, title, type: 'controle', charClass,
+  seed: seedGrid(recipe, 100),
+  run: async (ctx): Promise<CaseResult> => {
+    const r = await combineWith(ctx, Op.CombineItemAlquimia, recipe.length);
+    const pass = (r.a.combine === 0 || r.a.combine === undefined) && r.after.join() === r.before.join();
+    return { pass, evidence: r, note: `CombineComplete ${r.a.combine ?? 'nenhum'}; janela ${r.before.join(' ')} → ${r.after.join(' ')}` };
   },
 });
 
@@ -84,6 +114,9 @@ const quest: QuestSpec = {
     accepted('OD-09', 'Cristais 421–427 em ordem viram a Semente de Cristal', RUNES.cristais, OUT.semente),
     asSetComposition('OD-10', 'Cristais fora de ordem caem na composição de sets', [422, 421, 423, 424, 425, 426, 427]),
     asSetComposition('OD-12', 'Receita com o 747 num slot cai na composição de sets', [421, 422, 423, 424, 425, 426, INVALID_ITEM]),
+    ...ALQ.map((a, i) => alquimia(`ALQ-01${'abcdefghij'[i]}`, `Alquimia: ${a.name}`, a.recipe, i)),
+    alqControl('ALQ-01k', 'Alquimia: receita inexistente', [413, 2441, 2441], 3),
+    alqControl('ALQ-01l', 'Alquimia: receita válida com classe que não é Hunter', [413, 2441, 2442], 0),
   ],
 };
 

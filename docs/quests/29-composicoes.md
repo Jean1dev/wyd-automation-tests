@@ -22,8 +22,20 @@ Os casos vêm da issue [#32](https://github.com/Jean1dev/wyd-automation-tests/is
 
 Todos deram `CombineComplete` 1 na primeira tentativa; o caso aceita 2 (falha no sorteio) como "receita aceita".
 
+## Alquimia do Hunter (ALQ-01), rodada de 2026-12-11
+
+`MSG_CombineItemAlquimia` (0x02E1 = 225 | CLIENT2GAME) exige `MOB.Class` 3 (Hunter). Receita aceita consome a janela e dá `3200 + combine` em `InvenPos[0]` com chance `(Special[2]+1)/6` num sorteio 0..99; senão 2 (falhou). Fora das 10 receitas: 0 e nada muda. Os casos semeiam `Special[2]` = 100 (chance 16).
+
+| Caso | Resultado |
+|---|---|
+| ALQ-01a..j (as 10 receitas) | ✅ todas aceitas: 9 falharam no sorteio (CombineComplete 2, janela consumida) e a Poder (g) deu 3206 em `InvenPos[0]` |
+| ALQ-01k receita inexistente | ✅ CombineComplete 0, nada muda |
+| ALQ-01l receita válida com classe 0 | ✅ CombineComplete 0, nada muda |
+
+Só a Poder chegou ao sucesso; os resultados 3200..3209 das outras nove não foram vistos (a chance é de 16 %). Pendente: repetir com `Special[2]` mais alto ou várias tentativas.
+
 ## Pendentes (ainda na #32)
 
-AGT-01/02, ALQ-01..04, AY-01..05, CP-01..04, OD-01..05 e OD-11, TN-01/02. Faltam os opcodes de combinação da Agatha, da Alquimia, da Ailyn, do Compositor e do Tiny em `src/protocol/opcodes.ts`, além das regras de cada um.
+AGT-01/02, ALQ-02 (Shany) e ALQ-03 (Dedekinto), ALQ-04 (Lindy 9×413), AY-01..05, CP-01..04, OD-01..05 e OD-11, TN-01/02. Faltam os opcodes de combinação da Agatha (0x03BA), da Ailyn (0x03B5), do Tiny (0x03C0) e da Shany (0x02C4) em `src/protocol/opcodes.ts`, além das regras de cada um.
 
 Suíte: `src/scenarios/quests/q29-composicoes.ts`. Constantes: `src/world/quests/29-composicoes.ts`. Comando: `npm run quest -- 29`.
