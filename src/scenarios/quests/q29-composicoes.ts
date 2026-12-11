@@ -119,19 +119,19 @@ const ailyn = (id: string, title: string, coin: number, say: RegExp, op: number 
 });
 
 /** Refino +11→+12 do Odin (GetMatchCombineOdin combine 2): 2× Lac(413, qtd ≥ 10), item +11 (valor empacotado, sancValue(11)), 4 Pedras Secretas distintas. */
-const REFINO = (stones: number[]) => [{ index: 413, amount: 10 }, { index: 413, amount: 10 }, { index: 1101, sanc: sancValue(11) }, ...stones];
-const odinRefino = (id: string, title: string, stones: number[], ok: boolean): QuestCase => ({
+const REFINO = (stones: number[], level = 11) => [{ index: 413, amount: 10 }, { index: 413, amount: 10 }, { index: 1101, sanc: sancValue(level) }, ...stones];
+const odinRefino = (id: string, title: string, stones: number[], ok: boolean, level = 11, why = 'falta uma secreta distinta → CombineComplete 0, nada consumido'): QuestCase => ({
   id, title, type: ok ? 'feliz' : 'controle',
-  seed: seedGrid(REFINO(stones)),
+  seed: seedGrid(REFINO(stones, level)),
   run: async (ctx): Promise<CaseResult> => {
     const r = await combineWith(ctx, Op.CombineItemOdin, 7);
     const item = ctx.c.self!.carry[BASE + 2];
     const sancNow = item?.eff?.find((e) => e[0] === 43)?.[1];
     const pass = ok
-      ? r.a.combine === 1 && item?.index === 1101 && sancNow === sancValue(12) && r.after.length === 1
+      ? r.a.combine === 1 && item?.index === 1101 && sancNow === sancValue(level + 1) && r.after.length === 1
       : r.a.combine === 0 && r.after.join() === r.before.join();
     return { pass, evidence: { ...r, sancNow },
-      note: `CombineComplete ${r.a.combine ?? 'nenhum'}; janela depois: ${r.after.join(' ') || 'vazia'}; item sanc ${sancNow ?? '—'} (legado: ${ok ? 'sucesso certo (taxa 100), item +11 → +12 (sancValue 234 → 238), resto consumido' : 'falta uma secreta distinta → CombineComplete 0, nada consumido'})` };
+      note: `CombineComplete ${r.a.combine ?? 'nenhum'}; janela depois: ${r.after.join(' ') || 'vazia'}; item sanc ${sancNow ?? '—'} (legado: ${ok ? 'sucesso certo (taxa 100), item +11 → +12 (sancValue 234 → 238), resto consumido' : why})` };
   },
 });
 
@@ -162,6 +162,7 @@ const quest: QuestSpec = {
     ailyn('CP-03', 'Compositor: grid com o item 747', 0, /algo de errado na combina/, Op.CombineItem, [2441, 747, 413, 412, 2442, 2443, 2444]),
     odinRefino('OD-03', 'Refino +11→+12 com as 4 Secretas distintas', [5334, 5335, 5336, 5337], true),
     odinRefino('OD-04', 'Refino com só 3 Secretas distintas (5334 repetida)', [5334, 5335, 5336, 5334], false),
+    odinRefino('OD-05', 'Refino de item já +15 é recusado', [5334, 5335, 5336, 5337], false, 15, 'item já +15 (Sanc ≥ REF_15) → CombineComplete 0, nada consumido (_MSG_CombineItemOdin.cpp:74-78)'),
     ailyn('AY-03', 'Ailyn: receita inválida com 50M', 50_000_000, /algo de errado na combina/),
   ],
 };

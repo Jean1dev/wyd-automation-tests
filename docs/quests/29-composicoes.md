@@ -83,6 +83,7 @@ Receita `combine 2` (`GetMatchCombineOdin`): 2× Lac 413 com quantidade ≥ 10, 
 |---|---|
 | OD-03 +11→+12 com as 4 secretas | ✅ CombineComplete 1; item vira sanc 238 (+12) em InvenPos[2]; o resto da janela consumido |
 | OD-04 só 3 secretas distintas (5334 repetida) | ✅ CombineComplete 0 e nada consumido |
+| OD-05 item já +15 | ✅ CombineComplete 0 e nada consumido (`:74-78`) |
 
 Correção à issue #32: o legado **não** é "silencioso" no OD-04; ele manda CombineComplete 0 (`:63-66`). O Go faz o mesmo.
 
