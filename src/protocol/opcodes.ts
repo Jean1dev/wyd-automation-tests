@@ -35,6 +35,7 @@ export const Op = {
   CombineItemLindy: 0x02c3, // combinação da Lindy (MSG_CombineItem: Item[8] + InvenPos[8])
   CombineItemOdin: 0x02d2, // combinação do Alquimista Odin (mesmo corpo MSG_CombineItem)
   CombineItemAlquimia: 0x02e1, // combinação da Alquimia do Hunter (Basedef.h:2335, 225 | CLIENT2GAME; mesmo corpo MSG_CombineItem)
+  CombineItemAilyn: 0x03b5, // combinação da Ailyn (Basedef.h:2341, 181 | GAME2CLIENT | CLIENT2GAME; mesmo corpo MSG_CombineItem)
   CombineItemEhre: 0x02d3, // combinação do Ehre (_MSG_CombineItemEhre, mesmo corpo MSG_CombineItem)
   MessageChat: 0x0333,
   MessageWhisper: 0x0334,

@@ -34,8 +34,19 @@ Todos deram `CombineComplete` 1 na primeira tentativa; o caso aceita 2 (falha no
 
 Só a Poder chegou ao sucesso; os resultados 3200..3209 das outras nove não foram vistos (a chance é de 16 %). Pendente: repetir com `Special[2]` mais alto ou várias tentativas.
 
+## Ailyn (AY-01, AY-03), rodada de 2026-12-11
+
+`MSG_CombineItemAilyn` (0x03B5): o custo de 50M é testado **antes** da receita. Legado: gold curto → "Você precisa de 50000000 Gold."; receita inválida → "Há algo de errado na combinação."; nos dois CombineComplete 0 e nada consumido.
+
+| Caso | Resultado |
+|---|---|
+| AY-01 49.999.999 de gold | ❌ CombineComplete 0 e nada consumido, mas **sem a fala** |
+| AY-03 receita inválida com 50M | ❌ idem |
+
+Issue no servidor: [w2pp-OpenWYD#535](https://github.com/Jean1dev/w2pp-OpenWYD/issues/535).
+
 ## Pendentes (ainda na #32)
 
-AGT-01/02, ALQ-02 (Shany) e ALQ-03 (Dedekinto), ALQ-04 (Lindy 9×413), AY-01..05, CP-01..04, OD-01..05 e OD-11, TN-01/02. Faltam os opcodes de combinação da Agatha (0x03BA), da Ailyn (0x03B5), do Tiny (0x03C0) e da Shany (0x02C4) em `src/protocol/opcodes.ts`, além das regras de cada um.
+AGT-01/02, ALQ-02 (Shany) e ALQ-03 (Dedekinto), ALQ-04 (Lindy 9×413), AY-02, AY-04, AY-05, CP-01..04, OD-01..05 e OD-11, TN-01/02. Faltam os opcodes de combinação da Agatha (0x03BA), da Ailyn (0x03B5), do Tiny (0x03C0) e da Shany (0x02C4) em `src/protocol/opcodes.ts`, além das regras de cada um.
 
 Suíte: `src/scenarios/quests/q29-composicoes.ts`. Constantes: `src/world/quests/29-composicoes.ts`. Comando: `npm run quest -- 29`.
