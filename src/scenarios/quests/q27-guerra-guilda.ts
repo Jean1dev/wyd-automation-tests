@@ -39,6 +39,21 @@ async function guildOfTwo(ctx: CaseCtx) {
 
 const say = (c: { send(op: number, b: Buffer): void }, cmd: string, arg = '') => c.send(Op.MessageWhisper, P.whisper(cmd, arg));
 
+/** Textos de chat/painel que o cliente recebeu desde `since`. */
+const textsSince = (c: { framesSince(m: number): { header: { type: number }; body: Buffer }[] }, since: number) =>
+  c.framesSince(since).filter((f) => f.header.type === Op.MessageChat || f.header.type === Op.MessagePanel).map((f) => P.parseText(f.body));
+
+/** Dois líderes de guildas distintas, ambos online (o do runner é A; o segundo personagem é B). */
+async function twoLeaders(ctx: CaseCtx) {
+  const a = await createGuild(ctx.c, guildName(), ctx.log);
+  if (!a.applied) throw new Error('o /create não aplicou a guilda em A');
+  const b = await secondChar(ctx, seedLeader);
+  await sleep(1500);
+  const bg = await createGuild(b.c, guildName(), ctx.log);
+  if (!bg.applied) throw new Error('o /create não aplicou a guilda em B');
+  return { b, ga: ctx.c.self!.guild ?? 0, gb: b.c.self!.guild ?? 0 };
+}
+
 const quest: QuestSpec = {
   id: '27',
   name: 'Guerra, aliança e gestão de guilda',
@@ -178,6 +193,47 @@ const quest: QuestSpec = {
         return { pass: named && notices.length === 0, evidence: { texts, notices }, note: `textos ${JSON.stringify(texts)}; BoxOk ${JSON.stringify(notices)} (legado: o comando é aceito, sem aviso)` };
       },
     } satisfies QuestCase,
+    {
+      id: 'GW-01', title: 'Líder A declara guerra a B: aviso "declarou guerra" para as duas guildas', type: 'feliz',
+      seed: seedLeader,
+      run: async (ctx): Promise<CaseResult> => {
+        const { b, ga, gb } = await twoLeaders(ctx);
+        try {
+          const sa = ctx.c.mark, sb = b.c.mark;
+          ctx.c.send(Op.War, P.standardParm2(ga, gb));
+          await sleep(5000);
+          const ta = textsSince(ctx.c, sa), tb = textsSince(b.c, sb);
+          const re = /declarou guerra/i;
+          const pass = ta.some((t) => re.test(t)) && tb.some((t) => re.test(t));
+          const typesOf = (c: typeof ctx.c, m: number) => [...new Set(c.framesSince(m).map((f) => `0x${f.header.type.toString(16)}`))];
+          const fa = typesOf(ctx.c, sa), fb = typesOf(b.c, sb);
+          return { pass, evidence: { ga, gb, ta, tb, fa, fb },
+            note: `A=${ga} B=${gb}; avisos em A ${JSON.stringify(ta)}; em B ${JSON.stringify(tb)}; frames A ${fa.join(' ')} B ${fb.join(' ')} (legado Server.cpp:8594: _SS_War_Declared "Guilda %s declarou guerra para a Guilda %s." para as duas guildas)` };
+        } finally { b.c.close(); }
+      },
+    },
+    {
+      id: 'GW-07', title: 'Membro comum envia MSG_War: descarte silencioso', type: 'controle',
+      seed: seedLeader,
+      run: async (ctx): Promise<CaseResult> => {
+        const { b, ga, gb } = await twoLeaders(ctx);
+        try {
+          // o membro é um terceiro personagem recrutado em A
+          const m = await secondChar(ctx, seedMember);
+          await sleep(1500);
+          const inv = await inviteToGuild(ctx.c, m.c, ctx.log);
+          if (!inv.applied) throw new Error('o recrutamento não aplicou a guilda no membro');
+          try {
+            const sa = ctx.c.mark, sb = b.c.mark, sm = m.c.mark;
+            m.c.send(Op.War, P.standardParm2(ga, gb));
+            await sleep(5000);
+            const all = [...textsSince(ctx.c, sa), ...textsSince(b.c, sb), ...textsSince(m.c, sm)];
+            const pass = !all.some((t) => /guerra/i.test(t));
+            return { pass, evidence: { ga, gb, all }, note: `membro de A enviou War(A,B): textos ${JSON.stringify(all)} (legado: GuildLevel != 9 → retorno sem aviso)` };
+          } finally { m.c.close(); }
+        } finally { b.c.close(); }
+      },
+    },
   ],
 };
 
