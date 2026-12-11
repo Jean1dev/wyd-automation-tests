@@ -14,6 +14,7 @@ Os casos vêm da issue [#36](https://github.com/Jean1dev/wyd-automation-tests/is
 | RV-03b `/kingdom` Clan 8 | ❌ idem |
 | RV-03c `/king` Clan 7 | ❌ sem teleporte |
 | RV-03d `/king` Clan 8 | ❌ sem teleporte |
+| ZK-08 NPC do Zakum, ninguém na área | ✅ "Não há ninguém atacando o Castelo Zakum." (NPC `Leaky_Zakum`, Merchant 30, em (2244,1274); o bot chega com o Pergaminho_do_Teleporte ao ponto salvo) |
 
 Causa: o Go decide o reino só pela capa do `Equip[15]` e passa Clan 0 fixo (`kingClanFromCape(0, ...)`). Issue: [w2pp-OpenWYD#538](https://github.com/Jean1dev/w2pp-OpenWYD/issues/538).
 
