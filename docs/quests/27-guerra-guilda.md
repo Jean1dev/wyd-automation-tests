@@ -48,11 +48,20 @@ Causa: o `/fimguerra` (e o `/fimirma`) não existem no chat do Go; o comando vir
 
 | Caso | Resultado |
 |---|---|
-| AL-01 A sem aliado pede aliança a B | ❌ nenhum aviso em A nem em B; só A recebe `SendWarInfo` (0x03A8). Mesma causa do GW-01, comentado no [w2pp-OpenWYD#539](https://github.com/Jean1dev/w2pp-OpenWYD/issues/539) |
+| AL-01 A sem aliado pede aliança a B | ❌ nenhum aviso em A nem em B; só A recebe `SendWarInfo` (0x03A8), o que o legado também faz na aliança (`DoAlly` termina com `SendWarInfo`); o que falta é só o aviso. Mesma causa do GW-01, comentado no [w2pp-OpenWYD#539](https://github.com/Jean1dev/w2pp-OpenWYD/issues/539) |
+
+## Relação já existente (AL-02, GW-08), rodada de 2026-12-11
+
+Três líderes de guildas distintas online; o `SendWarInfo` que A recebe depois do segundo pedido mostra o estado (Parm1 = guerra, Parm3 = aliança).
+
+| Caso | Resultado |
+|---|---|
+| AL-02 A aliado de B pede aliança a C | ❌ aliança = C; o legado cancela B e não alia com C. [w2pp-OpenWYD#540](https://github.com/Jean1dev/w2pp-OpenWYD/issues/540) |
+| GW-08 A em guerra com B declara a C | ❌ guerra = C; o legado descarta o pedido. Mesma causa, #540 |
 
 ## Pendentes (ainda na #30)
 
-AL-02, AL-03, GU-07, GW-02..06, GW-08 e GW-11. Vários precisam de dois ou mais bots com guildas, aliança e guerra.
+AL-03, GU-07, GW-02..06 e GW-11. Vários precisam de dois ou mais bots com guildas, aliança e guerra.
 
 Suíte: `src/scenarios/quests/q27-guerra-guilda.ts`. Comando: `npm run quest -- 27`.
 

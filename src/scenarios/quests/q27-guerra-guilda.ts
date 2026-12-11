@@ -54,6 +54,22 @@ async function twoLeaders(ctx: CaseCtx) {
   return { b, ga: ctx.c.self!.guild ?? 0, gb: b.c.self!.guild ?? 0 };
 }
 
+/** Último SendWarInfo (0x03A8, Parm1 = guerra, Parm3 = aliança) que o cliente recebeu desde `since`. */
+const lastWarInfo = (c: { framesSince(m: number): { header: { type: number }; body: Buffer }[] }, since: number) => {
+  const f = c.framesSince(since).filter((x) => x.header.type === Op.SendWarInfo).pop();
+  return f ? { war: f.body.readInt32LE(0), ally: f.body.readInt32LE(8) } : undefined;
+};
+
+/** Três líderes de guildas distintas online (A = runner, B e C = contas novas). */
+async function threeLeaders(ctx: CaseCtx) {
+  const { b, ga, gb } = await twoLeaders(ctx);
+  const c3 = await secondChar(ctx, seedLeader);
+  await sleep(1500);
+  const cg = await createGuild(c3.c, guildName(), ctx.log);
+  if (!cg.applied) throw new Error('o /create não aplicou a guilda em C');
+  return { b, c: c3, ga, gb, gc: c3.c.self!.guild ?? 0 };
+}
+
 const quest: QuestSpec = {
   id: '27',
   name: 'Guerra, aliança e gestão de guilda',
@@ -250,6 +266,43 @@ const quest: QuestSpec = {
             return { pass, evidence: { ga, gb, all }, note: `membro de A enviou War(A,B): textos ${JSON.stringify(all)} (legado: GuildLevel != 9 → retorno sem aviso)` };
           } finally { m.c.close(); }
         } finally { b.c.close(); }
+      },
+    },
+    {
+      id: 'AL-02', title: 'A aliado de B pede aliança a C: cancela B e não alia com C', type: 'borda',
+      seed: seedLeader,
+      run: async (ctx): Promise<CaseResult> => {
+        const { b, c, ga, gb, gc } = await threeLeaders(ctx);
+        try {
+          ctx.c.send(Op.GuildAlly, P.standardParm2(ga, gb));
+          await sleep(4000);
+          const s0 = ctx.c.mark;
+          ctx.c.send(Op.GuildAlly, P.standardParm2(ga, gc));
+          await sleep(5000);
+          const wi = lastWarInfo(ctx.c, s0);
+          const texts = textsSince(ctx.c, s0);
+          const pass = wi?.ally === 0;
+          return { pass, evidence: { ga, gb, gc, wi, texts },
+            note: `A=${ga} B=${gb} C=${gc}; depois de A→C o WarInfo de A diz aliança=${wi?.ally ?? 'sem WarInfo'} (legado: DoAlly cancela B → 0, não alia com C; Server.cpp:8671-8680); textos ${JSON.stringify(texts)}` };
+        } finally { b.c.close(); c.c.close(); }
+      },
+    },
+    {
+      id: 'GW-08', title: 'A em guerra com B declara guerra a C: estado inalterado', type: 'borda',
+      seed: seedLeader,
+      run: async (ctx): Promise<CaseResult> => {
+        const { b, c, ga, gb, gc } = await threeLeaders(ctx);
+        try {
+          ctx.c.send(Op.War, P.standardParm2(ga, gb));
+          await sleep(4000);
+          const s0 = ctx.c.mark;
+          ctx.c.send(Op.War, P.standardParm2(ga, gc));
+          await sleep(5000);
+          const wi = lastWarInfo(ctx.c, s0);
+          const pass = wi === undefined || wi.war === gb;
+          return { pass, evidence: { ga, gb, gc, wi },
+            note: `A=${ga} B=${gb} C=${gc}; depois de War(A,C) o WarInfo de A diz guerra=${wi?.war ?? 'sem WarInfo novo'} (legado: já em guerra com B → estado inalterado, não troca para C)` };
+        } finally { b.c.close(); c.c.close(); }
       },
     },
   ],
