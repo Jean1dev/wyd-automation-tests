@@ -74,3 +74,7 @@ Issue no servidor: [w2pp-OpenWYD#535](https://github.com/Jean1dev/w2pp-OpenWYD/i
 AGT-01 (Shany) e ALQ-03 (Dedekinto), ALQ-04 (Lindy 9×413), AY-02, AY-04, AY-05, TN-01, CP-01..04, OD-01..05 e OD-11,  Faltam os opcodes de combinação da Agatha (0x03BA), da Ailyn (0x03B5), do Tiny (0x03C0) e da Shany (0x02C4) em `src/protocol/opcodes.ts`, além das regras de cada um.
 
 Suíte: `src/scenarios/quests/q29-composicoes.ts`. Constantes: `src/world/quests/29-composicoes.ts`. Comando: `npm run quest -- 29`.
+
+## Dedekinto (ALQ-03): sem oráculo
+
+O legado só traz `GetMatchCombineDedekinto` (`GetFunc.cpp:508`) e os opcodes `_MSG_CombineDedekinto` (230) e `_MSG_CombineDedekinto2` (233). Não existe `Exec_MSG_CombineDedekinto` no fonte, então não há como saber o que o legado responde (fala, consumo, resultado). O caso fica ⏸️ até alguém indicar o fluxo esperado.
