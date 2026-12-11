@@ -28,7 +28,8 @@ Regra (`_MSG_Quest.cpp:1333-1370`): a sala vem da sanc do 5134 (acima de 6 vale 
 | PR-08 inscrito no bloco (25,13), às :20:00 | ✅ inscrito às :16, teleportado para (3350,1622) = `PistaPos[0][0]`, como o legado |
 | PR-10 dentro da Pista na saída (:15/:35/:55) | ✅ entrou em (3350,1622) às :40 e saiu em (3294,1701) às :55, como o legado (`ProcessSecMinTimer.cpp:1151`, a saída roda em :15, :35 e :55) |
 | PR-12 inscrito que faz relog antes das :20 | ✅ não teleportou. **Ressalva:** o bot voltou em (2098,2099), fora do bloco (25,13), então o caso prova só "não teleporta", não que o nome do líder deixou de bater. Vale o mesmo para o PR-09 |
+| PR-09 inscrito, fora do bloco (25,13) às :40 | ✅ andou até (3291,1655) (bloco y=12), não teleportou e o 5134 já estava consumido. **Ressalva:** o `walkTo` do bot atualiza a posição localmente, sem confirmação do servidor; o servidor pode ter recusado o passo |
 
-Pendentes: PR-09, PR-11 e PR-13 (sair do bloco, Lich, 3 grupos).
+Pendentes: PR-11 (Lich: runa só em 20% dos abates, grupo) e PR-13 (3 grupos, bug do legado em `ProcessSecMinTimer.cpp:1275`).
 
 Suíte: `src/scenarios/quests/q32-pista-runas.ts`. Comando: `npm run quest -- 32 --case PR-03` (o caso espera sozinho o minuto UTC certo).
