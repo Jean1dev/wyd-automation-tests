@@ -213,6 +213,24 @@ const quest: QuestSpec = {
       },
     },
     {
+      id: 'AL-01', title: 'Líder A (sem aliado) pede aliança a B: aviso global "solicitou aliança"', type: 'feliz',
+      seed: seedLeader,
+      run: async (ctx): Promise<CaseResult> => {
+        const { b, ga, gb } = await twoLeaders(ctx);
+        try {
+          const sa = ctx.c.mark, sb = b.c.mark;
+          ctx.c.send(Op.GuildAlly, P.standardParm2(ga, gb));
+          await sleep(5000);
+          const ta = textsSince(ctx.c, sa), tb = textsSince(b.c, sb);
+          const re = /solicitou alian/i;
+          const pass = ta.some((t) => re.test(t)) && tb.some((t) => re.test(t));
+          const typesOf = (c: typeof ctx.c, m: number) => [...new Set(c.framesSince(m).map((f) => `0x${f.header.type.toString(16)}`))];
+          return { pass, evidence: { ga, gb, ta, tb, fa: typesOf(ctx.c, sa), fb: typesOf(b.c, sb) },
+            note: `A=${ga} B=${gb}; avisos em A ${JSON.stringify(ta)}; em B ${JSON.stringify(tb)}; frames A ${typesOf(ctx.c, sa).join(' ')} B ${typesOf(b.c, sb).join(' ')} (legado Server.cpp:8664: _SS_Ally_Declared "Guilda %s solicitou aliança com Guilda %s." via SendNotice global)` };
+        } finally { b.c.close(); }
+      },
+    },
+    {
       id: 'GW-07', title: 'Membro comum envia MSG_War: descarte silencioso', type: 'controle',
       seed: seedLeader,
       run: async (ctx): Promise<CaseResult> => {

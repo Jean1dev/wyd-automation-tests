@@ -42,8 +42,16 @@ Causa: o `/fimguerra` (e o `/fimirma`) não existem no chat do Go; o comando vir
 | GW-01 A declara guerra a B | ❌ nenhum aviso nem em A nem em B; o Go manda `SendWarInfo` (0x03A8) só a A, que o legado só manda na guerra mútua. Issue [w2pp-OpenWYD#539](https://github.com/Jean1dev/w2pp-OpenWYD/issues/539) |
 | GW-07 membro comum envia `_MSG_War` | ✅ descartado em silêncio (nenhum texto em 5 s) |
 
+## Aliança (AL-01), rodada de 2026-12-11
+
+`_MSG_GuildAlly` (0x0E12): A sem aliado e `target` válido → aviso global `_SS_Ally_Declared` "Guilda %s solicitou aliança com Guilda %s." (`Server.cpp:8664`) e `g_pGuildAlly[A] = B`.
+
+| Caso | Resultado |
+|---|---|
+| AL-01 A sem aliado pede aliança a B | ❌ nenhum aviso em A nem em B; só A recebe `SendWarInfo` (0x03A8). Mesma causa do GW-01, comentado no [w2pp-OpenWYD#539](https://github.com/Jean1dev/w2pp-OpenWYD/issues/539) |
+
 ## Pendentes (ainda na #30)
 
-AL-01..03, GU-06, GU-07, GW-02..06, GW-08 e GW-11. Vários precisam de dois ou mais bots com guildas, aliança e guerra.
+AL-02, AL-03, GU-06, GU-07, GW-02..06, GW-08 e GW-11. Vários precisam de dois ou mais bots com guildas, aliança e guerra.
 
 Suíte: `src/scenarios/quests/q27-guerra-guilda.ts`. Comando: `npm run quest -- 27`.
