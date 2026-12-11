@@ -20,6 +20,11 @@ Os casos vêm da issue [#35](https://github.com/Jean1dev/wyd-automation-tests/is
 
 | PR-04 membro não-líder (minuto 16) | ✅ "Uso restrito ao líder do grupo." e o item fica (5134 1→1) |
 
-Pendentes: PR-06 a PR-13 (grupo, salas lotadas, agenda das :20 e :35).
+| PR-06 sala 0 com 2 líderes, o 3º (sanc 0) | ✅ "Há muitos jogadores." e o item fica (5134 1→1); os dois líderes de enchimento receberam "Entrada registrada." |
+| PR-07 5134 sanc 7 com a sala 0 cheia | ✅ vai para a sala 6: "Entrada registrada." e o item é consumido (5134 1→0) |
+
+Regra (`_MSG_Quest.cpp:1333-1370`): a sala vem da sanc do 5134 (acima de 6 vale 6); a sala 0 comporta 2 líderes e as outras 3.
+
+Pendentes: PR-08 a PR-13 (grupo, salas lotadas, agenda das :20 e :35).
 
 Suíte: `src/scenarios/quests/q32-pista-runas.ts`. Comando: `npm run quest -- 32 --case PR-03` (o caso espera sozinho o minuto UTC certo).

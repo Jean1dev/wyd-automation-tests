@@ -34,16 +34,16 @@ async function waitMinute(want: (m: number) => boolean): Promise<number> {
   }
 }
 
-const seedChar = (withTicket: boolean, wantOpen: boolean, tickets = 1) => async (db: Db, ch: string) => {
+const seedChar = (withTicket: boolean, wantOpen: boolean, tickets = 1, ticketSanc = 0) => async (db: Db, ch: string) => {
   // o minuto vale na hora do clique: abertura só nos 2 primeiros minutos da janela, para sobrar tempo
   await waitMinute((m) => (wantOpen ? open(m) && [16, 17, 36, 37, 56, 57].includes(m) : closed(m) && m % 20 < 14));
   await db.setCharacter(ch, { level: 99, exp: 0, class_master: CLASS_MASTER.MORTAL, hp: 3000, max_hp: 3000, save_x: SAVE.x, save_y: SAVE.y });
-  if (withTicket) for (let i = 0; i < tickets; i++) await db.putItem(ch, 'carry', TICKET_SLOT + (i ? 2 : 0), { index: TICKET });
+  if (withTicket) for (let i = 0; i < tickets; i++) await db.putItem(ch, 'carry', TICKET_SLOT + (i ? 2 : 0), { index: TICKET, ...(ticketSanc ? { eff: [[43, ticketSanc]] as [number, number][] } : {}) });
   await db.putItem(ch, 'carry', SCROLL_SLOT, { index: SCROLL });
 };
 
-async function talkUxmal(ctx: CaseCtx) {
-  const c: GameClient = ctx.c;
+async function talkUxmal(ctx: CaseCtx, who: GameClient = ctx.c) {
+  const c: GameClient = who;
   const since = c.mark;
   c.send(Op.UseItem, P.useItem(SCROLL_SLOT, c.self!.x, c.self!.y));
   await c.waitFor((f) => isSelfTeleport(c, f), { timeoutMs: 8000, since, what: 'teleporte do pergaminho' });
@@ -55,6 +55,32 @@ async function talkUxmal(ctx: CaseCtx) {
   const after = carryOf(c).filter((x) => x.index === TICKET).length;
   return { talk, before, after, minute, pos: { x: c.self!.x, y: c.self!.y } };
 }
+
+/** Dois líderes de enchimento (sanc 0) lotam a sala 0 e o runner tenta se inscrever com o 5134 de `sanc`. */
+const salaCheia = (sanc: number, want: 'limited' | 'registered') => async (ctx: CaseCtx): Promise<CaseResult> => {
+  const fillers: GameClient[] = [];
+  try {
+    const seeds = async (db: Db, n: string) => {
+      await db.setCharacter(n, { level: 99, exp: 0, class_master: CLASS_MASTER.MORTAL, hp: 3000, max_hp: 3000, save_x: SAVE.x, save_y: SAVE.y });
+      await db.putItem(n, 'carry', TICKET_SLOT, { index: TICKET });
+      await db.putItem(n, 'carry', SCROLL_SLOT, { index: SCROLL });
+    };
+    const regs = [];
+    for (let i = 0; i < 2; i++) {
+      const f = await secondChar(ctx, seeds);
+      fillers.push(f.c);
+      const r = await talkUxmal(ctx, f.c);
+      regs.push({ minute: r.minute, said: r.talk.texts, before: r.before, after: r.after });
+    }
+    const r = await talkUxmal(ctx);
+    const limited = said(r.talk, /muitos jogadores/i), registered = said(r.talk, /Entrada registrada/);
+    // a sala 0 fica lotada se os dois enchimentos entram ou se já estava cheia de um caso anterior (aviso de lotação)
+    const filled = regs.every((x) => x.said.some((t) => /Entrada registrada|muitos jogadores/i.test(t)));
+    const pass = filled && (want === 'limited' ? limited && r.after === 1 : registered && r.after === 0);
+    return { pass, evidence: { sanc, regs, runner: r },
+      note: `enchimento: ${JSON.stringify(regs.map((x) => `${x.minute}: ${x.said.join('|')}`))}; runner (5134 sanc ${sanc}): ${note(r)}; 5134 ${r.before}→${r.after} (legado: ${want === 'limited' ? '_NN_Night_Limited "Há muitos jogadores." e o item fica' : 'sala 6, registra e consome o item'})` };
+  } finally { for (const f of fillers) f.close(); }
+};
 
 const said = (t: QuestTalk, re: RegExp) => t.texts.some((x) => re.test(x));
 const note = (r: Awaited<ReturnType<typeof talkUxmal>>) => `minuto UTC ${r.minute}; Uxmal id ${r.talk.npcId}: ${r.talk.texts.map((x) => `"${x}"`).join(' | ') || 'sem resposta'}; 5134 ${r.before}→${r.after}`;
@@ -101,6 +127,16 @@ const quest: QuestSpec = {
             note: `grupo formado=${party.formed}; ${note(r)}; 5134 ${r.before}→${r.after} (legado: _NN_Party_Leader_Only "Uso restrito ao líder do grupo." e o item fica)` };
         } finally { leader.c.close(); }
       },
+    },
+    {
+      id: 'PR-06', title: 'Sala 0 com 2 líderes inscritos: o 3º recebe "Há muitos jogadores" e mantém o 5134', type: 'borda', timeoutMs: 30 * 60_000,
+      seed: seedChar(true, true),
+      run: salaCheia(0, 'limited'),
+    },
+    {
+      id: 'PR-07', title: '5134 com sanc ≥ 7 vai para a sala 6: inscreve mesmo com a sala 0 cheia', type: 'borda', timeoutMs: 30 * 60_000,
+      seed: seedChar(true, true, 1, 7),
+      run: salaCheia(7, 'registered'),
     },
     {
       id: 'PR-05', title: 'Já inscrito: o segundo 5134 não é aceito', type: 'borda', timeoutMs: 30 * 60_000,
