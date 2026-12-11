@@ -18,6 +18,8 @@ Os casos vêm da issue [#35](https://github.com/Jean1dev/wyd-automation-tests/is
 
 | PR-05 já inscrito, 2º 5134 (minuto 36) | ✅ "Quest em progresso." e o item fica (5134 1→1) |
 
-Pendentes: PR-04, PR-06 a PR-13 (grupo, salas lotadas, agenda das :20 e :35).
+| PR-04 membro não-líder (minuto 16) | ✅ "Uso restrito ao líder do grupo." e o item fica (5134 1→1) |
+
+Pendentes: PR-06 a PR-13 (grupo, salas lotadas, agenda das :20 e :35).
 
 Suíte: `src/scenarios/quests/q32-pista-runas.ts`. Comando: `npm run quest -- 32 --case PR-03` (o caso espera sozinho o minuto UTC certo).

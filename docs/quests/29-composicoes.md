@@ -75,6 +75,26 @@ AGT-01 (Shany) e ALQ-03 (Dedekinto), ALQ-04 (Lindy 9×413), AY-02, AY-04, AY-05,
 
 Suíte: `src/scenarios/quests/q29-composicoes.ts`. Constantes: `src/world/quests/29-composicoes.ts`. Comando: `npm run quest -- 29`.
 
+## Odin, refino +11→+12 (OD-03 e OD-04), rodada de 2026-12-11
+
+Receita `combine 2` (`GetMatchCombineOdin`): 2× Lac 413 com quantidade ≥ 10, item com sanc > +10 e ≤ +15 (posição de armadura/arma) e 4 slots de Pedras Secretas (5334–5337) ou 3338; antes de refinar, `_MSG_CombineItemOdin.cpp:48-70` exige as **quatro** secretas distintas, senão manda CombineComplete 0 e sai. Taxa `g_pOdinRate[2]` = 100 + 4 secretas, então o sucesso é certo. A sanc de +10 em diante é guardada empacotada (`sancValue`: +11 = 234, +12 = 238), não como o número.
+
+| Caso | Resultado |
+|---|---|
+| OD-03 +11→+12 com as 4 secretas | ✅ CombineComplete 1; item vira sanc 238 (+12) em InvenPos[2]; o resto da janela consumido |
+| OD-04 só 3 secretas distintas (5334 repetida) | ✅ CombineComplete 0 e nada consumido |
+| OD-05 item já +15 | ✅ CombineComplete 0 e nada consumido (`:74-78`) |
+
+Correção à issue #32: o legado **não** é "silencioso" no OD-04; ele manda CombineComplete 0 (`:63-66`). O Go faz o mesmo.
+
+## Compositor (CP-03), rodada de 2026-12-11
+
+`MSG_CombineItem` (0x03A6): grid com o item 747 → "Há algo de errado na combinação." e CombineComplete 0 (`_MSG_CombineItem.cpp:50-51`).
+
+| Caso | Resultado |
+|---|---|
+| CP-03 grid com o 747 | ❌ CombineComplete 0 e nada consumido, mas **sem a fala**; quinto NPC com o defeito do #535 |
+
 ## Dedekinto (ALQ-03): sem oráculo
 
 O legado só traz `GetMatchCombineDedekinto` (`GetFunc.cpp:508`) e os opcodes `_MSG_CombineDedekinto` (230) e `_MSG_CombineDedekinto2` (233). Não existe `Exec_MSG_CombineDedekinto` no fonte, então não há como saber o que o legado responde (fala, consumo, resultado). O caso fica ⏸️ até alguém indicar o fluxo esperado.
