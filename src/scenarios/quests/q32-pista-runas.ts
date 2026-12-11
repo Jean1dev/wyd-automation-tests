@@ -6,6 +6,7 @@
 // o minuto certo (UTC; o Railway roda em UTC, e fusos de hora cheia não mudam o minuto) ANTES de entrar no mundo.
 import type { GameClient } from '../../client/GameClient.ts';
 import { type NpcSpec, type QuestTalk, talkQuest } from '../../bot/npc.ts';
+import { fight } from '../../bot/combat.ts';
 import { isSelfTeleport, walkTo } from '../../bot/movement.ts';
 import { sleep } from '../../bot/util.ts';
 import { CLASS_MASTER, type Db } from '../../db/seed.ts';
@@ -207,6 +208,37 @@ const quest: QuestSpec = {
         const pos = { x: ctx.c.self!.x, y: ctx.c.self!.y };
         const tickets = carryOf(ctx.c).filter((x) => x.index === TICKET).length;
         return { pass: !moved && tickets === 0, evidence: { ...r, antes, bloco, moved, pos, tickets }, note: `fora do bloco em ${antes.x},${antes.y}; teleporte às :20=${moved}; posição ${pos.x},${pos.y}; 5134 restantes=${tickets}` };
+      },
+    },
+    {
+      id: 'PR-11', title: 'Sala 0 (Lich): matar o Lich certo dá runa ao líder e um 5134 sanc 1 (20% por abate)', type: 'feliz', timeoutMs: 30 * 60_000,
+      blocked: 'o bot semeado (nível 99, sem equipamento, HP 3000) morre no 1º golpe do Lich_Inferno da Pista; precisa de um personagem equipado para sobreviver e de vários abates (a runa sai em 20% deles)',
+      seed: seedChar(true, true),
+      run: async (ctx): Promise<CaseResult> => {
+        const c = ctx.c;
+        const r = await talkUxmal(ctx);
+        if (!(r.before === 1 && r.after === 0 && said(r.talk, /Entrada registrada/))) return { pass: false, evidence: r, note: `não inscreveu: ${note(r)}` };
+        const since = c.mark;
+        await waitMinute((m) => m % 20 === 0 || m % 20 === 1);
+        try { await c.waitFor((f) => isSelfTeleport(c, f), { timeoutMs: 20_000, since, what: 'entrada na Pista' }); } catch { /* segue */ }
+        const RUNAS = [5110, 5111, 5112, 5113, 5115];
+        const kills: string[] = [];
+        const t0 = Date.now();
+        let motivo = 'tempo';
+        while (Date.now() - t0 < 12 * 60_000 && new Date().getUTCMinutes() % 20 < 14) {
+          const lich = [...c.mobs.values()].find((m) => /lich/i.test(m.name) && m.hp > 0);
+          if (!lich) { await sleep(2000); continue; }
+          const f = await fight(c, lich, { minHpRatio: 0.2, maxSwings: 200 });
+          kills.push(`${lich.name}:${f.result}/${f.swings}`);
+          await sleep(2500);
+          const carry = carryOf(c);
+          const runa = carry.find((x) => RUNAS.includes(x.index));
+          const next = carry.find((x) => x.index === TICKET && x.eff.some(([e, v]) => e === 43 && v === 1));
+          if (runa && next) return { pass: true, evidence: { ...r, kills, runa: runa.index }, note: `runa ${runa.index} e 5134 sanc 1 após ${kills.length} luta(s): ${kills.join(', ')}` };
+          if (f.result === 'low-hp' || f.result === 'dead') { motivo = f.result; break; }
+        }
+        const carry = carryOf(c).map((x) => x.index);
+        return { pass: false, evidence: { ...r, kills, carry }, note: `sem runa/5134 sanc 1 (${motivo}); lutas: ${kills.join(', ') || 'nenhuma'}; carry ${carry.join(',')}` };
       },
     },
     {
