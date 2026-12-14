@@ -2,7 +2,7 @@
 // cidadãos e lado a lado em Armia (gold semeado pelo banco):
 //   L líder (300M) · S membro que vira sub-líder (10M) · R recruta do sub-líder (0) · X controles (50M).
 // Casos, em série (um caso feliz que reprova bloqueia os que dependem dele):
-//   GD-01 X sem 100M tenta criar → BoxOk 22, nada muda;
+//   GD-01 X sem 100M tenta criar → "Você precisa de 100000000 Gold." (_DN_D_Cost), nada muda;
 //   GD-02 L cria a guilda (/create) → cargo 9, −100M, linhas em guild/guild_member;
 //   GD-03 L recruta S (_MSG_InviteGuild) → S cargo 0, L −4M;
 //   GD-04 S, ainda membro, tenta recrutar X → recusa calada, nada muda;
@@ -20,7 +20,7 @@ import type { GameClient } from '../client/GameClient.ts';
 import { Logger } from '../client/logger.ts';
 import type { BotConfig } from '../config.ts';
 import { randomFrom, signupAccount } from '../bot/account.ts';
-import { createGuild, GUILD_LEADER, GUILD_MEMBER, type GuildAttempt, inviteToGuild, isSubLeader, nickInfo, NOTICE_NOT_ENOUGH_COIN, promoteSub } from '../bot/guild.ts';
+import { createGuild, GUILD_LEADER, GUILD_MEMBER, type GuildAttempt, inviteToGuild, isSubLeader, nickInfo, promoteSub, TEXT_CREATE_NO_GOLD } from '../bot/guild.ts';
 import { createCharacter, enterWorld, login } from '../bot/session.ts';
 import { sleep } from '../bot/util.ts';
 import { type Db, loadDbConfig, openDb, withDb } from '../db/seed.ts';
@@ -161,8 +161,10 @@ async function main(): Promise<number> {
       const a = await createGuild(X.c, `${guildName}x`, log);
       await sleep(DB_LAG_MS);
       const row = await q((d) => d.guild(`${guildName}x`));
-      const pass = !a.applied && a.notice === NOTICE_NOT_ENOUGH_COIN && delta(a) === 0 && !row && !X.c.self!.guild;
-      return { pass, note: pass ? undefined : `esperado BoxOk ${NOTICE_NOT_ENOUGH_COIN} sem guilda; veio ${a.applied ? 'guilda criada' : `notice ${a.notice ?? 'nenhum'}`}`, evidence: { attempt: a, dbGuild: row ?? null } };
+      // Legado: _MSG_MessageWhisper.cpp:192-197 manda _DN_D_Cost (204) num MessagePanel (w2pp-OpenWYD#546).
+      const pass = !a.applied && a.text === TEXT_CREATE_NO_GOLD && a.notice === undefined && delta(a) === 0 && !row && !X.c.self!.guild;
+      const got = a.applied ? 'guilda criada' : a.text !== undefined ? `texto "${a.text}"` : `notice ${a.notice ?? 'nenhum'}`;
+      return { pass, note: pass ? undefined : `esperado "${TEXT_CREATE_NO_GOLD}" sem guilda; veio ${got}`, evidence: { attempt: a, dbGuild: row ?? null } };
     });
 
     await run({ id: 'GD-02', title: 'Líder cria a guilda', type: 'feliz' }, [], async () => {
@@ -171,7 +173,7 @@ async function main(): Promise<number> {
       const row = await q((d) => d.guild(guildName));
       guildId = a.tag?.guild ?? row?.id ?? 0;
       const problems: string[] = [];
-      if (!a.applied) problems.push(`sem CreateMob de líder (notice ${a.notice ?? 'nenhum'})`);
+      if (!a.applied) problems.push(`sem CreateMob de líder (${a.text !== undefined ? `texto "${a.text}"` : `notice ${a.notice ?? 'nenhum'}`})`);
       if (delta(a) !== -CREATE_COST) problems.push(`gold ${delta(a)}, esperado −${CREATE_COST}`);
       if (!row) problems.push('guilda ausente na tabela guild');
       else {

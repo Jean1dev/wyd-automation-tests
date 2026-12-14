@@ -4,8 +4,8 @@
 //   - recrutar: _MSG_InviteGuild (0x03D5) com o id do alvo; entra direto, sem aceite, com cargo 0,
 //     e quem convida paga 4M;
 //   - promover: cochicho "/subcreate <nome>" do líder (100M); o alvo vira 6, 7 ou 8.
-// A confirmação é sempre o CreateMob novo do alvo (refreshGuildTag). Recusa é BoxOk (22 = sem gold)
-// ou silêncio até o timeout.
+// A confirmação é sempre o CreateMob novo do alvo (refreshGuildTag). Recusa é BoxOk, um texto do
+// legado num MessagePanel (no /create, w2pp-OpenWYD#546) ou silêncio até o timeout.
 import type { GameClient, Received } from '../client/GameClient.ts';
 import type { Logger } from '../client/logger.ts';
 import { Op, opName } from '../protocol/opcodes.ts';
@@ -17,8 +17,11 @@ export const GUILD_MEMBER = 0;
 export const GUILD_LEADER = 9;
 export const isSubLeader = (level: number) => level >= 6 && level <= 8;
 
-/** Aviso do servidor sem gold (notice.go NoticeNotEnoughCoin). */
-export const NOTICE_NOT_ENOUGH_COIN = 22;
+/**
+ * Recusa do /create sem gold: _DN_D_Cost (204) com 100M, num MessagePanel
+ * (_MSG_MessageWhisper.cpp:192-197). Antes do w2pp-OpenWYD#546 o port mandava o BoxOk 22.
+ */
+export const TEXT_CREATE_NO_GOLD = 'Você precisa de 100000000 Gold.';
 
 const STEP_TIMEOUT = 8000;
 /** Depois da confirmação, tempo para o UpdateEtc e o resto das respostas chegarem. */
@@ -43,6 +46,8 @@ export interface GuildAttempt {
   /** Guild/GuildMemberType do alvo no CreateMob que confirmou. */
   tag?: { guild: number; guildLevel: number };
   notice?: number;
+  /** MessagePanel que recusou o pedido (só nos pedidos que esperam texto, como o /create). */
+  text?: string;
   coin: { before: number; after: number };
   /** O que cada lado recebeu na janela, sem movimento nem HP. */
   frames: { actor: FrameNote[]; target?: FrameNote[] };
@@ -74,9 +79,11 @@ function notes(c: GameClient, since: number, ids: number[]): FrameNote[] {
 
 /**
  * Manda o pedido de `actor` e espera o CreateMob do próprio `target` que satisfaça `done`, um BoxOk
- * para `actor` ou o timeout (recusa calada). `actor` e `target` podem ser o mesmo cliente.
+ * para `actor`, um MessagePanel para `actor` (só com `panelRefuses`) ou o timeout (recusa calada).
+ * `actor` e `target` podem ser o mesmo cliente. `panelRefuses` só vale para pedidos cujo sucesso
+ * não manda painel a quem pediu (o /create).
  */
-async function attempt(actor: GameClient, target: GameClient, send: () => void, done: (m: P.MobView) => boolean, log: Logger, what: string): Promise<GuildAttempt> {
+async function attempt(actor: GameClient, target: GameClient, send: () => void, done: (m: P.MobView) => boolean, log: Logger, what: string, panelRefuses = false): Promise<GuildAttempt> {
   const sinceA = actor.mark;
   const sinceT = target.mark;
   const before = actor.self!.coin;
@@ -86,7 +93,9 @@ async function attempt(actor: GameClient, target: GameClient, send: () => void, 
   const isTag = (f: Received) => f.header.type === Op.CreateMob && f.body.length >= 124 && P.parseCreateMob(f.body).id === tid && done(P.parseCreateMob(f.body));
   const hit = target.waitFor(isTag, { timeoutMs: STEP_TIMEOUT, since: sinceT, what }).then((f) => ({ mob: P.parseCreateMob(f.body) }));
   const box = actor.waitType(Op.MessageBoxOk, { timeoutMs: STEP_TIMEOUT, since: sinceA }).then((f) => ({ notice: P.parseNotice(f.body) }));
-  const r = await Promise.any([hit, box]).catch(() => undefined);
+  const races: Promise<{ mob: P.MobView } | { notice: number } | { text: string }>[] = [hit, box];
+  if (panelRefuses) races.push(actor.waitType(Op.MessagePanel, { timeoutMs: STEP_TIMEOUT, since: sinceA }).then((f) => ({ text: P.parseText(f.body) })));
+  const r = await Promise.any(races).catch(() => undefined);
   await sleep(SETTLE_MS);
   const ids = [actor.self!.clientId, tid];
   const res: GuildAttempt = {
@@ -94,16 +103,17 @@ async function attempt(actor: GameClient, target: GameClient, send: () => void, 
     applied: !!r && 'mob' in r,
     tag: r && 'mob' in r ? { guild: r.mob.guild, guildLevel: r.mob.guildLevel } : undefined,
     notice: r && 'notice' in r ? r.notice : undefined,
+    text: r && 'text' in r ? r.text : undefined,
     coin: { before, after: actor.self!.coin },
     frames: { actor: notes(actor, sinceA, ids), target: target === actor ? undefined : notes(target, sinceT, ids) },
   };
-  log.info(`guilda: ${what}`, { by: actor.self!.name, target: target.self!.name, applied: res.applied, tag: res.tag, notice: res.notice, coin: res.coin });
+  log.info(`guilda: ${what}`, { by: actor.self!.name, target: target.self!.name, applied: res.applied, tag: res.tag, notice: res.notice, text: res.text, coin: res.coin });
   return res;
 }
 
-/** "/create <nome>": confirma com o CreateMob do próprio líder com guilda e cargo 9. */
+/** "/create <nome>": confirma com o CreateMob do próprio líder com guilda e cargo 9; recusa com texto. */
 export function createGuild(c: GameClient, name: string, log: Logger): Promise<GuildAttempt> {
-  return attempt(c, c, () => c.send(Op.MessageWhisper, P.whisper('create', name)), (m) => m.guild !== 0 && m.guildLevel === GUILD_LEADER, log, `criar "${name}"`);
+  return attempt(c, c, () => c.send(Op.MessageWhisper, P.whisper('create', name)), (m) => m.guild !== 0 && m.guildLevel === GUILD_LEADER, log, `criar "${name}"`, true);
 }
 
 /** _MSG_InviteGuild: confirma com o CreateMob do alvo já na guilda de quem convidou. */
