@@ -26,7 +26,7 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | [16](#16) | Combinações do Ehre | 13 | 13 | 0 | 0 | 0 |
 | [17](#17) | Expiração de trajes | 5 | 5 | 0 | 0 | 0 |
 | [18](#18) | Vida da montaria (choco, cria, Âmago, ração, Mestre, Perzen, bônus, absorção) | 32 | 30 | 2 | 0 | 0 |
-| [19](#19) | Serviços de NPC: Mestre de Habilidade, Carbuncle, Curandeiro, Governo e Líder Aprendiz | 22 | 21 | 1 | 0 | 0 |
+| [19](#19) | Serviços de NPC: Mestre de Habilidade, Carbuncle, Curandeiro, Governo e Líder Aprendiz | 22 | 22 | 0 | 0 | 0 |
 | [21](#21) | Refinação Ori/Lac e bloqueios | 19 | 19 | 0 | 0 | 0 |
 | [22](#22) | Loja, venda e guarda-volumes | 24 | 18 | 2 | 4 | 0 |
 | [23](#23) | Morte, Hold e PK | 20 | 18 | 0 | 2 | 0 |
@@ -35,7 +35,7 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | [28](#28) | Teleportes e itens de uso | 25 | 24 | 0 | 1 | 0 |
 | [30](#30) | Autovenda e itens no chão | 16 | 13 | 0 | 3 | 0 |
 | [31](#31) | Pesadelos | 13 | 13 | 0 | 0 | 0 |
-| | **Total** | **384** | **364** | **7** | **13** | **0** |
+| | **Total** | **384** | **365** | **6** | **13** | **0** |
 
 <a id="01"></a>
 ## 01 — Novato: os quatro treinadores do Campo de Treino
@@ -419,7 +419,7 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | CB-01 | Mortal nível 99 recebe os buffs | feliz | ✅ | [#497](https://github.com/Jean1dev/w2pp-OpenWYD/issues/497) | 2026-12-06: (05:41 UTC) Mortal armazenado 99, `MSG_Quest` pelo id do Ajudante (o Campo de Treino só deixa entrar até o 35): "Apenas mortais iniciantes podem receber esta ajuda.", nenhum buff; o legado aplica os tipos 2/11/9/15 no nível 100 e diz "Sente-se mais forte agora" (2026-12-10: reteste após mudanças no servidor: passa) |
 | CB-02 | Mortal nível 100 | borda | ✅ | [#497](https://github.com/Jean1dev/w2pp-OpenWYD/issues/497) | 2026-12-06: (05:42 UTC) Mortal armazenado 100: "Apenas mortais iniciantes…", nenhum buff; esperado `_NN_Level_Limit2` "Seu nível não permite o uso disto." (2026-12-10: reteste após mudanças no servidor: passa) |
 | CB-03 | Celestial de nível baixo | controle | ✅ | [#497](https://github.com/Jean1dev/w2pp-OpenWYD/issues/497) | 2026-12-06: (05:43 UTC) Celestial armazenado 10: "Apenas mortais iniciantes…"; esperado `_NN_Level_Limit2` (2026-12-10: reteste após mudanças no servidor: passa) |
-| CB-04 | Duração dos buffs até expirar | borda | ❌ | [~~#497~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/497) fechada no #501 (resta o teto da #229) | 2026-12-06: (04:53 UTC) Mortal armazenado 30 (para o Go também aplicar): "Que a força esteja com você!"; tipo 2 com valor 20 e Time 75, tipos 9/11/15 com Time 45, todos no nível 200; o tipo 2 sumiu em 600 s, a unidade real é ≈8 s. Legado: Time 64/604/604/604 no nível 100 (o tipo 2 some em 512 s, os outros em ~80 min) (2026-12-12/13 (deploy 484ca66): o tipo 2 já tem Time 64 no nível 100, como no legado; os tipos 11/9/15 ficam em Time 75 (teto MaxTicks da #229) contra 604 do legado; comentado na #497, falta decidir se os buffs de quest ficam fora do teto; reports/2026-12-12T23-20-24-636Z-quest-19) |
+| CB-04 | Duração dos buffs até expirar | borda | ✅ | [~~#497~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/497) fechada no #501; informativo pelo teto da #229 | 2026-12-06: (04:53 UTC) Mortal armazenado 30 (para o Go também aplicar): "Que a força esteja com você!"; tipo 2 com valor 20 e Time 75, tipos 9/11/15 com Time 45, todos no nível 200; o tipo 2 sumiu em 600 s, a unidade real é ≈8 s. Legado: Time 64/604/604/604 no nível 100 (o tipo 2 some em 512 s, os outros em ~80 min) (2026-12-12/13 (deploy 484ca66): o tipo 2 já tem Time 64 no nível 100, como no legado; os tipos 11/9/15 ficam em Time 75 (teto MaxTicks da #229) contra 604 do legado; comentado na #497, falta decidir se os buffs de quest ficam fora do teto; reports/2026-12-12T23-20-24-636Z-quest-19) (2026-12-14: vira informativo (decisão do dono): o tipo 2 tem de bater com o legado (Time 64, some em ~512 s) e os tipos 11/9/15 aceitam o Time 604 do legado ou o teto de 75 ticks da #229 (AffectDuration.MaxTicks); com a regra nova, a rodada de 2026-12-12 23:23 UTC passa: tipo 2 t64 sumiu em 510 s, tipos 11/9/15 t75) |
 | CU-01 | Cura em Armia | feliz | ✅ | [~~#461~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/461) corrigida no [#471](https://github.com/Jean1dev/w2pp-OpenWYD/pull/471) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 10:58:51 UTC em (2120,2125): "HP e MP cheios com Sucesso!"; HP 2100/2100, MP 525/525, gold 1000 |
 | CU-02 | Fora de Armia | controle | ✅ | [~~#461~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/461) corrigida no [#471](https://github.com/Jean1dev/w2pp-OpenWYD/pull/471) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 12:11:18 UTC em (2100,2046): "Apenas na cidade."; HP 240/2100, MP 190/525, gold 1000 (semeado no nível 30: o Campo de Treino barra quem passa do 35) |
 | CU-03 | Armia com X = 2115 | borda | ✅ | [~~#461~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/461) corrigida no [#471](https://github.com/Jean1dev/w2pp-OpenWYD/pull/471) | 2026-12-07: (reteste depois do deploy de #469–#472 e #476, 2026-12-06 12:51 UTC) 11:09:16 UTC em (2115,2125): "Aproxime-se"; HP 220/2100, MP 170/525, gold 1000 |
@@ -695,7 +695,7 @@ Issues novas:
 
 Corrigidas e verificadas nesta rodada:
 - #478 (UI-09..11), #535 (AY-01/03, TN-02, AGT-02, ALQ-02), #536 (GU-05b), #537 (GW-09/10), #538 (RV-03a..d), #539 (GW-01), #540 (AL-01/02, GW-08).
-- #494 (PK-06), #495 (PS-07, isolado no ciclo), #498 (MT-06/07; a cria ataca), #497 (CB-04: o nível e o Time 64 já conferem).
+- #494 (PK-06), #495 (PS-07, isolado no ciclo), #498 (MT-06/07; a cria ataca), #497 (CB-04: o nível e o Time 64 já conferem; o caso virou informativo pelo teto da #229).
 - As issues das quests 22, 23 e 28 fechadas pelos PRs #500–#518.
 - [~~#533~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/533): o Kibita aparece (NOV-09, KB-01..07 ✅); fechada em 2026-12-14. [#534](https://github.com/Jean1dev/w2pp-OpenWYD/issues/534): o Jeffi aparece (JF-01..05 ✅), mas o Guarda_da_Sorte ainda não (GR-01/02).
 
@@ -715,6 +715,7 @@ Estes casos ficam como **informativos**: o Go diverge do legado de propósito e 
 - 10/CR-05: o Mortal não usa os Cristais (#327).
 - 10/CR-06: o Cristal com exp insuficiente zera o nível (#348).
 - CE-09 semeia o Cristal 4, porque o Go exige isso para dar a Cythera 3501/3502 (#327).
+- 19/CB-04: os buffs longos do Carbuncle (Escudo_Mágico, Arma_Mágica, Toque_de_Athena) duram até o teto de 75 ticks da #229 (`AffectDuration.MaxTicks`), contra os 604 do legado (≈10 min contra ≈80 min). O caso exige o tipo 2 do legado e aceita os dois valores nos outros.
 - Os IDs `CR-` das quests 05 e 10 se repetem, por isso o prefixo "10/".
 
 Diferenças sem efeito no estado, só anotadas: na segunda Pílula (07) o Go reenvia o slot e o legado fica calado; a Sephirot (09) cai na 1ª vaga livre e o Go não fala `_NN_Sepherot_created`.
@@ -726,7 +727,7 @@ Diferenças sem efeito no estado, só anotadas: na segunda Pílula (07) o Go ree
 3. **Kefra derrotado:** resolvido pelo `/gm kefra` ([#451](https://github.com/Jean1dev/w2pp-OpenWYD/pull/451)); SC-14/15 passam (2026-12-04). Para repetir: `npm run gm:kefra -- derrotado`, `npm run quest -- 14 --case SC-14` e `--case SC-15`, `npm run gm:kefra -- vivo`.
 4. **Casos que faltam:** nenhum; o Clan pela guilda do líder (#400/#449) é o CR-14, com o CR-15 de controle.
 5. **Infraestrutura de teste:** o papel do banco aceita só 5 conexões (o tmServer usa 2). Não aninhe `ctx.query` e não mate o runner no meio, porque a conexão fica presa no proxy do Railway.
-6. **Quests 18–31:** falta decidir o MT-13: manter a tabela do SancRate.txt (#103) ou voltar aos 80% do legado. Também falta decidir o CB-04: o teto de 75 ticks da #229 corta os buffs do Carbuncle (o legado dá Time 604). Ou os buffs de quest ficam fora do teto, ou o caso vira informativo.
+6. **Quests 18–31:** falta decidir o MT-13: manter a tabela do SancRate.txt (#103) ou voltar aos 80% do legado. O CB-04 virou informativo em 2026-12-14 (teto de 75 ticks da #229, veja "Controles e casos informativos").
 7. **Abertas depois do deploy `484ca66`:** #542 (SH-09), #543 (PT-02/08), #544 (CP-03), #545 (MT-05), #546 (guilda no domingo); #468 (GU-01, SH-10) e #534 (GR-01/02, Guarda_da_Sorte). Depois de cada correção, rode o caso pelo `--case`.
 8. **Pendências de teste sem issue:**
    - Na Poeira de Fada, o Celestial usaria a curva de exp mortal (`item.go:877`, contra `_MSG_UseItem.cpp:1017`). Isso vem só da leitura do código e não foi medido.
