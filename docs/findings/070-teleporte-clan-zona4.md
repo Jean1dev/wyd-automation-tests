@@ -1,6 +1,6 @@
 # 070 — Teleporte de Armia cobra até do Clan dono da zona 4
 
-**Status:** aberto.
+**Situação (2026-12-13): corrigido** no [#518](https://github.com/Jean1dev/w2pp-OpenWYD/pull/518). Reteste depois do deploy `484ca66`: a quest 28 passa toda, menos o UI-04 (⏸️, #487) (`reports/2026-12-12T22-17-40-325Z-quest-28`).
 **Issue:** [Jean1dev/w2pp-OpenWYD#477](https://github.com/Jean1dev/w2pp-OpenWYD/issues/477)
 **Cenário:** `npm run quest -- 28 --case TP-03` ([docs/quests/28-teleportes-itens-uso.md](../quests/28-teleportes-itens-uso.md)); caso de teste [#31](https://github.com/Jean1dev/wyd-automation-tests/issues/31)
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `f0f79bf7`)

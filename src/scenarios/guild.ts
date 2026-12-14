@@ -117,6 +117,13 @@ async function main(): Promise<number> {
 
   /** Roda o caso; se `needs` reprovou, vira bloqueado sem rodar. */
   const run = async (k: Omit<CaseReport, 'status'>, needs: string[], fn: () => Promise<{ pass: boolean; note?: string; evidence: Record<string, unknown> }>) => {
+    // Domingo (relógio do servidor, UTC no Railway): o legado recusa criar e recrutar
+    // (_MSG_MessageWhisper.cpp:220, _MSG_InviteGuild.cpp:59), então os casos que criam a guilda não têm como rodar.
+    if (k.id !== 'GD-01' && new Date().getUTCDay() === 0) {
+      cases.push({ ...k, status: 'bloqueado', note: 'domingo: o servidor recusa /create e o convite de guilda, como o legado' });
+      blockedBy.push(k.id);
+      return;
+    }
     const dep = needs.find((n) => blockedBy.includes(n));
     if (dep) {
       cases.push({ ...k, status: 'bloqueado', note: `depende de ${dep}, que não passou` });

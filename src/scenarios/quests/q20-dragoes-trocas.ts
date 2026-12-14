@@ -101,7 +101,7 @@ const azranCase = (id: string, title: string, type: QuestCase['type'], coin: num
   run: async (ctx) => check(await click(ctx, NPC.dragaoAzran, true)),
 });
 
-const NPC_AUSENTE = process.env.WYD_ASSUME_534 === '1' ? undefined : 'ausente no servidor: Jeffi/Guarda_da_Sorte não aparecem para o cliente (w2pp-OpenWYD#534); rode de novo depois do deploy';
+const NPC_AUSENTE = process.env.WYD_ASSUME_534 === '1' ? undefined : 'ausente no servidor: o Guarda_da_Sorte não aparece para o cliente (w2pp-OpenWYD#534; o Jeffi já aparece desde o deploy 484ca66); rode de novo depois do deploy';
 const AZ_FULL = 2_000_000;
 
 const quest: QuestSpec = {
@@ -203,7 +203,7 @@ const quest: QuestSpec = {
     },
 
     {
-      id: 'JF-01', blocked: NPC_AUSENTE, title: 'Jeffi: 10 Restos de Ori viram 1 Poeira', type: 'feliz',
+      id: 'JF-01', title: 'Jeffi: 10 Restos de Ori viram 1 Poeira', type: 'feliz',
       seed: async (db, ch) => { await level(db, ch, JEFFI_GOLD); for (let i = 0; i < 10; i++) await db.putItem(ch, 'carry', i, { index: ITEM.restoOri }); },
       run: async (ctx) => {
         const k = await click(ctx, NPC.jeffi, true);
@@ -212,7 +212,7 @@ const quest: QuestSpec = {
       },
     },
     {
-      id: 'JF-02', blocked: NPC_AUSENTE, title: '20 Ori + 10 Lac: 2 + 1 poeiras e só 1M', type: 'borda',
+      id: 'JF-02', title: '20 Ori + 10 Lac: 2 + 1 poeiras e só 1M', type: 'borda',
       seed: async (db, ch) => {
         await level(db, ch, JEFFI_GOLD);
         for (let i = 0; i < 20; i++) await db.putItem(ch, 'carry', i, { index: ITEM.restoOri });
@@ -225,17 +225,17 @@ const quest: QuestSpec = {
       },
     },
     {
-      id: 'JF-03', blocked: NPC_AUSENTE, title: '9 Restos de Ori', type: 'controle',
+      id: 'JF-03', title: '9 Restos de Ori', type: 'controle',
       seed: async (db, ch) => { await level(db, ch, JEFFI_GOLD); for (let i = 0; i < 9; i++) await db.putItem(ch, 'carry', i, { index: ITEM.restoOri }); },
       run: async (ctx) => { const k = await click(ctx, NPC.jeffi, true); return result(k, said(k, SAY.need10) && unchanged(k)); },
     },
     {
-      id: 'JF-04', blocked: NPC_AUSENTE, title: '10 Restos de Ori e 999.999 de gold', type: 'controle',
+      id: 'JF-04', title: '10 Restos de Ori e 999.999 de gold', type: 'controle',
       seed: async (db, ch) => { await level(db, ch, JEFFI_GOLD - 1); for (let i = 0; i < 10; i++) await db.putItem(ch, 'carry', i, { index: ITEM.restoOri }); },
       run: async (ctx) => { const k = await click(ctx, NPC.jeffi, true); return result(k, said(k, SAY.need1M) && unchanged(k)); },
     },
     {
-      id: 'JF-05', blocked: NPC_AUSENTE, title: 'Pilha de Ori com EF_AMOUNT 10 conta como 10', type: 'borda',
+      id: 'JF-05', title: 'Pilha de Ori com EF_AMOUNT 10 conta como 10', type: 'borda',
       seed: async (db, ch) => { await level(db, ch, JEFFI_GOLD); await db.putItem(ch, 'carry', 0, { index: ITEM.restoOri, eff: [[EF_AMOUNT, 10]] }); },
       run: async (ctx) => {
         const k = await click(ctx, NPC.jeffi, true);

@@ -1,6 +1,6 @@
 # 040 — Carbuncle (Merchant 120): o Go dá um buff de novato no lugar do CARBUNCLE_WIND
 
-**Status:** aberto.
+**Situação (2026-12-13): parcial.** Depois do #501, o tipo 2 já sai com Time 64 no nível 100, como no legado. Os tipos 11, 9 e 15 ficam em Time 75 por causa do teto `AffectDuration.MaxTicks` da #229, contra 604 no legado. Comentado na [#497](https://github.com/Jean1dev/w2pp-OpenWYD/issues/497): falta decidir se os buffs de quest ficam fora do teto. Reteste: `reports/2026-12-12T23-20-24-636Z-quest-19`.
 **Issue:** [Jean1dev/w2pp-OpenWYD#497](https://github.com/Jean1dev/w2pp-OpenWYD/issues/497)
 **Cenário:** `npm run quest -- 19` ([docs/quests/19-servicos-npc.md](../quests/19-servicos-npc.md)), caso de teste [#22](https://github.com/Jean1dev/wyd-automation-tests/issues/22)
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `f0f79bf7`)

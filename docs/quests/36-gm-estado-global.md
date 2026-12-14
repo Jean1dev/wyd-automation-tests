@@ -6,6 +6,20 @@ Os casos vêm da issue [#36](https://github.com/Jean1dev/wyd-automation-tests/is
 
 `_MSG_MessageWhisper.cpp:869-897`, com `Clan = pMob[conn].MOB.Clan` (`:25`): `/kingdom` leva Clan 7 a (1690,1618), Clan 8 a (1690,1842) e os demais a (1702,1726); `/king` leva Clan 7 a (1748,1574), Clan 8 a (1748,1880) e não faz nada para os demais.
 
+## Resultado de 2026-12-12 (deploy `484ca66`, `npm run quest -- 36`): 5 ✅, 0 ❌
+
+Os quatro comandos de reino agora usam o Clan, como o legado ([~~#538~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/538) corrigida no #541):
+
+| Caso | Resultado |
+|---|---|
+| RV-03a `/kingdom` Clan 7 | ✅ (1690,1618), igual ao legado |
+| RV-03b `/kingdom` Clan 8 | ✅ (1690,1842) |
+| RV-03c `/king` Clan 7 | ✅ (1748,1574) |
+| RV-03d `/king` Clan 8 | ✅ (1748,1880) |
+| ZK-08 | ✅ "Não há ninguém atacando o Castelo Zakum." |
+
+Report: `reports/2026-12-12T22-16-45-192Z-quest-36`.
+
 ## Resultado de 2026-12-11 (Railway, `npm run quest -- 36`): 0 ✅, 4 ❌
 
 | Caso | Resultado |

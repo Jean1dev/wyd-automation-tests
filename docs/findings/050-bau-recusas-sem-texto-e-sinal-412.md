@@ -1,6 +1,6 @@
 # 050 — Baú: recusa de 2G sem o texto do legado e TradingItem negado sem o sinal 412
 
-**Status:** aberto.
+**Situação (2026-12-13): corrigido** no [#511](https://github.com/Jean1dev/w2pp-OpenWYD/pull/511). Reteste depois do deploy `484ca66`: SH (quest 22) passam, menos o SH-09 (finding 081) e o SH-10 (#468) (`reports/2026-12-12T23-52-05-754Z-quest-22`).
 **Issue:** [Jean1dev/w2pp-OpenWYD#485](https://github.com/Jean1dev/w2pp-OpenWYD/issues/485)
 **Origem:** quest 22 (CG-03, CG-05, CG-07, CG-08), `reports/2026-12-05T18-36-22-527Z-quest-22`
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `f0f79bf7`)

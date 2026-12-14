@@ -52,3 +52,14 @@ Mesmo Troll (nível 40) morto por um Mortal nível 60 em Erion, com o Kefra em c
 | XP-02 | Kefra derrotado | 1415 | ✅ está na lista do legado (1415/2392/2829/4784); 1415 também cabe no estado vivo com dobro ligado, então é ambíguo |
 
 O XP-02 isolado é fraco por essa sobreposição, mas o par prova a metade: 708 → 1415 com o mesmo mob e nível.
+
+## Resultado de 2026-12-13 (deploy `484ca66`, Kefra autorizado em produção)
+
+`npm run quest -- 26`: todos os casos ✅. XP-01 e XP-02 rodaram com o Kefra virado pelo `npm run gm:kefra`. Ele ficou derrotado de 18:40:18 a 18:41:26 UTC e voltou a vivo.
+
+| Caso | Estado | EXP do Troll nível 40 | Resultado |
+|---|---|---|---|
+| XP-02 | Kefra derrotado (18:41:13 UTC) | 1415 | ✅ na lista do legado (1415/2392/2829/4784) |
+| XP-01 | Kefra vivo (18:41:46 UTC) | 708 | ✅ metade, igual ao legado |
+
+O par repete a rodada de 2026-12-11: 708 → 1415 com o mesmo mob e o mesmo nível. A mudança no EXP do Arch (#531, PR #541) não afetou esses casos.

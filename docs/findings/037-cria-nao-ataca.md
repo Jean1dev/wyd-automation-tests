@@ -1,6 +1,6 @@
 # 037 — A cria invocada não ataca
 
-**Status:** aberto.
+**Status:** corrigido no [#500](https://github.com/Jean1dev/w2pp-OpenWYD/pull/500). Reteste de 2026-12-13 (deploy `484ca66`): a cria ataca e mata (MT-05/06/07, 15:57–16:00 UTC). O MT-05 ainda reprova por falta do texto de nível: ver o [finding 084](084-cria-nivel-sem-texto.md).
 **Issue:** [Jean1dev/w2pp-OpenWYD#498](https://github.com/Jean1dev/w2pp-OpenWYD/issues/498)
 **Cenário:** `npm run quest -- 18 --case MT-05` (também MT-06 e MT-07; [docs/quests/18-vida-montaria.md](../quests/18-vida-montaria.md)), caso de teste [#21](https://github.com/Jean1dev/wyd-automation-tests/issues/21)
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `f0f79bf7`)

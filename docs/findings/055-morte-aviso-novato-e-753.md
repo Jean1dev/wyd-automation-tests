@@ -1,6 +1,6 @@
 # 055 — Morte: sem o aviso de nível baixo e o 753 não gasta carga
 
-**Situação (2026-12-06): aberto.**
+**Situação (2026-12-13): corrigido** no [#508](https://github.com/Jean1dev/w2pp-OpenWYD/pull/508). Reteste depois do deploy `484ca66`: a quest 23 passa toda, menos os ⏸️ MO-05/MO-09 (`reports/2026-12-13T00-02-49-747Z-quest-23`).
 **Issue:** [Jean1dev/w2pp-OpenWYD#492](https://github.com/Jean1dev/w2pp-OpenWYD/issues/492)
 **Cenário:** `npm run quest -- 23 --case MO-01 --case MO-08` (casos em [docs/quests/23-morte-hold-pk.md](../quests/23-morte-hold-pk.md))
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `f0f79bf7`)

@@ -1,6 +1,6 @@
 # 056 — Restart: Mortal abaixo do 35 volta para a última cidade
 
-**Situação (2026-12-06): aberto.**
+**Situação (2026-12-13): corrigido** no [#507](https://github.com/Jean1dev/w2pp-OpenWYD/pull/507). Reteste depois do deploy `484ca66`: a quest 23 passa toda, menos os ⏸️ MO-05/MO-09 (`reports/2026-12-13T00-02-49-747Z-quest-23`).
 **Issue:** [Jean1dev/w2pp-OpenWYD#493](https://github.com/Jean1dev/w2pp-OpenWYD/issues/493)
 **Cenário:** `npm run quest -- 23 --case MO-07` (casos em [docs/quests/23-morte-hold-pk.md](../quests/23-morte-hold-pk.md))
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `f0f79bf7`)

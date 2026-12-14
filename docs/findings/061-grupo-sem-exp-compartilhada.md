@@ -1,6 +1,6 @@
 # 061 — Grupo: kill de mob não reparte EXP
 
-**Status:** aberto.
+**Situação (2026-12-13): corrigido** no [#502](https://github.com/Jean1dev/w2pp-OpenWYD/pull/502). Reteste depois do deploy `484ca66`: PT-06 e PT-07 passam (`reports/2026-12-13T00-17-11-963Z-quest-24`).
 **Issue:** [Jean1dev/w2pp-OpenWYD#489](https://github.com/Jean1dev/w2pp-OpenWYD/issues/489)
 **Origem:** quest 24 ([#27](https://github.com/Jean1dev/wyd-automation-tests/issues/27)), caso PT-06
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `f0f79bf7`)

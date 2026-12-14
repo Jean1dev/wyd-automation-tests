@@ -1,6 +1,6 @@
 # 072 — Fogos, Selo das Almas e Contratos de reino caem no rejectUnimplementedConsumable
 
-**Status:** aberto.
+**Situação (2026-12-13): corrigido** no [#515](https://github.com/Jean1dev/w2pp-OpenWYD/pull/515). Reteste depois do deploy `484ca66`: a quest 28 passa toda, menos o UI-04 (⏸️, #487) (`reports/2026-12-12T22-17-40-325Z-quest-28`).
 **Issue:** [Jean1dev/w2pp-OpenWYD#479](https://github.com/Jean1dev/w2pp-OpenWYD/issues/479)
 **Cenário:** `npm run quest -- 28 --case UI-12 --case UI-15 --case UI-17`; caso de teste [#31](https://github.com/Jean1dev/wyd-automation-tests/issues/31)
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `f0f79bf7`)
