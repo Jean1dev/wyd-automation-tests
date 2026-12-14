@@ -243,7 +243,7 @@ async function criaHunt(ctx: CaseCtx, want: number, maxMs: number, mobOk: (m: Mo
   while (kills.filter((k) => k.byCria).length < want && Date.now() < deadline) {
     const cria = criaIds(c);
     if (me.hp <= 0) break;
-    const target = c.liveMobs().filter((m) => !m.isPlayer && !m.merchant && !cria.includes(m.id) && !skip.has(m.id) && isInTrainingField(m.x, m.y) && mobOk(m) && (m.hp || m.maxHp) >= 4 * Math.max(1, me.damage))
+    const target = c.liveMobs().filter((m) => !m.isPlayer && !m.merchant && !cria.includes(m.id) && !skip.has(m.id) && isInTrainingField(m.x, m.y) && mobOk(m) && (m.hp || m.maxHp) > 1.5 * Math.max(1, me.damage))
       .sort((a, b) => dist(me.x, me.y, a.x, a.y) - dist(me.x, me.y, b.x, b.y))[0];
     if (!target) { await walkTo(c, 2110 + Math.round(Math.random() * 20), 2030 + Math.round(Math.random() * 10)); await sleep(2000); continue; }
     const since = c.mark;
@@ -251,7 +251,7 @@ async function criaHunt(ctx: CaseCtx, want: number, maxMs: number, mobOk: (m: Mo
     const t0 = Date.now();
     while (c.mobs.has(target.id) && Date.now() - t0 < 25_000) {
       const m = c.mobs.get(target.id)!;
-      // O golpe do bot só provoca: um segundo só se o mob ainda aguentar dois.
+      // O golpe do bot só provoca (o alvo aguenta mais de um golpe; os porcos do campo têm 70 de HP): um segundo só se o mob ainda aguentar dois.
       if (swings < 2 && Date.now() - t0 >= swings * 12_000 && (swings === 0 || m.hp > 2 * me.damage)) {
         if (dist(me.x, me.y, m.x, m.y) > 1.5) { stepTo(c, m.x + Math.sign(me.x - m.x), m.y + Math.sign(me.y - m.y)); await sleep(500); }
         c.send(Op.AttackOne, P.attack({ attackerId: me.clientId, posX: me.x, posY: me.y, targetId: m.id, targetX: m.x, targetY: m.y }), { tick: c.tick() });

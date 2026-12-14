@@ -123,12 +123,16 @@ const fmt = (s: Step) => `${s.how}: SkillBonus ${s.bonus.before}→${s.bonus.aft
   (s.toCarry !== undefined ? (s.toCarry ? ', voltou ao inventário' : ', não voltou ao inventário') : '') +
   (s.notices.length ? `, notices ${s.notices.join(',')}` : '') + (s.texts.length ? `, "${s.texts.join(' | ')}"` : '');
 
+/** O servidor não deixa largar item no chão (w2pp-OpenWYD#487, decisão do dono): o caminho do chão não tem como rodar. */
+const SEM_CHAO = 'sem itens no chão: o servidor recusa o DropItem por decisão do dono (w2pp-OpenWYD#487)';
+
 const quest: QuestSpec = {
   id: '07',
   name: 'Pílula do Poder Mágico (Conquista do Castelo Orc)',
   cases: [
     {
       id: 'PO-01',
+      blocked: SEM_CHAO,
       title: 'Pegar a pílula',
       type: 'feliz',
       timeoutMs: 4 * 60_000,
@@ -142,6 +146,7 @@ const quest: QuestSpec = {
     },
     {
       id: 'PO-01b',
+      blocked: SEM_CHAO,
       title: 'Pegar com a flag já gravada',
       type: 'controle',
       timeoutMs: 5 * 60_000,

@@ -8,6 +8,10 @@ Os casos vêm da issue [#35](https://github.com/Jean1dev/wyd-automation-tests/is
 - Pelo minuto do relógio do **servidor**: 0–15, 20–35 e 40–55 → `_NN_Night_Already` ("Quest em progresso."); 16–19, 36–39 e 56–59 abrem a inscrição.
 - Inscrição aberta: exige o líder do grupo (`_NN_Party_Leader_Only`), o item 5134 (`_SN_BRINGITEM` sem ele), consome o 5134 e diz `_NN_TicketUsed` ("Entrada registrada.").
 
+## Resultado de 2026-12-13 (deploy `484ca66`, `npm run quest -- 32`): 11 ✅, 0 ❌, 1 ⏸️
+
+Rodada de 16:25 a 18:36 UTC. PR-01..10 e PR-12 passam como em 2026-12-11. Os textos são os do legado ("Entrada registrada.", "Quest em progresso.", "Uso restrito ao líder do grupo.", "Há muitos jogadores."), assim como a sala 6 no PR-07, a entrada em (3350,1622) e a saída em (3294,1701). O PR-11 continua ⏸️: o bot semeado morre no primeiro golpe do Lich_Inferno. A metade dos timers (#530) não mudou os minutos UTC da Pista.
+
 ## Resultado de 2026-12-11 (Railway, `npm run quest -- 32`)
 
 | Caso | Resultado |

@@ -76,6 +76,8 @@ export const CARBUNCLE_AFFECTS = [
 export const CARBUNCLE_LEVEL = 100;
 /** Segundos por unidade de Time do affect no legado. */
 export const AFFECT_TICK_S = 8;
+/** Teto de Time dos affects no Go (AffectDuration.MaxTicks, w2pp-OpenWYD#229): CB-04 é informativo por ele. */
+export const AFFECT_MAX_TICKS = 75;
 
 export const CLASS_MASTER = { ARCH: 1, MORTAL: 2, CELESTIAL: 3 } as const;
 

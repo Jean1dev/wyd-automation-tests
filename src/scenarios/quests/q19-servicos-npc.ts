@@ -17,7 +17,7 @@ import { Op } from '../../protocol/opcodes.ts';
 import * as P from '../../protocol/packets.ts';
 import { HUNT_ATTRS, HUNT_GEAR, HUNT_HP, ROUTE_TO_LIDER } from '../../world/quests/03-capa-verde.ts';
 import {
-  AFFECT_TICK_S, CARBUNCLE_AFFECTS, ROUTE_NORTH, CARBUNCLE_LEVEL, CLASS_MASTER, CURANDEIRO_SPOT, governmentLegacy, ITEM, mestreHabReset, NPC, PR_ROTAS,
+  AFFECT_MAX_TICKS, AFFECT_TICK_S, CARBUNCLE_AFFECTS, ROUTE_NORTH, CARBUNCLE_LEVEL, CLASS_MASTER, CURANDEIRO_SPOT, governmentLegacy, ITEM, mestreHabReset, NPC, PR_ROTAS,
   sapphireValue, SAY, scoreBonus, STAT_SAPPHIRE, type Stats,
 } from '../../world/quests/19-servicos-npc.ts';
 import { TELEPORT } from '../../world/quest256.ts';
@@ -305,6 +305,9 @@ const carbCases: QuestCase[] = [
   },
   {
     // Mortal armazenado 30: abaixo do FREEEXP 35, para o Go também aplicar o buff e a duração ser comparável.
+    // Informativo (decisão do dono, 2026-12-14): o teto de 75 ticks da #229 (AffectDuration.MaxTicks) corta os
+    // buffs longos do Carbuncle (legado: Time 604). Exige o tipo 2 do legado (Time 64, some em ~512 s) e aceita
+    // nos tipos 11/9/15 o Time do legado ou o teto, anotando qual veio.
     id: 'CB-04', title: 'Duração dos buffs até expirar', type: 'borda', timeoutMs: 16 * 60_000,
     seed: (db, n) => seedCarb(db, n, CLASS_MASTER.MORTAL, FIELD_LEVEL),
     run: async (ctx) => {
@@ -323,7 +326,10 @@ const carbCases: QuestCase[] = [
         if (!speed0) break;
       }
       const want = CARBUNCLE_AFFECTS.map((a) => ({ type: a.type, time: a.time }));
-      const timesOk = want.every((w) => r.after.some((a) => a.type === w.type && Math.abs(a.time - w.time) <= 2));
+      const near = (a: number, b: number) => Math.abs(a - b) <= 2;
+      // O tipo 2 (o primeiro) tem de bater com o legado; nos outros vale o legado ou o teto da #229.
+      const capped = want.slice(1).filter((w) => r.after.some((a) => a.type === w.type && near(a.time, AFFECT_MAX_TICKS)));
+      const timesOk = want.every((w, i) => r.after.some((a) => a.type === w.type && (near(a.time, w.time) || (i > 0 && near(a.time, AFFECT_MAX_TICKS)))));
       const wantSpeedS = CARBUNCLE_AFFECTS[0].time * AFFECT_TICK_S;
       const unit = speed0 && speedGoneS ? speedGoneS / speed0.time : undefined;
       const durOk = speedGoneS !== undefined && Math.abs(speedGoneS - wantSpeedS) <= 40;
@@ -332,7 +338,8 @@ const carbCases: QuestCase[] = [
         pass,
         evidence: { ...r, samples, speedGoneS, unitSeconds: unit, legacy: { affects: want, speedSeconds: wantSpeedS, tickSeconds: AFFECT_TICK_S } },
         note: `${t0(r.k)} UTC, Mortal armazenado 30: ${answer(r.k)}; affects ${fmtAff(r.after)}; tipo 2 sumiu ${speedGoneS !== undefined ? `em ${speedGoneS} s` : `não sumiu em ${limitS} s`}` +
-          `${unit ? ` (≈${unit.toFixed(1)} s por unidade)` : ''}; legado: tipos 2/11/9/15 com Time 64/604/604/604 nv 100, 8 s por unidade (tipo 2 some em ${wantSpeedS} s, os outros em ~80 min)`,
+          `${unit ? ` (≈${unit.toFixed(1)} s por unidade)` : ''}; legado: tipos 2/11/9/15 com Time 64/604/604/604 nv 100, 8 s por unidade (tipo 2 some em ${wantSpeedS} s, os outros em ~80 min)` +
+          `${capped.length ? `; informativo: tipos ${capped.map((w) => w.type).join('/')} no teto de ${AFFECT_MAX_TICKS} ticks da #229` : ''}`,
       };
     },
   },

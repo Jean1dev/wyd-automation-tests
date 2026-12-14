@@ -1,6 +1,6 @@
 # 057 — CP do matador: capa 548/549 e reinos opostos
 
-**Situação (2026-12-06): aberto.**
+**Situação (2026-12-13): corrigido** no [#506](https://github.com/Jean1dev/w2pp-OpenWYD/pull/506). Reteste depois do deploy `484ca66`: PK-06 passa (CP 75 → 68, −7) (`reports/2026-12-13T00-02-49-747Z-quest-23`).
 **Issue:** [Jean1dev/w2pp-OpenWYD#494](https://github.com/Jean1dev/w2pp-OpenWYD/issues/494)
 **Cenário:** `npm run quest -- 23 --case PK-02 --case PK-06` (casos em [docs/quests/23-morte-hold-pk.md](../quests/23-morte-hold-pk.md))
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `f0f79bf7`)

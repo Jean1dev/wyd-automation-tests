@@ -1,6 +1,6 @@
 # 071 — Pergaminhos do Vale do Deserto, Vale Congelado e Fama da Guild sem efeito
 
-**Status:** aberto.
+**Situação (2026-12-13): corrigido** no [#541](https://github.com/Jean1dev/w2pp-OpenWYD/pull/541). Reteste depois do deploy `484ca66`: UI-09, UI-10 e UI-11 passam (`reports/2026-12-12T22-17-40-325Z-quest-28`).
 **Issue:** [Jean1dev/w2pp-OpenWYD#478](https://github.com/Jean1dev/w2pp-OpenWYD/issues/478)
 **Cenário:** `npm run quest -- 28 --case UI-09 --case UI-10 --case UI-11`; caso de teste [#31](https://github.com/Jean1dev/wyd-automation-tests/issues/31)
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `f0f79bf7`)

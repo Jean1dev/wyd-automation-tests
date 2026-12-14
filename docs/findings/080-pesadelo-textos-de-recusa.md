@@ -1,6 +1,6 @@
 # 080 — Pesadelos: recusas invisíveis e textos diferentes do legado
 
-**Status:** aberto.
+**Situação (2026-12-13): corrigido** no [#505](https://github.com/Jean1dev/w2pp-OpenWYD/pull/505). Reteste depois do deploy `484ca66`: PS-01…12 passam (o PS-07 sozinho no ciclo, às 03:15 UTC) (`reports/2026-12-13T03-15-54-452Z-quest-31`).
 **Issue:** [Jean1dev/w2pp-OpenWYD#495](https://github.com/Jean1dev/w2pp-OpenWYD/issues/495)
 **Cenário:** `npm run quest -- 31 --case PS-02 --case PS-03 --case PS-04 --case PS-05 --case PS-07 --case PS-09` ([docs/quests/31-pesadelos.md](../quests/31-pesadelos.md))
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `f0f79bf7`)

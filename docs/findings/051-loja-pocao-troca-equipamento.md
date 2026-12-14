@@ -1,6 +1,6 @@
 # 051 — Loja de NPC: vende poção, ignora troca aberta e não vende item equipado
 
-**Status:** aberto.
+**Situação (2026-12-13): parcial.** A [#486](https://github.com/Jean1dev/w2pp-OpenWYD/issues/486) foi fechada pelo #510, mas a poção continua sendo vendida (SH-09): ver o [finding 081](081-venda-pocao-efvolatile.md) e a [#542](https://github.com/Jean1dev/w2pp-OpenWYD/issues/542). Reteste: `reports/2026-12-12T23-52-05-754Z-quest-22`.
 **Issue:** [Jean1dev/w2pp-OpenWYD#486](https://github.com/Jean1dev/w2pp-OpenWYD/issues/486)
 **Origem:** quest 22 (SH-06, SH-09, SH-11), `reports/2026-12-05T18-36-22-527Z-quest-22`
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `f0f79bf7`)

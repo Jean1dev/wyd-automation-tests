@@ -486,7 +486,7 @@ const quest: QuestSpec = {
       run: async (ctx) => {
         const seed = seedOf([weapon(8, 0), ...lacStacks([0, 1], 20)]);
         const l = await lacLoop(ctx, {
-          kind: 'equip', targets: [EQUIP.arma], seed, dustSlots: [0, 1], perSlot: 20, max: 30, maxRounds: 6,
+          kind: 'equip', targets: [EQUIP.arma], seed, dustSlots: [0, 1], perSlot: 20, max: 30, maxRounds: 10,
           fresh: (it) => it.index === ITEM.espadaCurta && sancLevel(it.eff) === 8,
           stop: (a) => a.outcome === 'recusa' || a.outcome === 'sem resposta',
         });

@@ -1,6 +1,6 @@
 # 035 — A incubação do ovo (INCUDELAY) acaba em segundos
 
-**Status:** aberto. A correção está no PR [w2pp-OpenWYD#470](https://github.com/Jean1dev/w2pp-OpenWYD/pull/470), ainda não deployado.
+**Status:** corrigido no [#470](https://github.com/Jean1dev/w2pp-OpenWYD/pull/470). Reteste de 2026-12-13 (deploy `484ca66`): a quest 18 passa nos casos de incubação (`reports/2026-12-13T15-22-37-163Z-quest-18`).
 **Issue:** [Jean1dev/w2pp-OpenWYD#466](https://github.com/Jean1dev/w2pp-OpenWYD/issues/466). O PR #470 move a contagem para o passo horário.
 **Cenário:** `npm run quest -- 18 --case MT-02` ([docs/quests/18-vida-montaria.md](../quests/18-vida-montaria.md)), caso de teste [#21](https://github.com/Jean1dev/wyd-automation-tests/issues/21)
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `f0f79bf7`)

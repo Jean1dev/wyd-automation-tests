@@ -45,6 +45,8 @@ Dependências do servidor, todas fechadas: [#458](https://github.com/Jean1dev/w2
 
 ## Resultado
 
+Rodada de 2026-12-12/13 (deploy `484ca66`): AZ-01…05 e DD-01…03 ✅; DD-04/05 ⏸️ (#36). O `Jeffi` agora aparece, então os JF rodam sem a trava: JF-01…05 ✅ (03:07–03:15 UTC, `reports/2026-12-13T03-05-13-691Z-quest-20`). A `Guarda_da_Sorte` continua sem aparecer perto de (2098,2101): GR-01/02 seguem ⏸️ pela [#534](https://github.com/Jean1dev/w2pp-OpenWYD/issues/534), que fica aberta só por ela. Para rodar os GR depois da correção: `WYD_ASSUME_534=1 npm run quest -- 20 --case GR-01 --case GR-02`.
+
 Rodada de 2026-12-11 no Railway (`npm run quest -- 20`): 8 ✅, 0 ❌, 7 ⏸️, 2 sem rota.
 
 | Caso | Resultado |

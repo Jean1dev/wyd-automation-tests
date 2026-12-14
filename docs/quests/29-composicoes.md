@@ -7,6 +7,16 @@ Os casos vêm da issue [#32](https://github.com/Jean1dev/wyd-automation-tests/is
 - Receitas fixas: Pista de Runas (7× 413 → 5134, resultado em `InvenPos[0]`), Pedra da Fúria (→ 3020), Secretas da Água/Terra/Sol/Vento (→ 5334..5337), Semente de Cristal (421..427 em ordem → 4032). Cada uma tem chance `g_pOdinRate[combine]` e o legado só ignora o sorteio com `LOCALSERVER`.
 - **Não existe recusa de receita no Odin.** `GetMatchCombineOdin` devolve 0 para qualquer janela fora das receitas (inclusive com o 747), e o fluxo cai na "composição de sets" (`:132`): a janela é consumida e, no sucesso, o `Item[1]` volta em `InvenPos[1]` com `sIndex = g_pItemList[Item[0]].Extra`. A issue #32 esperava "inválida" nos casos OD-10 e OD-12; o legado não faz isso.
 
+## Resultado de 2026-12-12 (deploy `484ca66`, `npm run quest -- 29`): 29 ✅, 1 ❌
+
+O #541 corrigiu a [~~#535~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/535): Ailyn (AY-01 "Você precisa de 50000000 Gold.", AY-03), Tiny (TN-02), Agatha (AGT-02) e Shany (ALQ-02) recusam com a fala do legado. Odin (OD-03…12) e a alquimia do Hunter (ALQ-01a…l) continuam passando.
+
+| Caso | Resultado |
+|---|---|
+| CP-03 Compositor com receita errada | ❌ `CombineComplete` 0 sem texto; o legado fala "Há algo de errado na combinação." (`_MSG_CombineItem.cpp:46-52`). É o mesmo defeito da #535, num NPC que o #541 não cobriu: [#544](https://github.com/Jean1dev/w2pp-OpenWYD/issues/544), [finding 083](../findings/083-compositor-sem-fala.md) |
+
+Report: `reports/2026-12-12T22-29-27-917Z-quest-29`.
+
 ## Resultado da rodada de 2026-12-11 (Railway)
 
 `npm run quest -- 29`: 9 ✅, 0 ❌.

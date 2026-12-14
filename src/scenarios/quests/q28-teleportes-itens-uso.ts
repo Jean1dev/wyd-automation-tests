@@ -164,6 +164,9 @@ async function useAndCheck(ctx: CaseCtx, o: {
 
 const zoneClan = (db: Db) => db.guildZoneClan(NOATUM_ZONE);
 
+/** O servidor não deixa largar item no chão (w2pp-OpenWYD#487, decisão do dono): o caminho do chão não tem como rodar. */
+const SEM_CHAO = 'sem itens no chão: o servidor recusa o DropItem por decisão do dono (w2pp-OpenWYD#487)';
+
 const quest: QuestSpec = {
   id: '28',
   name: 'Teleportes e itens de uso',
@@ -297,6 +300,7 @@ const quest: QuestSpec = {
     },
     {
       id: 'UI-04',
+      blocked: SEM_CHAO,
       title: 'Pílula Orc do chão com a flag já usada',
       type: 'borda',
       timeoutMs: 5 * 60_000,

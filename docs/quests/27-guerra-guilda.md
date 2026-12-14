@@ -6,6 +6,24 @@ Os casos vêm da issue [#30](https://github.com/Jean1dev/wyd-automation-tests/is
 
 `_MSG_MessageWhisper.cpp:396-443`: `sair`, `expulsar` e `abandonar` entram no **mesmo ramo**. Quem manda o comando sai da guilda (`Guild` e `GuildLevel` zerados, CreateMob novo em grade), sem trava para o líder; um sub-líder (6–8) zera o primeiro `Sub1/2/3` não vazio. O ramo `expulsar` da linha 1198 é inalcançável.
 
+## Resultado de 2026-12-12 (deploy `484ca66`, `npm run quest -- 27`): 12 ✅, 1 ❌
+
+O #541 corrigiu a #536 (`/handover`, GU-05b), a #537 (`/fimguerra` e `/fimirma`, GW-09/10), a #539 (DoWar, GW-01/07) e a #540 (DoAlly, AL-01, AL-02, GW-08). Todos esses casos passam.
+
+| Caso | Resultado |
+|---|---|
+| GU-01 `/expulsar <membro>` | ❌ igual a 2026-12-11: o Go expulsa o membro e o legado faz o líder sair ([#468](https://github.com/Jean1dev/w2pp-OpenWYD/issues/468), paridade a decidir) |
+| GU-02, GU-03, GU-04, GU-05a | ✅ |
+| GU-05b `/handover` para quem não está conectado | ✅ "O jogador não está conectado." |
+| GW-09, GW-10 | ✅ silêncio, como no legado |
+| GW-01 declaração de guerra | ✅ aviso nas duas guildas |
+| GW-07 membro declara guerra | ✅ sem aviso (GuildLevel != 9) |
+| AL-01 aliança | ✅ aviso nas duas guildas |
+| AL-02 aliança nova cancela a anterior | ✅ |
+| GW-08 guerra com guilda já em guerra | ✅ |
+
+Report: `reports/2026-12-12T22-34-08-737Z-quest-27`.
+
 ## Resultado de 2026-12-11 (Railway, `npm run quest -- 27`): 4 ✅, 4 ❌
 
 | Caso | Resultado |

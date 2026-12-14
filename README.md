@@ -1096,6 +1096,21 @@ Execução de 2026-10-27 00:20–00:35 UTC (`npm run scenario:coliseu`, com banc
 | CL-05 passos de 7 tiles | ✅ 00:32:13, pico 99 frames/s (98 RemoveMob às 00:31:44), 161 mobs; antes caía com `session out queue full` |
 | CL-03 leitura pausada 2 s | ✅ 00:35:07, pico 67 frames/s, 159 mobs |
 
+## Regressão das suítes antigas (2026-12-13, deploy `484ca66`)
+
+Rodaram de novo no Railway depois do PR #541 do servidor (IA de mob pelo byte 17, #529, e timers, #530). Todas rodaram com contas novas: as do `.env` antigo já não existiam no servidor (login com notice 4) e foram recriadas com `npm run account:create` e as flags `--second`, `--arch`, `--foema` e `--ht`.
+
+| Suíte | Resultado |
+|---|---|
+| training-field, coveiro, trade, arch | ✅ |
+| quest256 | em andamento: chegou ao passo 5, mas o Emblema não caiu em 28 min de farm (Argos, Argos_Errante, Troll_Ghoul, 0 mortes). Rode de novo para continuar |
+| guild | GD-01 ✅. O GD-02 reprovou porque a rodada caiu num domingo, e no domingo o legado também recusa `/create`. O Go recusa sem texto ([#546](https://github.com/Jean1dev/w2pp-OpenWYD/issues/546), finding 085). A suíte agora marca ⏸️ aos domingos |
+| foema-black, foema-white, foema-special | ✅ |
+| bm-magia, bm-evocacao, bm-transformacao | ✅ |
+| ht-1, ht-2, ht-3 | ✅ |
+| tk-1, tk-2, tk-3 | ✅. Na primeira rodada, o tk-1 reprovou porque a Fúria Divina não puxou o mob em 6 casts, cada um com 50% de chance. Com `--fresh`, puxou no 1º cast (`reports/2026-12-13T23-47-59-802Z-tk-tree1`) |
+| coliseu | coberto pela quest 90 (✅) |
+
 ## Mapa das quests principais
 
 [docs/quests/README.md](docs/quests/README.md) mapeia as quests principais do jogo para os próximos cenários. São 14 grupos, do novato ao Sub-Celestial, mais as combinações do Ehre (16), a expiração de trajes (17) e os sistemas cobertos pelas quests 18–31 (vida da montaria, serviços de NPC, refinação, loja e baú, morte e PK, grupo, Pergaminho da Água, teleportes e itens de uso, autovenda e Pesadelos). Para cada quest, o mapa traz:

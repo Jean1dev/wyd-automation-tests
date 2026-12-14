@@ -1,6 +1,6 @@
 # 073 — Pergaminho do Portal e Gema Estelar ignoram o bit 0x04 do AttributeMap
 
-**Status:** aberto.
+**Situação (2026-12-13): corrigido** no [#513](https://github.com/Jean1dev/w2pp-OpenWYD/pull/513). Reteste depois do deploy `484ca66`: a quest 28 passa toda, menos o UI-04 (⏸️, #487) (`reports/2026-12-12T22-17-40-325Z-quest-28`).
 **Issue:** [Jean1dev/w2pp-OpenWYD#484](https://github.com/Jean1dev/w2pp-OpenWYD/issues/484)
 **Cenário:** `npm run quest -- 28 --case TP-06 --case UI-06`; caso de teste [#31](https://github.com/Jean1dev/wyd-automation-tests/issues/31)
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `f0f79bf7`)
