@@ -25,8 +25,10 @@ Dependências do servidor, todas fechadas: [#458](https://github.com/Jean1dev/w2
 | DD-01 | Encanto de arma | cristais 421–427; arma sanc 0 no `Equip[6]` | clicar no Dragão Dourado | efeitos refeitos; cristais consumidos | feliz |
 | DD-02 | Arma +1 | idem com `EF_SANC` 1 | clicar | `_NN_Only_Nomal_Weapons` | controle |
 | DD-03 | Sem arma | 7 cristais, sem `Equip[6]` | clicar | `_NN_Equip_Weapon_To_Enchant` | controle |
-| DD-04 | Mapa de tesouro | `g_pTreasure` vazio | clicar com um mapa | nada acontece | controle (⏸️) |
-| DD-05 | `+trsource/+trrate` | GM configura 2 entradas | clicar | prêmio ou `_NN_Next_Chance`; bug `Rate[1]` com índice do slot | borda (⏸️, GM) |
+| DD-04a | Mapa do Tesouro completo | peças 788..793 nos slots 0, 1, 9, 10, 18, 19 | clicar no Dragão Dourado | peças consumidas; `_NN_Treasure_Map`; nenhum prêmio | controle |
+| DD-04b | Peça avulsa | 1 × 788 | clicar | a peça vira o 485; `_NN_Congratulations` | borda |
+| DD-04c | `g_pTreasure` vazio | 1 × 485, sem cristais | clicar | nenhuma troca; `_NN_Gather_7_Clistals` | controle |
+| DD-05 | `+trsource/+trrate` | GM configura 2 entradas | clicar | prêmio ou `_NN_Next_Chance`; bug `Rate[1]` com índice do slot | borda (descartado) |
 | GR-01 | Sorteio | 28 × 4104 | clicar 28 vezes | 4007 com quantidade 1 (~66%) ou 3; **nunca 2** | borda (estat.) |
 | GR-02 | Sem a bolsa | sem 4104 | clicar | `_SN_BRINGITEM` | controle |
 | JF-01 | Poeira de Ori | 10 × 419; 1M | clicar no Jeffi | +1 × 412; −1M | feliz |
@@ -38,14 +40,27 @@ Dependências do servidor, todas fechadas: [#458](https://github.com/Jean1dev/w2
 ## Viabilidade do bot
 
 - Toda a pré-condição vem do banco (gold, itens do inventário e do `Equip[6]`). O efeito é conferido pelo cliente (fala do NPC, gold, `SendItem`) logo depois do clique.
-- DD-04 e DD-05 ficam ⏸️: o mapa de tesouro e os comandos `+trsource/+trrate` são de GM e entram na issue [#36](https://github.com/Jean1dev/wyd-automation-tests/issues/36).
+- O DD-04 da issue ("mapa de tesouro com `g_pTreasure` vazio") virou três casos, porque o clique no Dragão Dourado passa primeiro pelo `CombineTreasureMap` (`Server.cpp:9337-9435`, peças 788..793) e só depois pela tabela `g_pTreasure` (`_MSG_Quest.cpp:1479-1546`).
+- DD-05 fica descartado: a tabela `g_pTreasure` só se preenche pelos comandos de GM `+trsource/+trtarget/+trrate` do legado (`imple.cpp:857-918`). O Go não tem esses comandos e mantém a tabela zerada, como o `gameconfig.txt` de referência (`golddragon.go`, comentário de `goldDragonTreasure`). Em produção o ramo não é alcançável nem no legado sem um GM.
 - Azran e Jeffi ficam longe de Armia: o bot vai pelo Grifo até o Jardim dos Deuses e anda a rota de `08-circulo-divino`.
 - O inventário base tem 30 slots (`BASE_CARRY_SLOTS`); por isso o GR-01 usa 28 bolsas.
 - Constantes: `src/world/quests/20-dragoes-trocas.ts`. Suíte: `src/scenarios/quests/q20-dragoes-trocas.ts`. Comando: `npm run quest -- 20`.
 
 ## Resultado
 
+Rodada de 2026-12-15 (deploy `3aa2300d`, `npm run quest -- 20 --case DD-04a --case DD-04b --case DD-04c`): 3 ✅. Report: `reports/2026-12-15T00-14-37-746Z-quest-20`.
+
+| Caso | Resultado |
+|---|---|
+| DD-04a mapa completo | ✅ 00:14:58 UTC: "Mapa do tesouro está concluído.", as seis peças somem e nada é entregue |
+| DD-04b peça avulsa | ✅ 00:15:16 UTC: "Parabéns!", o 788 do slot 0 vira 485 |
+| DD-04c `g_pTreasure` vazio | ✅ 00:15:33 UTC: "Consiga 7 cristais, daí fale comigo.", o 485 fica |
+| DD-05 | descartado (sem `+trsource/+trrate` no Go; ver "Viabilidade do bot") |
+| GR-01, GR-02 | cobertos pelo reteste da [#50](https://github.com/Jean1dev/wyd-automation-tests/issues/50) ([PR #51](https://github.com/Jean1dev/wyd-automation-tests/pull/51)), depois do deploy da correção da [w2pp-OpenWYD#534](https://github.com/Jean1dev/w2pp-OpenWYD/issues/534) |
+
 Rodada de 2026-12-12/13 (deploy `484ca66`): AZ-01…05 e DD-01…03 ✅; DD-04/05 ⏸️ (#36). O `Jeffi` agora aparece, então os JF rodam sem a trava: JF-01…05 ✅ (03:07–03:15 UTC, `reports/2026-12-13T03-05-13-691Z-quest-20`). A `Guarda_da_Sorte` continua sem aparecer perto de (2098,2101): GR-01/02 seguem ⏸️ pela [#534](https://github.com/Jean1dev/w2pp-OpenWYD/issues/534), que fica aberta só por ela. Para rodar os GR depois da correção: `WYD_ASSUME_534=1 npm run quest -- 20 --case GR-01 --case GR-02`.
+
+Reteste de 2026-12-15 (deploy 3aa2300, depois do fechamento da [~~#534~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/534)): a `Guarda_da_Sorte` aparece e a trava `WYD_ASSUME_534` saiu da suíte. GR-01 ✅ (00:18 UTC: 28 cliques, 22× quantidade 1, 6× quantidade 3, nunca 2) e GR-02 ✅ ("Você deve trazer o item Bolsa_da_Sorte.", gold intacto).
 
 Rodada de 2026-12-11 no Railway (`npm run quest -- 20`): 8 ✅, 0 ❌, 7 ⏸️, 2 sem rota.
 
@@ -57,4 +72,4 @@ Rodada de 2026-12-11 no Railway (`npm run quest -- 20`): 8 ✅, 0 ❌, 7 ⏸️,
 | GR-01, GR-02 | ⏸️ a `Guarda_da_Sorte` não aparece para o cliente: [w2pp-OpenWYD#534](https://github.com/Jean1dev/w2pp-OpenWYD/issues/534) |
 | JF-01 a JF-05 | ⏸️ o `Jeffi` não aparece para o cliente (a quest 08 também falha por isso): [w2pp-OpenWYD#534](https://github.com/Jean1dev/w2pp-OpenWYD/issues/534) |
 
-Depois do deploy da correção do #534, rode `WYD_ASSUME_534=1 npm run quest -- 20` para executar GR e JF.
+Desde 2026-12-15 o GR e o JF rodam sem trava: `npm run quest -- 20`.

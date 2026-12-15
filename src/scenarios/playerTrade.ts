@@ -18,7 +18,7 @@
 import { join } from 'node:path';
 import type { GameClient } from '../client/GameClient.ts';
 import { Logger } from '../client/logger.ts';
-import { loadConfig, type BotConfig } from '../config.ts';
+import { resolveConfig, type BotConfig } from '../config.ts';
 import { buyItem, type Purchase } from '../bot/npc.ts';
 import { Progress } from '../bot/progress.ts';
 import { createCharacter, deleteCharacter, enterWorld, login } from '../bot/session.ts';
@@ -179,8 +179,8 @@ async function cleanup(cfgA: BotConfig, cfgB: BotConfig, state: State): Promise<
 // ---------------------------------------------------------------- execução
 
 async function main(): Promise<number> {
-  const cfgA = loadConfig('a');
-  const cfgB = loadConfig('b');
+  const cfgA = await resolveConfig('a');
+  const cfgB = await resolveConfig('b');
   if (cfgA.account === cfgB.account) throw new Error('WYD_ACCOUNT_B precisa ser outra conta (npm run account:create -- --second)');
   let state = progress.load();
   if (flag('--cleanup') || flag('--fresh')) {

@@ -336,4 +336,129 @@ export class Db {
     const ch = await this.character(name);
     await this.c.query('DELETE FROM item WHERE character_id = $1 AND owner_kind = $2 AND slot = $3', [ch.id, OWNER[kind], slot]);
   }
+
+  // ------------------------------------------------------------ retrato e reset (persistência)
+
+  private readonly tableCols = new Map<string, Promise<string[]>>();
+
+  /** Colunas da tabela (vazio = a tabela não existe nesta versão do esquema do jogo). */
+  private columnsOf(table: string): Promise<string[]> {
+    let p = this.tableCols.get(table);
+    if (!p) {
+      p = this.c.query("SELECT column_name FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = $1", [table]).then((r) => r.rows.map((x) => x.column_name as string));
+      this.tableCols.set(table, p);
+    }
+    return p;
+  }
+
+  /** Apaga as linhas da tabela pela coluna, se a tabela e a coluna existirem. */
+  private async deleteWhere(table: string, col: string, ids: number[]): Promise<void> {
+    if (!ids.length || !(await this.columnsOf(table)).includes(col)) return;
+    await this.c.query(`DELETE FROM ${ident(table)} WHERE ${ident(col)} = ANY($1::bigint[])`, [ids]);
+  }
+
+  /** Retrato do personagem (tire logo depois de criá-lo, deslogado e antes de qualquer seed). */
+  async snapshotCharacter(name: string): Promise<CharSnapshot> {
+    const r = await this.c.query('SELECT c.id, c.account_id, to_jsonb(c) AS j FROM character c WHERE c.name = $1 ORDER BY c.id LIMIT 1', [name]);
+    const row = r.rows[0];
+    if (!row) throw new CharacterGoneError(`personagem "${name}" não está no banco`);
+    const charId = Number(row.id);
+    const accountId = Number(row.account_id);
+    const items = await this.c.query('SELECT to_jsonb(i) AS j FROM item i WHERE i.character_id = $1 ORDER BY i.owner_kind, i.slot', [charId]);
+    const acc = await this.c.query('SELECT to_jsonb(a) AS j FROM account a WHERE a.id = $1', [accountId]);
+    return {
+      version: 1,
+      charId,
+      accountId,
+      character: { ...omit(row.j, CHAR_KEEP), guild_id: 0, guild_level: 0 },
+      items: items.rows.map((x) => omit(x.j, ITEM_KEEP)),
+      account: omit(acc.rows[0]?.j ?? {}, ACCOUNT_KEEP),
+      takenAt: new Date().toISOString(),
+    };
+  }
+
+  /**
+   * Devolve o personagem (e a conta dele) ao retrato: colunas do character, itens do personagem,
+   * guarda-volumes e ouro dele, buffs, guildas semeadas com o nome do personagem, outros personagens
+   * da conta (ex.: o Arch criado por um caso) e as colunas da conta. Só com o personagem deslogado.
+   */
+  async resetCharacter(name: string, snap: CharSnapshot): Promise<void> {
+    const r = await this.c.query('SELECT id, account_id FROM character WHERE name = $1 AND id = $2', [name, snap.charId]);
+    if (!r.rows[0]) throw new CharacterGoneError(`personagem "${name}" (id ${snap.charId}) não está mais no banco do jogo`);
+    const accountId = Number(r.rows[0].account_id);
+    await this.c.query('BEGIN');
+    try {
+      // Outros personagens da conta: os casos não deixam nada lá, a não ser criações (Arch).
+      const extra = (await this.c.query('SELECT id FROM character WHERE account_id = $1 AND id <> $2', [accountId, snap.charId])).rows.map((x) => Number(x.id));
+      for (const t of ['item', 'affect', 'character_pvp_stats', 'delivery_queue', 'guild_member']) await this.deleteWhere(t, 'character_id', extra);
+      if (extra.length) await this.c.query('DELETE FROM character WHERE id = ANY($1::bigint[])', [extra]);
+
+      // Guildas semeadas pelos casos levam o nome do personagem (seedGuild).
+      for (const g of (await this.c.query('SELECT id FROM guild WHERE name = $1', [name])).rows) await this.dropGuild(Number(g.id));
+      for (const t of ['affect', 'character_pvp_stats', 'delivery_queue', 'guild_member']) await this.deleteWhere(t, 'character_id', [snap.charId]);
+      for (const t of ['delivery_queue', 'daily_reward_claim']) await this.deleteWhere(t, 'account_id', [accountId]);
+
+      const charCols = restorableColumns(Object.keys(snap.character), await this.columnsOf('character'), CHAR_KEEP);
+      if (charCols.length) {
+        await this.c.query(
+          `UPDATE character c SET ${charCols.map((k) => `${ident(k)} = r.${ident(k)}`).join(', ')} FROM jsonb_populate_record(NULL::"character", $2::jsonb) r WHERE c.id = $1`,
+          [snap.charId, JSON.stringify(snap.character)],
+        );
+      }
+
+      // Itens do personagem e o guarda-volumes da conta (account_cargo), de volta ao retrato.
+      await this.c.query('DELETE FROM item WHERE character_id = $1 OR account_id = $2', [snap.charId, accountId]);
+      if (snap.items.length) {
+        const itemCols = restorableColumns(Object.keys(snap.items[0]), await this.columnsOf('item'), ITEM_KEEP);
+        const cols = itemCols.map(ident).join(', ');
+        await this.c.query(`INSERT INTO item (${cols}) SELECT ${cols} FROM jsonb_populate_recordset(NULL::"item", $1::jsonb)`, [JSON.stringify(snap.items)]);
+      }
+
+      const accCols = restorableColumns(Object.keys(snap.account), await this.columnsOf('account'), ACCOUNT_KEEP);
+      if (accCols.length) {
+        await this.c.query(
+          `UPDATE account a SET ${accCols.map((k) => `${ident(k)} = r.${ident(k)}`).join(', ')} FROM jsonb_populate_record(NULL::"account", $2::jsonb) r WHERE a.id = $1`,
+          [accountId, JSON.stringify(snap.account)],
+        );
+      }
+      await this.c.query('COMMIT');
+    } catch (e) {
+      await this.c.query('ROLLBACK').catch(() => {});
+      throw e;
+    }
+  }
 }
+
+// ---------------------------------------------------------------- retrato e reset (persistência)
+
+/**
+ * Retrato de um personagem recém-criado, para devolvê-lo a esse estado antes de cada reuso
+ * (persistência opcional, src/persist/pool.ts). Guarda a linha inteira de `character` (não só
+ * CHAR_COLUMNS), os itens do personagem e as colunas da conta que o jogo muda.
+ */
+export interface CharSnapshot {
+  version: 1;
+  charId: number;
+  accountId: number;
+  character: Record<string, unknown>;
+  items: Record<string, unknown>[];
+  account: Record<string, unknown>;
+  takenAt: string;
+}
+
+/** Colunas que o retrato não guarda nem o reset regrava. */
+const CHAR_KEEP = ['id', 'account_id', 'slot', 'name'];
+const ITEM_KEEP = ['id'];
+const ACCOUNT_KEEP = ['id', 'name', 'pass_hash', 'pin_hash', 'block_pass_hash', 'created_at', 'real_name', 'email', 'telephone', 'address', 'ssn1', 'ssn2'];
+
+/** Colunas do retrato que ainda existem na tabela, sem as que não se regravam. */
+export function restorableColumns(snapshotKeys: readonly string[], tableColumns: readonly string[], keep: readonly string[]): string[] {
+  const now = new Set(tableColumns);
+  return snapshotKeys.filter((k) => now.has(k) && !keep.includes(k));
+}
+
+const omit = (row: Record<string, unknown>, keys: readonly string[]) => Object.fromEntries(Object.entries(row).filter(([k]) => !keys.includes(k)));
+const ident = (k: string) => `"${k.replace(/"/g, '""')}"`;
+
+/** O personagem do retrato não está mais no banco do jogo (banco zerado, personagem apagado): a conta não serve. */
+export class CharacterGoneError extends Error {}

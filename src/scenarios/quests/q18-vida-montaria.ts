@@ -10,15 +10,14 @@
 // viram ⏸️ com o link do PR.
 import type { GameClient, Mob, Received } from '../../client/GameClient.ts';
 import { Logger } from '../../client/logger.ts';
-import type { BotConfig } from '../../config.ts';
-import { signupAccount } from '../../bot/account.ts';
 import { enterTrainingField } from '../../bot/grind.ts';
 import { stepTo, walkTo } from '../../bot/movement.ts';
 import { approachNpc, type NpcSpec } from '../../bot/npc.ts';
-import { createCharacter, enterWorld, login } from '../../bot/session.ts';
+import { enterWorld, login } from '../../bot/session.ts';
 import { teleportTile } from '../../bot/travel.ts';
 import { dist, sleep } from '../../bot/util.ts';
-import type { Db, SeedItem } from '../../db/seed.ts';
+import { type Db, type SeedItem, loadDbConfig } from '../../db/seed.ts';
+import { provideChar } from '../../persist/pool.ts';
 import { Op } from '../../protocol/opcodes.ts';
 import * as P from '../../protocol/packets.ts';
 import { TELEPORT } from '../../world/quest256.ts';
@@ -27,7 +26,6 @@ import {
   absorbConsistent, adultBonus, binomialOk, CITY, EF_AMOUNT, EF_INCUDELAY, ITEM, killCounts, type MountState, MOUNT_SLOT,
   mountEff, NPC, OP_SOUND_EFFECT, PRICE, readMount, SOUND_RACAO,
 } from '../../world/quests/18-vida-montaria.ts';
-import { newCharName } from '../common.ts';
 import type { CaseCtx, CaseResult, QuestCase, QuestSpec } from './runner.ts';
 
 const PR472 = 'https://github.com/Jean1dev/w2pp-OpenWYD/pull/472';
@@ -129,18 +127,8 @@ let probe: Promise<Probe> | undefined;
  */
 async function runProbe(db: Db): Promise<Probe> {
   const log = new Logger('quest').child('sonda-18');
-  const acc = await signupAccount();
-  const cfg: BotConfig = {
-    target: process.env.WYD_TARGET?.trim() || 'reseau.proxy.rlwy.net:56950',
-    clientVersion: Number(process.env.WYD_CLIENT_VERSION ?? 12000),
-    ...acc,
-    charPrefix: process.env.WYD_CHAR_PREFIX?.trim() || 'bot',
-    charClass: 0,
-  };
-  const name = newCharName(cfg.charPrefix);
-  const sel = await login(cfg, log);
-  await createCharacter(sel, name, 0, log);
-  sel.close();
+  const pc = await provideChar({ charClass: 0, game: loadDbConfig(), log, purpose: 'quest-18 sonda' });
+  const { cfg, char: name } = pc;
   await seedMount(mountItem(ITEM.lobo, { hp: 10000, racao: 50 }), [[SRC, stack(ITEM.racaoLobo, 5)]], { city: CITY.erion })(db, name);
   const c = await login(cfg, log);
   const out: Probe = {};
@@ -160,6 +148,7 @@ async function runProbe(db: Db): Promise<Probe> {
     }
   } finally {
     c.close();
+    await pc.release();
   }
   log.info('sonda', out as Record<string, unknown>);
   return out;
@@ -228,10 +217,22 @@ function lastAttackerOn(frames: Received[], mobId: number): number {
 }
 
 /**
+ * Estados do Equip[14] na ordem em que o servidor os mandou (SendItem do slot da montaria) desde `since`. Conta as
+ * mortes pela cria que o bot não provocou: o setGroupBattle puxa o grupo de spawn inteiro, e a cria mata também esses.
+ */
+function mountSteps(c: GameClient, since: number): MountState[] {
+  return c.framesSince(since)
+    .filter((f) => f.header.type === Op.SendItem && f.body.length >= 4)
+    .map((f) => P.parseSendItem(f.body))
+    .filter((x) => x.place === P.PLACE_EQUIP && x.slot === MOUNT_SLOT)
+    .map((x) => readMount(x.item.eff));
+}
+
+/**
  * No Campo de Treino, provoca um mob (um golpe do bot) e deixa a cria acabar com ele; registra quem deu o último
  * golpe e o Equip[14] depois de cada morte. Para em `want` abates da cria ou no prazo.
  */
-async function criaHunt(ctx: CaseCtx, want: number, maxMs: number, mobOk: (m: Mob) => boolean): Promise<{ kills: Kill[]; cria: number[]; criaHits: number; petAt: string }> {
+async function criaHunt(ctx: CaseCtx, want: number, maxMs: number, mobOk: (m: Mob) => boolean, stop: (steps: MountState[]) => boolean = () => false): Promise<{ kills: Kill[]; cria: number[]; criaHits: number; petAt: string }> {
   const c = ctx.c;
   const me = c.self!;
   const huntStart = c.mark;
@@ -240,7 +241,7 @@ async function criaHunt(ctx: CaseCtx, want: number, maxMs: number, mobOk: (m: Mo
   const kills: Kill[] = [];
   const deadline = Date.now() + maxMs;
   const skip = new Set<number>();
-  while (kills.filter((k) => k.byCria).length < want && Date.now() < deadline) {
+  while (kills.filter((k) => k.byCria).length < want && !stop(mountSteps(c, huntStart)) && Date.now() < deadline) {
     const cria = criaIds(c);
     if (me.hp <= 0) break;
     const target = c.liveMobs().filter((m) => !m.isPlayer && !m.merchant && !cria.includes(m.id) && !skip.has(m.id) && isInTrainingField(m.x, m.y) && mobOk(m) && (m.hp || m.maxHp) > 1.5 * Math.max(1, me.damage))
@@ -276,22 +277,28 @@ async function criaHunt(ctx: CaseCtx, want: number, maxMs: number, mobOk: (m: Mo
   return { kills, cria: ids, criaHits, petAt: pet ? `(${pet.x},${pet.y})` : 'fora da visão' };
 }
 
-async function huntCase(ctx: CaseCtx, want: number, mobOk: (m: Mob) => boolean, check: (start: MountState, end: MountState, kills: Kill[], texts: string[]) => boolean): Promise<CaseResult> {
+async function huntCase(
+  ctx: CaseCtx, want: number, mobOk: (m: Mob) => boolean,
+  check: (start: MountState, end: MountState, kills: Kill[], texts: string[], steps: MountState[]) => boolean,
+  stop?: (steps: MountState[], start: MountState) => boolean,
+): Promise<CaseResult> {
   const c = ctx.c;
   const t = new Date().toISOString();
   const start = readMount(liveMount(c)?.eff);
   const startS = fmtItem(liveMount(c));
   const criaAtLogin = criaIds(c);
   const since = c.mark;
-  const h = await criaHunt(ctx, want, 6 * MIN, mobOk);
+  const h = await criaHunt(ctx, want, 6 * MIN, mobOk, stop ? (steps) => stop(steps, start) : undefined);
   const r = replyOf(c, since);
   const end = readMount(liveMount(c)?.eff);
+  const steps = mountSteps(c, since);
   const byCria = h.kills.filter((k) => k.byCria);
-  const pass = criaAtLogin.length > 0 && byCria.length >= want && check(start, end, h.kills, r.texts);
+  const stopped = !!stop && stop(steps, start);
+  const pass = criaAtLogin.length > 0 && (byCria.length >= want || stopped) && check(start, end, h.kills, r.texts, steps);
   return {
     pass,
-    evidence: { t, start: startS, end: fmtItem(liveMount(c)), criaAtLogin, criaHits: h.criaHits, damage: c.self!.damage, kills: h.kills, texts: r.texts, notices: r.notices },
-    note: `${t}: Equip[14] ${startS}; cria invocada no login: ${criaAtLogin.length ? criaAtLogin.join(',') : 'não'} (${h.criaHits} golpes da cria, cria no fim ${h.petAt}; dano do dono ${c.self!.damage}); ${h.kills.length} mortes (${byCria.length} pela cria: ${byCria.map((k) => `${k.mob} nv ${k.mobLevel} → ${k.mount}`).join('; ') || '—'}); fim ${fmtItem(liveMount(c))}; ${txt(r)}`,
+    evidence: { t, start: startS, end: fmtItem(liveMount(c)), steps, criaAtLogin, criaHits: h.criaHits, damage: c.self!.damage, kills: h.kills, texts: r.texts, notices: r.notices },
+    note: `${t}: Equip[14] ${startS}; cria invocada no login: ${criaAtLogin.length ? criaAtLogin.join(',') : 'não'} (${h.criaHits} golpes da cria, cria no fim ${h.petAt}; dano do dono ${c.self!.damage}); ${h.kills.length} mortes (${byCria.length} pela cria: ${byCria.map((k) => `${k.mob} nv ${k.mobLevel} → ${k.mount}`).join('; ') || '—'}); Equip[14] pelo servidor: ${steps.map((m) => `nv ${m.level}/abates ${m.kills}`).join(' → ') || '—'}; fim ${fmtItem(liveMount(c))}; ${txt(r)}`,
   };
 }
 
@@ -447,7 +454,10 @@ const cases: QuestCase[] = [
     type: 'feliz',
     timeoutMs: 10 * MIN,
     seed: seedMount(mountItem(ITEM.criaPorco, { level: 1, vit: 20, racao: 30, kills: 24 }), [], HUNTER),
-    run: (ctx) => huntCase(ctx, 2, (m) => m.level > 1 && m.level <= 8, (s, e, _k, texts) => s.level === 1 && e.level === 2 && e.kills === 1 && texts.length > 0),
+    // Decide pelo SendItem em que o nível subiu (a cria pode matar outros porcos do grupo depois; MobKilled.cpp:303-311).
+    run: (ctx) => huntCase(ctx, 2, (m) => m.level > 1 && m.level <= 8,
+      (s, _e, _k, texts, steps) => { const up = steps.find((m) => m.level > s.level); return s.level === 1 && !!up && up.level === 2 && up.kills === 1 && texts.length > 0; },
+      (steps, s) => steps.some((m) => m.level > s.level)),
   },
   {
     id: 'MT-06',
