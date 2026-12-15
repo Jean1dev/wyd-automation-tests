@@ -10,7 +10,7 @@
 // Cuidado: o estado é global. Com o Kefra vivo o EXP de PvE de todos cai pela metade, e derrotado
 // abre a cidade; volte ao estado anterior ao fim dos testes.
 import { Logger } from '../src/client/logger.ts';
-import { loadConfig } from '../src/config.ts';
+import { resolveConfig } from '../src/config.ts';
 import { createCharacter, enterWorld, login } from '../src/bot/session.ts';
 import { sleep } from '../src/bot/util.ts';
 import { loadDbConfig, withDb } from '../src/db/seed.ts';
@@ -24,7 +24,7 @@ if (!['derrotado', 'vivo', 'status'].includes(arg)) {
 }
 
 const log = new Logger('gm-kefra');
-const cfg = loadConfig('gm');
+const cfg = await resolveConfig('gm');
 const db = process.env.WYD_DATABASE_URL?.trim() ? loadDbConfig() : undefined;
 const state = async () => (db ? withDb(db, (d) => d.kefraState()) : undefined);
 
