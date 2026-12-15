@@ -1143,6 +1143,35 @@ npm run quest:status                  # recalcula o resumo do STATUS.md
   - 0: todos passaram ou estão bloqueados;
   - 1: algum reprovou;
   - 3: erro de execução.
+- **Com `--persist`:** reusa contas do pool em vez de criar uma por caso (veja [Persistência](#persistência-opcional)).
+
+## Persistência (opcional)
+
+Por padrão nada muda: cada caso cria uma conta nova, e as contas fixas vêm do `.env`. Com a persistência ligada, os testes usam um Postgres próprio (`WYD_PERSIST_DATABASE_URL`, separado do banco do jogo `WYD_DATABASE_URL`), com tudo no schema `wyd_tests`. O schema `public` desse banco tem tabelas de jogo que não são nossas e não são tocadas.
+
+- **Ligar:**
+  - `--persist` liga numa execução (`npm run quest -- 03 --persist`, `npm run scenario:trade -- --persist`);
+  - `WYD_PERSIST=1` no `.env` liga por padrão;
+  - `--no-persist` desliga mesmo com a variável.
+- **Pool de contas** (`npm run quest`, `secondChar`, cenário da guilda e a sonda da quest 18):
+  - cada conta tem um personagem de uma classe;
+  - o caso pega uma conta livre da classe, e o personagem volta ao **retrato de quando foi criado** antes do seed: todas as colunas de `character`, itens, guarda-volumes e ouro dele, buffs, colunas da conta (role, ...), guildas com o nome do personagem e outros personagens da conta (ex.: o Arch);
+  - sem conta livre, cria uma no portal e a guarda;
+  - no fim do caso, a conta volta ao pool;
+  - o empréstimo vence em `WYD_PERSIST_LEASE_MIN` minutos (padrão 120), então uma execução morta no meio não prende a conta para sempre;
+  - se o personagem sumiu do banco do jogo (banco zerado), a conta vira `broken` e o caso usa outra.
+- **Contas fixas** (`WYD_ACCOUNT`, `_B`, `_ARCH`, `_FOEMA`, `_BM`, `_HT`, `_TK`, `_GM`): com a persistência ligada, vêm do banco; se ainda não estiverem lá, vêm do `.env` e são guardadas. `npm run account:create -- --tk --persist` cria a conta e já a guarda.
+- **Histórico:** cada execução grava a suíte, o commit, a branch, os args, o código de saída e o relatório principal em `wyd_tests.run`, e os casos em `wyd_tests.case_result`. Os cenários não precisam de código para isso: a gravação vem do `reportDirFor`, do `writeReportFile` e do `runMain`. Uma falha ao gravar só gera aviso.
+
+```
+npm run persist:migrate                        # cria/atualiza as tabelas (também roda a cada conexão)
+npm run persist:import-env                     # guarda as contas fixas do .env
+npm run persist:accounts                       # pool e contas fixas deste WYD_TARGET (sem senhas)
+npm run persist:history -- 03 [--case CV-06]   # últimos resultados da quest 03 (ou o nome da suíte: guild, skill-tree-...)
+npm run persist:release [-- --all]             # devolve ao pool as contas com empréstimo vencido (--all: todas)
+```
+
+As contas valem por servidor (`WYD_TARGET`). O estado dos cenários longos (`state/*.json`) continua local.
 
 ## Estrutura
 
@@ -1152,7 +1181,8 @@ src/client/     GameClient (TCP, relógio de ClientTick, estado do mundo, waitFo
 src/bot/        sessão (login/PIN/personagem), movimento, viagens (Grifo, tiles), combate, grind, sobrevivência, NPCs (loja, itens, quest), quests de arena, build de atributos e maestria, skills (aprender e conjurar), equipamento, troca entre jogadores e progresso
 src/world/      Campo de Treino (zona 0x80 e spawns), Quest do Coveiro, Quest 256 passos 2–5 (NPCs, arenas, rotas, equipamento), criação do Arch e as árvores de skills das quatro classes (skills, mestre e campo de teste)
 src/scenarios/  cenários de teste e peças comuns (common.ts)
-scripts/        create-account, extract-newbie-zone e smokes manuais em scripts/dev (sessão, grind, loja, equipamento/Grifo, lista de personagens, resumo de árvore de skills)
+src/persist/    persistência opcional: banco dos testes (schema wyd_tests), pool de contas, contas fixas e histórico
+scripts/        create-account, persist, extract-newbie-zone e smokes manuais em scripts/dev (sessão, grind, loja, equipamento/Grifo, lista de personagens, resumo de árvore de skills)
 tests/          testes unitários (vitest)
 ```
 

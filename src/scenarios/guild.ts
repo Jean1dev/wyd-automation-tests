@@ -2,7 +2,7 @@
 // cidadãos e lado a lado em Armia (gold semeado pelo banco):
 //   L líder (300M) · S membro que vira sub-líder (10M) · R recruta do sub-líder (0) · X controles (50M).
 // Casos, em série (um caso feliz que reprova bloqueia os que dependem dele):
-//   GD-01 X sem 100M tenta criar → BoxOk 22, nada muda;
+//   GD-01 X sem 100M tenta criar → "Você precisa de 100000000 Gold." (_DN_D_Cost), nada muda;
 //   GD-02 L cria a guilda (/create) → cargo 9, −100M, linhas em guild/guild_member;
 //   GD-03 L recruta S (_MSG_InviteGuild) → S cargo 0, L −4M;
 //   GD-04 S, ainda membro, tenta recrutar X → recusa calada, nada muda;
@@ -19,12 +19,13 @@ import { join } from 'node:path';
 import type { GameClient } from '../client/GameClient.ts';
 import { Logger } from '../client/logger.ts';
 import type { BotConfig } from '../config.ts';
-import { randomFrom, signupAccount } from '../bot/account.ts';
-import { createGuild, GUILD_LEADER, GUILD_MEMBER, type GuildAttempt, inviteToGuild, isSubLeader, nickInfo, NOTICE_NOT_ENOUGH_COIN, promoteSub } from '../bot/guild.ts';
-import { createCharacter, enterWorld, login } from '../bot/session.ts';
+import { randomFrom } from '../bot/account.ts';
+import { createGuild, GUILD_LEADER, GUILD_MEMBER, type GuildAttempt, inviteToGuild, isSubLeader, nickInfo, promoteSub, TEXT_CREATE_NO_GOLD } from '../bot/guild.ts';
+import { enterWorld, login } from '../bot/session.ts';
 import { sleep } from '../bot/util.ts';
 import { type Db, loadDbConfig, openDb, withDb } from '../db/seed.ts';
-import { newCharName, reportDirFor, runMain, writeReportFile } from './common.ts';
+import { provideChar } from '../persist/pool.ts';
+import { reportDirFor, runMain, writeReportFile } from './common.ts';
 
 const SCENARIO = 'guild';
 const M = 1_000_000;
@@ -64,22 +65,17 @@ const q = <T>(fn: (d: Db) => Promise<T>) => withDb(db, fn);
 
 // ---------------------------------------------------------------- sessão
 
+/** Devolve as contas ao pool (com --persist) depois de fechar os clientes. */
+const releases: (() => Promise<void>)[] = [];
+
 async function setup(role: Role): Promise<Omit<Player, 'c'>> {
-  const acc = await signupAccount();
-  const cfg: BotConfig = {
-    target: process.env.WYD_TARGET?.trim() || 'reseau.proxy.rlwy.net:56950',
-    clientVersion: Number(process.env.WYD_CLIENT_VERSION ?? 12000),
-    ...acc,
-    charPrefix: process.env.WYD_CHAR_PREFIX?.trim() || 'bot',
-    charClass: 0,
-  };
-  const name = newCharName(cfg.charPrefix);
-  // Criação na seleção: sem save de logout pendente, a semente do banco não é sobrescrita.
-  const sel = await login(cfg, log.child(role));
-  await createCharacter(sel, name, cfg.charClass, log.child(role));
-  sel.close();
+  // Conta nova (ou, com --persist, uma do pool com o personagem resetado). Criado na seleção ou
+  // resetado deslogado: sem save de logout pendente, a semente do banco não é sobrescrita.
+  const pc = await provideChar({ charClass: 0, game: db, log: log.child(role), purpose: `${SCENARIO} ${role}` });
+  releases.push(pc.release);
+  const { cfg, char: name } = pc;
   await q((d) => d.setCharacter(name, { clan: CLAN, citizen: 1, coin: COIN[role], guild_id: 0, guild_level: 0 }));
-  log.info('jogador pronto', { role, account: acc.account, name, coin: COIN[role] });
+  log.info('jogador pronto', { role, account: cfg.account, name, coin: COIN[role] });
   return { role, cfg, name };
 }
 
@@ -161,8 +157,10 @@ async function main(): Promise<number> {
       const a = await createGuild(X.c, `${guildName}x`, log);
       await sleep(DB_LAG_MS);
       const row = await q((d) => d.guild(`${guildName}x`));
-      const pass = !a.applied && a.notice === NOTICE_NOT_ENOUGH_COIN && delta(a) === 0 && !row && !X.c.self!.guild;
-      return { pass, note: pass ? undefined : `esperado BoxOk ${NOTICE_NOT_ENOUGH_COIN} sem guilda; veio ${a.applied ? 'guilda criada' : `notice ${a.notice ?? 'nenhum'}`}`, evidence: { attempt: a, dbGuild: row ?? null } };
+      // Legado: _MSG_MessageWhisper.cpp:192-197 manda _DN_D_Cost (204) num MessagePanel (w2pp-OpenWYD#546).
+      const pass = !a.applied && a.text === TEXT_CREATE_NO_GOLD && a.notice === undefined && delta(a) === 0 && !row && !X.c.self!.guild;
+      const got = a.applied ? 'guilda criada' : a.text !== undefined ? `texto "${a.text}"` : `notice ${a.notice ?? 'nenhum'}`;
+      return { pass, note: pass ? undefined : `esperado "${TEXT_CREATE_NO_GOLD}" sem guilda; veio ${got}`, evidence: { attempt: a, dbGuild: row ?? null } };
     });
 
     await run({ id: 'GD-02', title: 'Líder cria a guilda', type: 'feliz' }, [], async () => {
@@ -171,7 +169,7 @@ async function main(): Promise<number> {
       const row = await q((d) => d.guild(guildName));
       guildId = a.tag?.guild ?? row?.id ?? 0;
       const problems: string[] = [];
-      if (!a.applied) problems.push(`sem CreateMob de líder (notice ${a.notice ?? 'nenhum'})`);
+      if (!a.applied) problems.push(`sem CreateMob de líder (${a.text !== undefined ? `texto "${a.text}"` : `notice ${a.notice ?? 'nenhum'}`})`);
       if (delta(a) !== -CREATE_COST) problems.push(`gold ${delta(a)}, esperado −${CREATE_COST}`);
       if (!row) problems.push('guilda ausente na tabela guild');
       else {
@@ -271,6 +269,7 @@ async function main(): Promise<number> {
     log.error('execução interrompida', { err: e instanceof Error ? e.stack : error });
   } finally {
     for (const p of Object.values(players ?? {})) p.c.close();
+    for (const r of releases) await r().catch((e) => log.warn('conta não devolvida ao pool', { err: e instanceof Error ? e.message : String(e) }));
   }
 
   const failed = cases.filter((k) => k.status !== 'passa');

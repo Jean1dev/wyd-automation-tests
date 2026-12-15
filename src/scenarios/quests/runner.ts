@@ -8,17 +8,18 @@
 //   npm run quest -- 03                 # todos os casos da quest 03, em série
 //   npm run quest -- 03 --case CV-06    # um caso (pode repetir --case)
 //   npm run quest -- 03 --list          # só lista os casos
+//   npm run quest -- 03 --persist       # reusa contas do banco dos testes (personagem resetado) e grava o histórico
 //
 // Saída: 0 = todos passaram (ou bloqueados) · 1 = algum reprovou · 3 = erro de execução.
 import { join } from 'node:path';
 import type { GameClient } from '../../client/GameClient.ts';
 import { Logger } from '../../client/logger.ts';
 import type { BotConfig } from '../../config.ts';
-import { signupAccount } from '../../bot/account.ts';
-import { createCharacter, enterWorld, login } from '../../bot/session.ts';
+import { enterWorld, login } from '../../bot/session.ts';
 import { sleep } from '../../bot/util.ts';
 import { type Db, type DbConfig, loadDbConfig, openDb, withDb } from '../../db/seed.ts';
-import { newCharName, reportDirFor, runMain, writeReportFile } from '../common.ts';
+import { provideChar, SAVE_GRACE_MS } from '../../persist/pool.ts';
+import { reportDirFor, runMain, writeReportFile } from '../common.ts';
 import { QUESTS } from './index.ts';
 
 export type CaseType = 'feliz' | 'controle' | 'borda';
@@ -44,6 +45,8 @@ export interface CaseCtx {
   query<T>(fn: (db: Db, char: string) => Promise<T>): Promise<T>;
   /** Reconecta sem mexer no banco (ex.: conferir o que persiste no relogin). */
   relog(): Promise<GameClient>;
+  /** Roda no fim do caso, depois de fechar o cliente principal, na ordem inversa (ex.: fechar e devolver a segunda conta). */
+  defer(fn: () => Promise<void> | void): void;
 }
 
 export interface QuestCase {
@@ -87,9 +90,6 @@ export interface CaseReport {
   evidence?: Record<string, unknown>;
 }
 
-/** Espera o servidor salvar o personagem depois de sair (o logout grava por cima do banco). */
-const SAVE_GRACE_MS = 6000;
-
 async function enter(cfg: BotConfig, char: string, log: Logger): Promise<GameClient> {
   const c = await login(cfg, log);
   await enterWorld(c, char, log);
@@ -120,24 +120,16 @@ export async function runCase(quest: QuestSpec, k: QuestCase, dir: string, log: 
   }
   let c: GameClient | undefined;
   let timer: NodeJS.Timeout | undefined;
+  const deferred: (() => Promise<void> | void)[] = [];
   try {
-    const acc = await signupAccount();
-    const cfg: BotConfig = {
-      target: process.env.WYD_TARGET?.trim() || 'reseau.proxy.rlwy.net:56950',
-      clientVersion: Number(process.env.WYD_CLIENT_VERSION ?? 12000),
-      ...acc,
-      charPrefix: process.env.WYD_CHAR_PREFIX?.trim() || 'bot',
-      charClass: k.charClass ?? 0,
-    };
-    const char = newCharName(cfg.charPrefix);
-    rep.account = acc.account;
+    // Conta nova (ou, com --persist, uma do pool com o personagem resetado). Personagem criado na
+    // seleção ou resetado deslogado: não há save de logout pendente por cima do seed.
+    const pc = await provideChar({ charClass: k.charClass ?? 0, game: db, log: clog, purpose: `quest-${quest.id} ${k.id}` });
+    deferred.push(pc.release);
+    const { cfg, char } = pc;
+    rep.account = cfg.account;
     rep.char = char;
-    clog.info('conta nova', { account: acc.account, char });
 
-    // Criação na seleção: o personagem nunca entrou no mundo, então não há save de logout pendente.
-    const sel = await login(cfg, clog);
-    await createCharacter(sel, char, cfg.charClass, clog);
-    sel.close();
     if (k.seed) await withDb(db, (d) => k.seed!(d, char));
     c = await enter(cfg, char, clog);
 
@@ -163,6 +155,7 @@ export async function runCase(quest: QuestSpec, k: QuestCase, dir: string, log: 
         ctx.c = c;
         return c;
       },
+      defer: (fn) => { deferred.push(fn); },
     };
     const limit = k.timeoutMs ?? 10 * 60_000;
     const timeout = new Promise<never>((_, rej) => { timer = setTimeout(() => rej(new Error(`caso passou do tempo máximo (${limit / 60000} min)`)), limit); });
@@ -176,6 +169,13 @@ export async function runCase(quest: QuestSpec, k: QuestCase, dir: string, log: 
   } finally {
     if (timer) clearTimeout(timer);
     c?.close();
+    for (const fn of deferred.reverse()) {
+      try {
+        await fn();
+      } catch (e) {
+        clog.warn('limpeza do caso falhou', { err: e instanceof Error ? e.message : String(e) });
+      }
+    }
   }
   rep.finishedAt = new Date().toISOString();
   clog.info('resultado', { id: k.id, status: rep.status, note: rep.note, error: rep.error });
@@ -188,7 +188,7 @@ async function main(): Promise<number> {
   const qid = argv.find((a) => /^\d{2}$/.test(a));
   const log = new Logger('quest');
   if (!qid || !QUESTS[qid]) {
-    log.error('uso: npm run quest -- NN [--case ID]... [--list]', { quests: Object.keys(QUESTS) });
+    log.error('uso: npm run quest -- NN [--case ID]... [--list] [--persist | --no-persist]', { quests: Object.keys(QUESTS) });
     return 3;
   }
   const quest = await QUESTS[qid]();

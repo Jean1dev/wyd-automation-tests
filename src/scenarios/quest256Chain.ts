@@ -27,7 +27,7 @@
 import { join } from 'node:path';
 import type { GameClient } from '../client/GameClient.ts';
 import { Logger } from '../client/logger.ts';
-import { loadConfig, type BotConfig } from '../config.ts';
+import { resolveConfig, type BotConfig } from '../config.ts';
 import { ALL_STR, BUILDS, spendBuild, type StatReq } from '../bot/build.ts';
 import { fight } from '../bot/combat.ts';
 import { equipFromCarry, sellItem, type EquipResult, type Sale } from '../bot/equip.ts';
@@ -568,7 +568,7 @@ async function runSession(cfg: BotConfig, state: State, deadline: number): Promi
 }
 
 async function main(): Promise<number> {
-  const cfg = loadConfig();
+  const cfg = await resolveConfig();
   let state = progress.load();
 
   if (flag('--cleanup') || flag('--fresh')) {
