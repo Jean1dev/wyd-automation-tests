@@ -102,7 +102,6 @@ const azranCase = (id: string, title: string, type: QuestCase['type'], coin: num
   run: async (ctx) => check(await click(ctx, NPC.dragaoAzran, true)),
 });
 
-const NPC_AUSENTE = process.env.WYD_ASSUME_534 === '1' ? undefined : 'ausente no servidor: o Guarda_da_Sorte não aparece para o cliente (w2pp-OpenWYD#534; o Jeffi já aparece desde o deploy 484ca66); rode de novo depois do deploy';
 const AZ_FULL = 2_000_000;
 
 const quest: QuestSpec = {
@@ -201,7 +200,7 @@ const quest: QuestSpec = {
       blocked: 'descartado: g_pTreasure só se preenche pelos comandos de GM +trsource/+trtarget/+trrate do legado (imple.cpp:857-918); o Go não tem esses comandos e mantém a tabela zerada como o gameconfig.txt (golddragon.go, goldDragonTreasure), então o ramo não é alcançável em produção',
     },
     {
-      id: 'GR-01', blocked: NPC_AUSENTE, title: '28× Bolsa da Sorte: 4007 só com 1 ou 3, nunca 2', type: 'borda',
+      id: 'GR-01', title: '28× Bolsa da Sorte: 4007 só com 1 ou 3, nunca 2', type: 'borda',
       timeoutMs: 15 * 60_000,
       seed: async (db, ch) => { await level(db, ch, 0); for (let i = 0; i < 28; i++) await db.putItem(ch, 'carry', i, { index: ITEM.bolsaDaSorte }); },
       run: async (ctx) => {
@@ -224,7 +223,7 @@ const quest: QuestSpec = {
       },
     },
     {
-      id: 'GR-02', blocked: NPC_AUSENTE, title: 'Sem a Bolsa da Sorte', type: 'controle',
+      id: 'GR-02', title: 'Sem a Bolsa da Sorte', type: 'controle',
       seed: async (db, ch) => level(db, ch, 0),
       run: async (ctx) => { const k = await click(ctx, NPC.guardaSorte); return result(k, said(k, SAY.bring) && unchanged(k)); },
     },

@@ -9,6 +9,9 @@ import { StallError } from '../bot/grind.ts';
 import { REPORTS_DIR, type Progress } from '../bot/progress.ts';
 import { createCharacter, deleteCharacter, login, SessionError } from '../bot/session.ts';
 import { sleep } from '../bot/util.ts';
+import { persistEnabled } from '../persist/enabled.ts';
+import { beginSuite, flushResults, noteReport } from '../persist/results.ts';
+import { store } from '../persist/store.ts';
 
 // ---------------------------------------------------------------- CLI
 
@@ -26,12 +29,16 @@ export const opt = (f: string) => { const i = argv.indexOf(f); return i >= 0 ? a
 /** Pasta do relatório desta execução: reports/<data>-<cenário>/. */
 export function reportDirFor(scenario: string): string {
   const runStamp = new Date().toISOString().replace(/[:.]/g, '-');
-  return join(REPORTS_DIR, `${runStamp}-${scenario}`);
+  const dir = join(REPORTS_DIR, `${runStamp}-${scenario}`);
+  // Com a persistência ligada, a primeira pasta da execução abre a suíte no histórico.
+  beginSuite(scenario, dir);
+  return dir;
 }
 
 export function writeReportFile(dir: string, report: object, log: Logger): void {
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'report.json'), JSON.stringify(report, (_k, v) => (typeof v === 'bigint' ? v.toString() : v), 2) + '\n');
+  noteReport(dir, report);
   log.info('relatório gravado', { dir });
 }
 
@@ -133,12 +140,23 @@ export async function runWithReconnect(log: Logger, deadline: number, session: (
   return { outcome: 'error', error };
 }
 
-/** Ponto de entrada: converte o código de saída e trata erro inesperado como execução quebrada (3). */
+/**
+ * Ponto de entrada: converte o código de saída e trata erro inesperado como execução quebrada (3).
+ * Com a persistência ligada, abre o banco dos testes antes (falha cedo, sem gastar logins) e grava o
+ * histórico da execução no fim.
+ */
 export function runMain(main: () => Promise<number>, log: Logger): void {
-  main().then(
-    (code) => process.exit(code),
-    (e) => {
+  const warn = (msg: string, data: Record<string, unknown>) => log.warn(msg, data);
+  const start = persistEnabled() ? store().then(() => log.info('persistência ligada')) : Promise.resolve();
+  start.then(main).then(
+    async (code) => {
+      const runId = await flushResults(code, warn);
+      if (runId) log.info('histórico gravado', { run: runId });
+      process.exit(code);
+    },
+    async (e) => {
       log.error('erro', { err: e instanceof Error ? e.stack : String(e) });
+      await flushResults(3, warn);
       process.exit(3);
     },
   );

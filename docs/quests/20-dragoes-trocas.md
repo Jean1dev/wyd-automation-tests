@@ -60,6 +60,8 @@ Rodada de 2026-12-15 (deploy `3aa2300d`, `npm run quest -- 20 --case DD-04a --ca
 
 Rodada de 2026-12-12/13 (deploy `484ca66`): AZ-01…05 e DD-01…03 ✅; DD-04/05 ⏸️ (#36). O `Jeffi` agora aparece, então os JF rodam sem a trava: JF-01…05 ✅ (03:07–03:15 UTC, `reports/2026-12-13T03-05-13-691Z-quest-20`). A `Guarda_da_Sorte` continua sem aparecer perto de (2098,2101): GR-01/02 seguem ⏸️ pela [#534](https://github.com/Jean1dev/w2pp-OpenWYD/issues/534), que fica aberta só por ela. Para rodar os GR depois da correção: `WYD_ASSUME_534=1 npm run quest -- 20 --case GR-01 --case GR-02`.
 
+Reteste de 2026-12-15 (deploy 3aa2300, depois do fechamento da [~~#534~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/534)): a `Guarda_da_Sorte` aparece e a trava `WYD_ASSUME_534` saiu da suíte. GR-01 ✅ (00:18 UTC: 28 cliques, 22× quantidade 1, 6× quantidade 3, nunca 2) e GR-02 ✅ ("Você deve trazer o item Bolsa_da_Sorte.", gold intacto).
+
 Rodada de 2026-12-11 no Railway (`npm run quest -- 20`): 8 ✅, 0 ❌, 7 ⏸️, 2 sem rota.
 
 | Caso | Resultado |
@@ -70,4 +72,4 @@ Rodada de 2026-12-11 no Railway (`npm run quest -- 20`): 8 ✅, 0 ❌, 7 ⏸️,
 | GR-01, GR-02 | ⏸️ a `Guarda_da_Sorte` não aparece para o cliente: [w2pp-OpenWYD#534](https://github.com/Jean1dev/w2pp-OpenWYD/issues/534) |
 | JF-01 a JF-05 | ⏸️ o `Jeffi` não aparece para o cliente (a quest 08 também falha por isso): [w2pp-OpenWYD#534](https://github.com/Jean1dev/w2pp-OpenWYD/issues/534) |
 
-Depois do deploy da correção do #534, rode `WYD_ASSUME_534=1 npm run quest -- 20` para executar GR e JF.
+Desde 2026-12-15 o GR e o JF rodam sem trava: `npm run quest -- 20`.

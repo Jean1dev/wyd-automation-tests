@@ -25,7 +25,7 @@
 import { join } from 'node:path';
 import type { GameClient } from '../client/GameClient.ts';
 import { Logger } from '../client/logger.ts';
-import { loadConfig, type BotConfig } from '../config.ts';
+import { resolveConfig, type BotConfig } from '../config.ts';
 import { ALL_STR, BUILDS, spendBuild } from '../bot/build.ts';
 import { equipFromCarry, type EquipResult } from '../bot/equip.ts';
 import { walkPath } from '../bot/movement.ts';
@@ -430,7 +430,7 @@ async function cleanup(cfg: BotConfig, state: State): Promise<void> {
 }
 
 async function main(): Promise<number> {
-  const cfg = loadConfig('arch');
+  const cfg = await resolveConfig('arch');
   let state = progress.load();
   if (flag('--cleanup') || flag('--fresh')) {
     if (state.charName || state.fillers.length) await cleanup(cfg, state);
