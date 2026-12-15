@@ -79,9 +79,29 @@ Issue no servidor: [w2pp-OpenWYD#535](https://github.com/Jean1dev/w2pp-OpenWYD/i
 |---|---|
 | ALQ-02 Mortal recusado | ❌ CombineComplete 0 e nada consumido, mas **sem a fala**; comentado no #535 (quarto NPC com o defeito) |
 
-## Pendentes (ainda na #32)
+## Resultado de 2026-12-15 (deploy `3aa2300d`): 9 ✅, 6 ❌
 
-AGT-01 (Shany) e ALQ-03 (Dedekinto), ALQ-04 (Lindy 9×413), AY-02, AY-04, AY-05, TN-01, CP-01..04, OD-01..05 e OD-11,  Faltam os opcodes de combinação da Agatha (0x03BA), da Ailyn (0x03B5), do Tiny (0x03C0) e da Shany (0x02C4) em `src/protocol/opcodes.ts`, além das regras de cada um.
+Os opcodes da Agatha, da Ailyn e do Odin já estavam no bot. Os casos que restavam da #32 foram montados com seed no banco: `seedGrid`, `refusal` e `tries` em `q29-composicoes.ts`. Os casos de sorteio (`tries`) repetem a receita até ver o desfecho pedido. Relatórios: `reports/2026-12-15T00-31-19-357Z-quest-29` e `reports/2026-12-15T04-01-36-053Z-quest-29`.
+
+| Caso | Resultado |
+|---|---|
+| AGT-01 Agatha: Arch +9 + mortal +9 + 4 Pedras da Luz | ❌ chegou `CombineComplete 2`, com o estado igual ao do legado: Arch e pedras consumidas, mortal mantido. Faltou "Combinação de item falhou." (`_MSG_CombineItemAgatha.cpp:122-125`): [#554](https://github.com/Jean1dev/w2pp-OpenWYD/issues/554), [finding 091](../findings/091-combinacao-sorteio-sem-texto.md) |
+| AGT-02b Agatha com mortal de ITEMLEVEL 3 | ✅ "Há algo de errado na combinação." e `CombineComplete 0`, nada consumido |
+| AY-02 Ailyn até o sucesso (4 tentativas, 50M cada) | ❌ veio `CombineComplete 2` nas 4 tentativas, sem texto ([#554](https://github.com/Jean1dev/w2pp-OpenWYD/issues/554)). Com a chance de 10%, o sucesso não sair em 4 tentativas é normal (0,9⁴ ≈ 66%). O defeito é só o texto |
+| AY-04 Ailyn com Esmeralda 2442 num item de grade 5 | ✅ recusa com "Há algo de errado na combinação.", nada consumido. No legado, a gema errada invalida a receita (`GetFunc.cpp:385-396`). A #32 esperava uma taxa extra |
+| AY-05 Ailyn até uma falha | ✅ 50M e as joias perdidos, os dois +9 intactos. O texto da falha também falta (#554) |
+| CP-01 Compositor: Maça_Gótica + Diamante + sacrifício +9 | ✅ 3 falhas e 1 sucesso (2475) em 4 tentativas. O Compositor do legado não manda texto no sorteio |
+| CP-02 Compositor com sacrifício +6 | ✅ recusa com texto, nada consumido |
+| CP-04 Compositor com sacrifício de ITEMLEVEL menor | ✅ recusa com texto, nada consumido |
+| OD-01 Odin, composição celestial (3802 + 1226 +15 + 542 + secretas) | ❌ veio `CombineComplete 2` e o 1226 voltou à `InvenPos[1]`, igual ao legado. Faltou "Falha ao combinar.  r/c" (`_MSG_CombineItemOdin.cpp:232-235`): #554 |
+| OD-02 Odin, composição de sets com Lac10×2 + 1101 +10 + secretas | ❌ veio `CombineComplete 1`, mas o 413 da `InvenPos[1]` ficou. No legado, `Extra(413) = 0` apaga o item (`:138`): [#555](https://github.com/Jean1dev/w2pp-OpenWYD/issues/555), [finding 092](../findings/092-odin-composicao-extra-zero.md) |
+| OD-10 cristais fora de ordem | ❌ mesmo caso do OD-02 (sobrou 21:421). Em 2026-12-11 o caso passava porque esperava o comportamento do Go. Agora espera o do legado: #555 |
+| OD-12 receita com 747 | ❌ idem (sobrou 21:422): #555 |
+| OD-11 Capa celestial +3 → +4 | ✅ `CombineComplete 1`, capa 4006 sanc 4, janela consumida |
+| OD-11b Capa celestial com a capa +9 | ✅ `CombineComplete 0`, nada consumido (`:86-90`) |
+| ALQ-04 Lindy com o 1º Lac em pilha de 9 | ✅ `CombineComplete 0`, inventário e nível intactos depois do relog |
+
+Com isso, todos os casos da #32 foram rodados, exceto ALQ-03 e TN-01, descartados abaixo com motivo.
 
 Suíte: `src/scenarios/quests/q29-composicoes.ts`. Constantes: `src/world/quests/29-composicoes.ts`. Comando: `npm run quest -- 29`.
 
