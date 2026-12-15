@@ -346,6 +346,11 @@ export function standardParm2(parm1: number, parm2: number): Buffer {
   return b;
 }
 
+/** MSG_UpdateItem (0x0374): ItemID i32@0 (id do chão + 10000), State i32@4 (1 = abrir, 3 = trancar). */
+export function updateItem(itemId: number, state: number): Buffer {
+  return standardParm2(itemId, state);
+}
+
 /** MSG_PKMode (0x0399): a tecla K (_MSG_PKMode.cpp, handler/pkmode.go). */
 export function pkMode(on: boolean): Buffer {
   return standardParm(on ? 1 : 0);

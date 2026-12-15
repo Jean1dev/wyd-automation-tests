@@ -86,6 +86,8 @@ export const Op = {
   CNFMobKill: 0x0338, // morte anunciada pelo legado (Hold@0 KilledMob u16@4 Killer u16@6 Exp i64@12)
   SendArchEffect: 0x03b4, // Arch criado: STANDARDPARM com o slot do novo personagem
   CombineComplete: 0x03a7, // resultado de combinação: STANDARDPARM 0 inválida, 1 sucesso, 2 falhou
+  UpdateItem: 0x0374, // portão (MSG_UpdateItem: ItemID i32 = id do chão + 10000, State i32: 1 abrir, 3 trancar); o servidor ecoa quando o estado muda
+  ChallangeConfirm: 0x028f, // desafio da zona de guilda (MSG_STANDARDPARM2: Parm1 = id do NPC no legado)
   SendAffect: 0x03b9, // buffs/debuffs do personagem: STRUCT_AFFECT[32] {Type u8, Value u8, Level u16, Time u32}
 } as const;
 
