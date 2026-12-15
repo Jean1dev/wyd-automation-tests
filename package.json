@@ -34,7 +34,12 @@
     "scenario:tk-3": "tsx src/scenarios/skillTree.ts --tree tk-3",
     "scenario:coliseu": "tsx src/scenarios/quests/runner.ts 90",
     "quest": "tsx src/scenarios/quests/runner.ts",
-    "quest:status": "tsx scripts/quest-status.ts"
+    "quest:status": "tsx scripts/quest-status.ts",
+    "persist:migrate": "tsx scripts/persist.ts migrate",
+    "persist:import-env": "tsx scripts/persist.ts import-env",
+    "persist:accounts": "tsx scripts/persist.ts accounts",
+    "persist:history": "tsx scripts/persist.ts history",
+    "persist:release": "tsx scripts/persist.ts release"
   },
   "devDependencies": {
     "@types/node": "^22.20.5",

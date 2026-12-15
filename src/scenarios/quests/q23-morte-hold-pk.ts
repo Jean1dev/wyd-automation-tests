@@ -10,7 +10,7 @@
 // - PK-05: /gm tick regen (w2pp-OpenWYD#470) na conta WYD_ACCOUNT_GM, com account.role 'moderator' só durante o caso.
 import type { GameClient, Mob } from '../../client/GameClient.ts';
 import { Logger } from '../../client/logger.ts';
-import { loadConfig } from '../../config.ts';
+import { resolveConfig } from '../../config.ts';
 import { fight } from '../../bot/combat.ts';
 import { walkPath, walkTo } from '../../bot/movement.ts';
 import { framesOf, killPlayer, placePair, recordMessages, setPkMode } from '../../bot/pvp.ts';
@@ -224,7 +224,7 @@ function expZeroCase(o: { label: string }) {
 let gmRestore: { account: string; role: string } | undefined;
 
 async function gmLogin() {
-  const cfg = loadConfig('gm');
+  const cfg = await resolveConfig('gm');
   const log = new Logger('gm');
   let c = await login(cfg, log);
   let name = c.selChars[0]?.name;
@@ -252,7 +252,7 @@ async function restoreGmRole(db: Db): Promise<void> {
 
 /** Liga a role moderator da conta GM e testa se o /gm tick existe (resposta com "tick regen"). */
 async function tickRegenPrecheck(db: Db): Promise<string | undefined> {
-  const cfg = loadConfig('gm');
+  const cfg = await resolveConfig('gm');
   const before = (await db.accountRole(cfg.account)) ?? 'player';
   if (before === 'player') {
     await db.setAccountRole(cfg.account, 'moderator');

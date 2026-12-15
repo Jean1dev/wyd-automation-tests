@@ -13,9 +13,13 @@
 //      npm run account:create -- --ht       # conta dos cenários de skills da Huntress (WYD_ACCOUNT_HT/WYD_PASSWORD_HT)
 //      npm run account:create -- --tk       # conta dos cenários de skills do TransKnight (WYD_ACCOUNT_TK/WYD_PASSWORD_TK)
 //      npm run account:create -- --gm       # conta de GM (WYD_ACCOUNT_GM/WYD_PASSWORD_GM) do npm run gm:kefra; a role vem do banco
+//      ... --persist                        # guarda também no banco dos testes (WYD_PERSIST_DATABASE_URL) como conta fixa
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DEFAULT_PORTAL, mask, randomFrom, signupAccount, SignupError } from '../src/bot/account.ts';
+import { persistEnabled } from '../src/persist/enabled.ts';
+import { type FixedKey, putFixed } from '../src/persist/fixed.ts';
+import { closeStore } from '../src/persist/store.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const ENV = resolve(ROOT, '.env');
@@ -55,3 +59,12 @@ set(`WYD_PASSWORD${sfx}`, password);
 if (!current.WYD_PIN) set('WYD_PIN', randomFrom('0123456789', 6));
 writeFileSync(ENV, text);
 console.log(`.env: WYD_ACCOUNT${sfx}, WYD_PASSWORD${sfx}${current.WYD_PIN ? '' : ' e WYD_PIN'} preenchidos`);
+
+if (persistEnabled()) {
+  // O PIN da conta: o do sufixo, senão o principal (o mesmo que o loadConfig usa).
+  const env = Object.fromEntries(text.split(/\r?\n/).filter((l) => l.includes('=') && !l.startsWith('#')).map((l) => [l.slice(0, l.indexOf('=')).trim(), l.slice(l.indexOf('=') + 1).trim()]));
+  const key = (sfx ? sfx.slice(1).toLowerCase() : 'a') as FixedKey;
+  await putFixed(key, { account: name, password, pin: env[`WYD_PIN${sfx}`] || env.WYD_PIN });
+  await closeStore();
+  console.log(`banco dos testes: conta fixa "${key}" guardada`);
+}

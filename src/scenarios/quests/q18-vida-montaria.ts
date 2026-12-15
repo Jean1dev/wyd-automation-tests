@@ -10,15 +10,14 @@
 // viram ⏸️ com o link do PR.
 import type { GameClient, Mob, Received } from '../../client/GameClient.ts';
 import { Logger } from '../../client/logger.ts';
-import type { BotConfig } from '../../config.ts';
-import { signupAccount } from '../../bot/account.ts';
 import { enterTrainingField } from '../../bot/grind.ts';
 import { stepTo, walkTo } from '../../bot/movement.ts';
 import { approachNpc, type NpcSpec } from '../../bot/npc.ts';
-import { createCharacter, enterWorld, login } from '../../bot/session.ts';
+import { enterWorld, login } from '../../bot/session.ts';
 import { teleportTile } from '../../bot/travel.ts';
 import { dist, sleep } from '../../bot/util.ts';
-import type { Db, SeedItem } from '../../db/seed.ts';
+import { type Db, type SeedItem, loadDbConfig } from '../../db/seed.ts';
+import { provideChar } from '../../persist/pool.ts';
 import { Op } from '../../protocol/opcodes.ts';
 import * as P from '../../protocol/packets.ts';
 import { TELEPORT } from '../../world/quest256.ts';
@@ -27,7 +26,6 @@ import {
   absorbConsistent, adultBonus, binomialOk, CITY, EF_AMOUNT, EF_INCUDELAY, ITEM, killCounts, type MountState, MOUNT_SLOT,
   mountEff, NPC, OP_SOUND_EFFECT, PRICE, readMount, SOUND_RACAO,
 } from '../../world/quests/18-vida-montaria.ts';
-import { newCharName } from '../common.ts';
 import type { CaseCtx, CaseResult, QuestCase, QuestSpec } from './runner.ts';
 
 const PR472 = 'https://github.com/Jean1dev/w2pp-OpenWYD/pull/472';
@@ -129,18 +127,8 @@ let probe: Promise<Probe> | undefined;
  */
 async function runProbe(db: Db): Promise<Probe> {
   const log = new Logger('quest').child('sonda-18');
-  const acc = await signupAccount();
-  const cfg: BotConfig = {
-    target: process.env.WYD_TARGET?.trim() || 'reseau.proxy.rlwy.net:56950',
-    clientVersion: Number(process.env.WYD_CLIENT_VERSION ?? 12000),
-    ...acc,
-    charPrefix: process.env.WYD_CHAR_PREFIX?.trim() || 'bot',
-    charClass: 0,
-  };
-  const name = newCharName(cfg.charPrefix);
-  const sel = await login(cfg, log);
-  await createCharacter(sel, name, 0, log);
-  sel.close();
+  const pc = await provideChar({ charClass: 0, game: loadDbConfig(), log, purpose: 'quest-18 sonda' });
+  const { cfg, char: name } = pc;
   await seedMount(mountItem(ITEM.lobo, { hp: 10000, racao: 50 }), [[SRC, stack(ITEM.racaoLobo, 5)]], { city: CITY.erion })(db, name);
   const c = await login(cfg, log);
   const out: Probe = {};
@@ -160,6 +148,7 @@ async function runProbe(db: Db): Promise<Probe> {
     }
   } finally {
     c.close();
+    await pc.release();
   }
   log.info('sonda', out as Record<string, unknown>);
   return out;

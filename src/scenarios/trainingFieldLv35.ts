@@ -18,7 +18,7 @@
 import { join } from 'node:path';
 import type { GameClient, Received } from '../client/GameClient.ts';
 import { Logger } from '../client/logger.ts';
-import { loadConfig, type BotConfig } from '../config.ts';
+import { resolveConfig, type BotConfig } from '../config.ts';
 import { grindUntil, type LevelUpRecord } from '../bot/grind.ts';
 import { selfTeleportIn, walkPath } from '../bot/movement.ts';
 import { Progress } from '../bot/progress.ts';
@@ -356,7 +356,7 @@ const clock = new PlayClock();
 const playMs = () => clock.ms();
 
 async function main(): Promise<number> {
-  const cfg = loadConfig();
+  const cfg = await resolveConfig();
   let state = progress.load();
 
   if (flag('--cleanup') || flag('--fresh')) {
