@@ -39,3 +39,7 @@ Não há NPC de guilda. A guilda é criada e administrada por comandos de chat, 
 | GD-06 | Sub-líder recruta | GD-05; S: 10M | S: InviteGuild(R) | R com a guilda e cargo 0; S −4M; `guild_member` (R, 0) | feliz |
 | GD-07 | Persistência | GD-06 | os quatro relogam | `character.guild_id`/`guild_level` L 9, S 6..8, R 0, X sem guilda; gold do banco = gold ao vivo; CreateMob visto pelos outros igual | feliz |
 | GD-08 | Nome registrado | GD-02 | L: `/nick <L>` | a linha traz o nome da guilda | borda |
+
+## Reteste de 2026-12-15 (deploy 3aa2300, w2pp-OpenWYD#548)
+
+`npm run scenario:guild` às 00:10 UTC, segunda-feira: GD-01…GD-08 ✅ (`reports/2026-12-15T00-10-11-666Z-guild`). O GD-01 recebeu o painel "Você precisa de 100000000 Gold." (`_DN_D_Cost`, 204), sem BoxOk 22, sem guilda e sem gasto. A recusa de domingo do GD-02 (texto 549) só pode ser conferida num domingo.
