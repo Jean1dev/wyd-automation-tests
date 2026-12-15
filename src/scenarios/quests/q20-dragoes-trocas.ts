@@ -3,7 +3,8 @@
 // personagem novo semeado pelo banco; o bot anda até o NPC, manda o MSG_Quest e confere a fala, o gold e o
 // inventário/equipamento na hora (cliente) e, nos felizes, no banco depois do relog.
 //
-// Sem rota de bot (⏸️): DD-04 (mapa de tesouro) e DD-05 (+trsource/+trrate são comandos de GM).
+// DD-04 cobre o Mapa do Tesouro (CombineTreasureMap) e a tabela g_pTreasure vazia. DD-05 fica descartado: a tabela só se
+// preenche pelos comandos de GM +trsource/+trtarget/+trrate do legado (imple.cpp:857-918), que o Go não tem (golddragon.go).
 import type { GameClient } from '../../client/GameClient.ts';
 import { walkPath, walkTo } from '../../bot/movement.ts';
 import { type NpcSpec, type QuestTalk, talkQuest } from '../../bot/npc.ts';
@@ -13,7 +14,7 @@ import { Op } from '../../protocol/opcodes.ts';
 import * as P from '../../protocol/packets.ts';
 import { CLASS_MASTER, type Db } from '../../db/seed.ts';
 import { ROUTE_TO_AZRAN, GRIFF_WARP } from '../../world/quests/08-circulo-divino.ts';
-import { AZRAN_GOLD, EF_AMOUNT, EF_SANC, EQUIP_ARMA, ITEM, JEFFI_GOLD, MAT_QTY, NPC, SAY } from '../../world/quests/20-dragoes-trocas.ts';
+import { AZRAN_GOLD, EF_AMOUNT, EF_SANC, EQUIP_ARMA, ITEM, JEFFI_GOLD, MAPA_OFFSETS, MAT_QTY, NPC, SAY } from '../../world/quests/20-dragoes-trocas.ts';
 import { bonusEffs, carryOf, effValue, equipOf, type SlotItem } from './helpers.ts';
 import type { CaseCtx, CaseResult, QuestCase, QuestSpec } from './runner.ts';
 
@@ -164,14 +165,40 @@ const quest: QuestSpec = {
         const k = await click(ctx, NPC.dragaoDourado); return result(k, said(k, SAY.equipWeapon) && unchanged(k)); },
     },
     {
-      id: 'DD-04', title: 'Mapa de tesouro com g_pTreasure vazio', type: 'controle',
-      blocked: 'depende de um mapa de tesouro (CombineTreasureMap, Server.cpp:9337) que o banco não consegue montar sem o item certo; sem rota de bot até a issue #36',
+      // CombineTreasureMap (Server.cpp:9337-9409): as seis peças na grade (i, i+1, i+9, i+10, i+18, i+19) somem e o jogador
+      // recebe _NN_Treasure_Map; o legado só registra no DBServer ("ETC treasure_map"), sem prêmio.
+      id: 'DD-04a', title: 'Mapa do Tesouro completo na grade: peças consumidas e "Mapa do tesouro está concluído."', type: 'controle',
+      seed: async (db, ch) => { await level(db, ch, 0); for (const [k, off] of MAPA_OFFSETS.entries()) await db.putItem(ch, 'carry', off, { index: ITEM.mapa[k] }); },
+      run: async (ctx) => {
+        const k = await click(ctx, NPC.dragaoDourado);
+        const left = ITEM.mapa.filter((i) => slots(k.after.carry, i) > 0);
+        const gained = k.after.carry.filter((a) => !k.before.carry.some((b) => b.slot === a.slot && b.index === a.index));
+        const pass = said(k, SAY.treasureMap) && left.length === 0 && gained.length === 0 && k.after.coin === k.before.coin;
+        return result(k, pass, { pecasRestantes: left, ganhou: gained });
+      },
+    },
+    {
+      // Sem a grade completa, cada peça avulsa vira o item 485 e o jogador recebe _NN_Congratulations (Server.cpp:9412-9434).
+      id: 'DD-04b', title: 'Peça avulsa do mapa (788) vira o item 485 com "Parabéns!"', type: 'borda',
+      seed: async (db, ch) => { await level(db, ch, 0); await db.putItem(ch, 'carry', 0, { index: ITEM.mapa[0] }); },
+      run: async (ctx) => {
+        const k = await click(ctx, NPC.dragaoDourado);
+        const s0 = k.after.carry.find((x) => x.slot === 0);
+        const pass = said(k, SAY.congrats) && s0?.index === ITEM.mapaSobra && slots(k.after.carry, ITEM.mapa[0]) === 0;
+        return result(k, pass, { slot0: s0 });
+      },
+    },
+    {
+      // Com g_pTreasure vazio (padrão do gameconfig.txt) nenhuma entrada casa (_MSG_Quest.cpp:1479-1482): sem peças do mapa e sem
+      // cristais, o clique cai no encanto e o Dragão pede os 7 cristais; o 485 fica no inventário.
+      id: 'DD-04c', title: 'g_pTreasure vazio: o 485 não é trocado e o Dragão pede os 7 cristais', type: 'controle',
+      seed: async (db, ch) => { await level(db, ch, 0); await db.putItem(ch, 'carry', 0, { index: ITEM.mapaSobra }); },
+      run: async (ctx) => { const k = await click(ctx, NPC.dragaoDourado); return result(k, said(k, SAY.gather7) && unchanged(k)); },
     },
     {
       id: 'DD-05', title: 'Tesouro com +trsource/+trrate (Rate[1] pelo índice do slot)', type: 'borda',
-      blocked: '+trsource/+trrate são comandos de GM; entra nos casos de GM/estado global (issue #36)',
+      blocked: 'descartado: g_pTreasure só se preenche pelos comandos de GM +trsource/+trtarget/+trrate do legado (imple.cpp:857-918); o Go não tem esses comandos e mantém a tabela zerada como o gameconfig.txt (golddragon.go, goldDragonTreasure), então o ramo não é alcançável em produção',
     },
-
     {
       id: 'GR-01', title: '28× Bolsa da Sorte: 4007 só com 1 ou 3, nunca 2', type: 'borda',
       timeoutMs: 15 * 60_000,

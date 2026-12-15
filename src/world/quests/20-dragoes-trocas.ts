@@ -30,7 +30,13 @@ export const ITEM = {
   restoLac: 420,
   poeiraOri: 412,
   poeiraLac: 413,
+  /** Peças do Mapa do Tesouro 788..793 (Mapa_do_Continente_1..6) e o que sobra de uma peça avulsa (CombineTreasureMap). */
+  mapa: [788, 789, 790, 791, 792, 793],
+  mapaSobra: 485,
 } as const;
+
+/** Posições das seis peças a partir da primeira (788 em i, 789 em i+1, 790 em i+9, ... 793 em i+19; Server.cpp:9341-9371). */
+export const MAPA_OFFSETS = [0, 1, 9, 10, 18, 19] as const;
 
 /** Quantidade de cada material (índice = ITEM.mat). */
 export const MAT_QTY = [10, 2, 4, 1, 1] as const;
@@ -55,4 +61,6 @@ export const SAY = {
   enchant: /Aprimorarei sua arma/, // _SN_I_Wwill_Enchant_Your_Weapon (61)
   bring: /deve trazer o item/, // _SN_BRINGITEM (519)
   arrived: /Chegou o item/, // _SN_Item_Arrived (478)
+  treasureMap: /Mapa do tesouro est/, // _NN_Treasure_Map (267)
+  congrats: /Parab.ns/, // _NN_Congratulations (201)
 } as const;
