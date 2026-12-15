@@ -103,7 +103,7 @@ Correção à issue #32: o legado **não** é "silencioso" no OD-04; ele manda C
 
 | Caso | Resultado |
 |---|---|
-| CP-03 grid com o 747 | ❌ CombineComplete 0 e nada consumido, mas **sem a fala**; quinto NPC com o defeito do #535 |
+| CP-03 grid com o 747 | ❌ CombineComplete 0 e nada consumido, mas **sem a fala**; quinto NPC com o defeito do #535. 2026-12-15 00:13 UTC (deploy 3aa2300, #548): ✅ "Há algo de errado na combinação.", CombineComplete 0, gold e grid intactos |
 
 ## Dedekinto (ALQ-03): sem oráculo
 
