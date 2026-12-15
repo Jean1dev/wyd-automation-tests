@@ -36,6 +36,11 @@ Regra (`_MSG_Quest.cpp:1333-1370`): a sala vem da sanc do 5134 (acima de 6 vale 
 
 | PR-11 matar o Lich na sala 0 | ⏸ bloqueado: rodado no Railway, o bot (nível 99, sem equipamento, HP 3000) morreu no 1º golpe do Lich_Inferno depois do teleporte das :20. Precisa de um personagem equipado e de vários abates (a runa sai em 20%) |
 
-Pendentes: PR-11 (precisa de personagem equipado) e PR-13 (3 grupos, bug do legado em `ProcessSecMinTimer.cpp:1275`).
+## PR-11 e PR-13: bloqueados (2026-12-15)
+
+- **PR-11** (matar o Lich certo na sala 0): bloqueado. Rodado no Railway em 2026-12-11 e em 2026-12-13, o bot semeado (nível 99, HP 3000, sem equipamento) morre no primeiro golpe do Lich_Inferno logo depois do teleporte das :20. Para passar, o caso precisa de um personagem que sobreviva e mate o Lich várias vezes, porque a runa sai em 20% dos abates. O bot não tem combate para isso: é o mesmo limite do Kefra na issue #36.
+- **PR-13** (três grupos na +1, o grupo 3 vence): bloqueado. No legado, "vencer" é ter o maior `MobCount` da sala, ou seja, matar mais mobs da Torre do que os outros dois grupos entre :20 e :35 (`ProcessSecMinTimer.cpp:1264-1275`). O bug está nessa linha: a runa vai para o líder do grupo 1. Para observar, seriam necessários três grupos de bots matando os mobs da sala +1, com o grupo 3 à frente. Esbarra no mesmo limite de combate do PR-11.
+
+Com isso, os 13 casos da #35 ficam rodados (PR-01..10, PR-12) ou bloqueados com motivo (PR-11, PR-13).
 
 Suíte: `src/scenarios/quests/q32-pista-runas.ts`. Comando: `npm run quest -- 32 --case PR-03` (o caso espera sozinho o minuto UTC certo).

@@ -1,10 +1,15 @@
-// Quest 27 — gestão de guilda, guerra e aliança (docs/quests/27-guerra-guilda.md). Rodada atual: saída e expulsão (GU-01..03).
+// Quest 27 — gestão de guilda, guerra e aliança (docs/quests/27-guerra-guilda.md): saída, expulsão, /handover, /summonguild, guerra e aliança.
 //
 // Cada caso é um personagem novo (líder, Clan 7, cidadão, 300M) que cria a guilda pelo chat e recruta um segundo personagem
 // (conta nova, 10M) com o _MSG_InviteGuild; depois o bot manda o comando e confere guild_id/guild_level no banco depois do relog.
 // O legado trata "sair", "expulsar" e "abandonar" no MESMO ramo (_MSG_MessageWhisper.cpp:396): quem manda o comando sai da guilda,
 // mesmo com "/expulsar <nome>"; o ramo da linha 1198 é inalcançável.
-import { createGuild, inviteToGuild } from '../../bot/guild.ts';
+import type { GameClient } from '../../client/GameClient.ts';
+import { createGuild, inviteToGuild, promoteSub } from '../../bot/guild.ts';
+import { isSelfTeleport } from '../../bot/movement.ts';
+import { dist } from '../../bot/util.ts';
+import { lostPkField, PK_NEUTRAL } from '../../world/quests/23-morte-hold-pk.ts';
+import { attackerSeed, borderKill, victimSeed } from './q23-morte-hold-pk.ts';
 import { sleep } from '../../bot/util.ts';
 import { Op } from '../../protocol/opcodes.ts';
 import * as P from '../../protocol/packets.ts';
@@ -69,6 +74,61 @@ async function threeLeaders(ctx: CaseCtx) {
   if (!cg.applied) throw new Error('o /create não aplicou a guilda em C');
   return { b, c: c3, ga, gb, gc: c3.c.self!.guild ?? 0 };
 }
+
+/** Capa no Equip[15]: o /fimguerra e o /fimirma do legado exigem algo nesse slot (_MSG_MessageWhisper.cpp:1235, :1292). */
+const CAPE = 4006;
+const seedLeaderCape = async (db: Db, ch: string) => { await seedLeader(db, ch); await db.putItem(ch, 'equip', 15, { index: CAPE }); };
+
+const WAR_STARTED = /aceitou o desafio/i; // _SS_War_Started (211), SendNotice global
+const WAR_CANCELED = /solicitou o cancelamento da guerra/i; // _SS_War_Canceled (212), SendGuildNotice às duas
+const WAR_DECLARE_CANCELED = /cancelou a declara/i; // _SS_War_declare_canceled (221)
+const WAR_DECLARED = /declarou guerra/i; // _SS_War_Declared (210)
+const ALLY_CANCELED = /finalizou alian/i; // _SS_Ally_Canceled (286), SendNotice global
+
+/** A declara guerra a B e B aceita (DoWar mútuo); devolve o WarInfo que cada um recebeu na aceitação. */
+async function mutualWar(a: GameClient, b: GameClient, ga: number, gb: number) {
+  a.send(Op.War, P.standardParm2(ga, gb));
+  await sleep(3000);
+  const sa = a.mark, sb = b.mark;
+  b.send(Op.War, P.standardParm2(gb, ga));
+  await sleep(4000);
+  return { ta: textsSince(a, sa), tb: textsSince(b, sb), wa: lastWarInfo(a, sa), wb: lastWarInfo(b, sb) };
+}
+
+/** Manda o cochicho e espera ~4 s; devolve os textos e o último WarInfo de cada cliente olhado. */
+async function sayAndWatch(actor: GameClient, cmd: string, watch: GameClient[]) {
+  const marks = watch.map((c) => c.mark);
+  say(actor, cmd);
+  await sleep(4000);
+  return watch.map((c, i) => ({ texts: textsSince(c, marks[i]), wi: lastWarInfo(c, marks[i]) }));
+}
+
+/** GW-03/04: A (forte, na borda de Armia) e B (vítima no campo), cada um líder de uma guilda; `war` = guerra mútua antes do golpe. */
+const pvpWithGuilds = (war: boolean) => async (ctx: CaseCtx): Promise<CaseResult> => {
+  let guilds: { ga: number; gb: number; war?: Awaited<ReturnType<typeof mutualWar>> } = { ga: 0, gb: 0 };
+  const r = await borderKill(ctx, victimSeed({ coin: 300 * M, clan: CLAN, citizen: 1 }), async (a, b) => {
+    const ca = await createGuild(a, guildName(), ctx.log);
+    const cb = await createGuild(b, guildName(), ctx.log);
+    if (!ca.applied || !cb.applied) throw new Error('o /create não aplicou as guildas de A e B');
+    guilds = { ga: a.self!.guild ?? 0, gb: b.self!.guild ?? 0 };
+    if (war) guilds.war = await mutualWar(a, b, guilds.ga, guilds.gb);
+  });
+  const lost = war ? 0 : lostPkField(PK_NEUTRAL);
+  const minus = r.textsA.some((t) => /Pontos Caos atual/i.test(t));
+  const crit = {
+    morreu: r.killed,
+    guerraAtiva: !war || (guilds.war?.wa?.war === guilds.gb && guilds.war?.wb?.war === guilds.ga),
+    cpDoMatador: Number(r.a.pk_point) === PK_NEUTRAL + lost,
+    avisoMatador: war ? !minus : minus,
+  };
+  return {
+    pass: Object.values(crit).every(Boolean),
+    evidence: { crit, guilds, ...r },
+    note: `${r.t}: A=${guilds.ga} B=${guilds.gb}${war ? ` em guerra (WarInfo A ${guilds.war?.wa?.war ?? '—'}, B ${guilds.war?.wb?.war ?? '—'})` : ' sem guerra'}; ` +
+      `esperado (legado, MobKilled.cpp:3113-3125, :3316) CP de A ${PK_NEUTRAL} → ${PK_NEUTRAL + lost}${war ? ' (AtWar: sem perda e sem aviso)' : ' e "_DD_PKPointMinus"'}. ` +
+      `Visto: CP de A ${r.a.pk_point}, CP de B ${r.b.pk_point}, EXP de B ${r.expBefore} → ${r.b.exp}; ${JSON.stringify(crit)}; textos A ${JSON.stringify(r.textsA)}; textos B ${JSON.stringify(r.textsB)}`,
+  };
+};
 
 const quest: QuestSpec = {
   id: '27',
@@ -304,6 +364,164 @@ const quest: QuestSpec = {
             note: `A=${ga} B=${gb} C=${gc}; depois de War(A,C) o WarInfo de A diz guerra=${wi?.war ?? 'sem WarInfo novo'} (legado: já em guerra com B → estado inalterado, não troca para C)` };
         } finally { b.c.close(); c.c.close(); }
       },
+    },
+    {
+      id: 'GW-02', title: 'B aceita a guerra de A: "aceitou o desafio" e WarInfo com a inimiga nas duas guildas', type: 'feliz',
+      seed: seedLeader,
+      run: async (ctx): Promise<CaseResult> => {
+        const { b, ga, gb } = await twoLeaders(ctx);
+        try {
+          const w = await mutualWar(ctx.c, b.c, ga, gb);
+          const pass = w.ta.some((t) => WAR_STARTED.test(t)) && w.tb.some((t) => WAR_STARTED.test(t)) && w.wa?.war === gb && w.wb?.war === ga;
+          return { pass, evidence: { ga, gb, ...w },
+            note: `A=${ga} B=${gb}; depois de War(B,A): textos A ${JSON.stringify(w.ta)}, B ${JSON.stringify(w.tb)}; WarInfo A guerra=${w.wa?.war ?? 'nenhum'}, B guerra=${w.wb?.war ?? 'nenhum'} (legado Server.cpp:8575-8587: _SS_War_Started global e SendWarInfo às duas guildas, Parm1 = inimiga)` };
+        } finally { b.c.close(); }
+      },
+    },
+    {
+      id: 'GW-05', title: 'Guerra ativa: líder A com capa manda /fimguerra; cancela dos dois lados', type: 'feliz',
+      seed: seedLeaderCape,
+      run: async (ctx): Promise<CaseResult> => {
+        const { b, ga, gb } = await twoLeaders(ctx);
+        try {
+          const w = await mutualWar(ctx.c, b.c, ga, gb);
+          const [ra, rb] = await sayAndWatch(ctx.c, 'fimguerra', [ctx.c, b.c]);
+          const pass = w.wa?.war === gb && ra.texts.some((t) => WAR_CANCELED.test(t)) && rb.texts.some((t) => WAR_CANCELED.test(t)) && ra.wi?.war === 0 && rb.wi?.war === 0;
+          return { pass, evidence: { ga, gb, war: w, ra, rb },
+            note: `A=${ga} B=${gb}; guerra antes: WarInfo A ${w.wa?.war ?? '—'}; depois do /fimguerra: textos A ${JSON.stringify(ra.texts)}, B ${JSON.stringify(rb.texts)}; WarInfo A ${ra.wi?.war ?? 'nenhum'}, B ${rb.wi?.war ?? 'nenhum'} (legado Server.cpp:8603-8622: _SS_War_Canceled às duas guildas, os dois lados zerados e WarInfo para os membros)` };
+        } finally { b.c.close(); }
+      },
+    },
+    {
+      id: 'GW-06', title: 'Só A declarou: /fimguerra em A cancela a declaração (só A zerado)', type: 'borda',
+      seed: seedLeaderCape,
+      run: async (ctx): Promise<CaseResult> => {
+        const { b, ga, gb } = await twoLeaders(ctx);
+        try {
+          ctx.c.send(Op.War, P.standardParm2(ga, gb));
+          await sleep(3000);
+          const [ra, rb] = await sayAndWatch(ctx.c, 'fimguerra', [ctx.c, b.c]);
+          // só A foi zerado: uma nova declaração de A volta a ser aceita como declaração unilateral
+          const s2 = b.c.mark;
+          ctx.c.send(Op.War, P.standardParm2(ga, gb));
+          await sleep(3000);
+          const again = textsSince(b.c, s2);
+          const pass = ra.texts.some((t) => WAR_DECLARE_CANCELED.test(t)) && rb.texts.some((t) => WAR_DECLARE_CANCELED.test(t)) && again.some((t) => WAR_DECLARED.test(t));
+          return { pass, evidence: { ga, gb, ra, rb, again },
+            note: `A=${ga} B=${gb}; /fimguerra com só A declarado: textos A ${JSON.stringify(ra.texts)}, B ${JSON.stringify(rb.texts)}; nova declaração de A depois: B viu ${JSON.stringify(again)} (legado Server.cpp:8615-8622: _SS_War_declare_canceled às duas guildas e só g_pGuildWar[A] zerado)` };
+        } finally { b.c.close(); }
+      },
+    },
+    {
+      id: 'GW-11', title: 'Sub-líder com capa manda /fimguerra com guerra ativa: cancela (o legado aceita GuildLevel ≠ 0)', type: 'borda',
+      seed: seedLeader,
+      timeoutMs: 15 * 60_000,
+      run: async (ctx): Promise<CaseResult> => {
+        const created = await createGuild(ctx.c, guildName(), ctx.log);
+        if (!created.applied) throw new Error('o /create não aplicou a guilda em A');
+        const ga = ctx.c.self!.guild ?? 0;
+        const m = await secondChar(ctx, async (db, ch) => { await seedMember(db, ch); await db.putItem(ch, 'equip', 15, { index: CAPE }); });
+        const b = await secondChar(ctx, seedLeader);
+        try {
+          await sleep(1500);
+          const inv = await inviteToGuild(ctx.c, m.c, ctx.log);
+          if (!inv.applied) throw new Error('o recrutamento não aplicou a guilda no membro');
+          const sub = await promoteSub(ctx.c, m.c, ctx.log);
+          if (!sub.applied) throw new Error(`o /subcreate não promoveu o membro (aviso ${sub.notice ?? 'nenhum'})`);
+          const bg = await createGuild(b.c, guildName(), ctx.log);
+          if (!bg.applied) throw new Error('o /create não aplicou a guilda em B');
+          const gb = b.c.self!.guild ?? 0;
+          const w = await mutualWar(ctx.c, b.c, ga, gb);
+          const [rm, rb] = await sayAndWatch(m.c, 'fimguerra', [m.c, b.c]);
+          const pass = w.wa?.war === gb && rm.texts.some((t) => WAR_CANCELED.test(t)) && rb.texts.some((t) => WAR_CANCELED.test(t)) && rm.wi?.war === 0;
+          return { pass, evidence: { ga, gb, sub: sub.tag, war: w, rm, rb },
+            note: `A=${ga} B=${gb}; sub-líder nível ${sub.tag?.guildLevel}; guerra antes: WarInfo A ${w.wa?.war ?? '—'}; depois do /fimguerra do sub-líder: textos sub ${JSON.stringify(rm.texts)}, B ${JSON.stringify(rb.texts)}; WarInfo sub ${rm.wi?.war ?? 'nenhum'} (legado _MSG_MessageWhisper.cpp:1232: qualquer GuildLevel ≠ 0 com capa cancela)` };
+        } finally { m.c.close(); b.c.close(); }
+      },
+    },
+    {
+      id: 'AL-03', title: 'A aliado de B: /fimirma desfaz a aliança', type: 'feliz',
+      seed: seedLeaderCape,
+      run: async (ctx): Promise<CaseResult> => {
+        const { b, ga, gb } = await twoLeaders(ctx);
+        try {
+          const s0 = ctx.c.mark;
+          ctx.c.send(Op.GuildAlly, P.standardParm2(ga, gb));
+          await sleep(4000);
+          const before = lastWarInfo(ctx.c, s0);
+          const [ra, rb] = await sayAndWatch(ctx.c, 'fimirma', [ctx.c, b.c]);
+          const pass = before?.ally === gb && ra.texts.some((t) => ALLY_CANCELED.test(t)) && rb.texts.some((t) => ALLY_CANCELED.test(t)) && ra.wi?.ally === 0;
+          return { pass, evidence: { ga, gb, before, ra, rb },
+            note: `A=${ga} B=${gb}; aliança antes: ${before?.ally ?? 'sem WarInfo'}; depois do /fimirma: textos A ${JSON.stringify(ra.texts)}, B ${JSON.stringify(rb.texts)}; WarInfo A aliança=${ra.wi?.ally ?? 'nenhum'} (legado Server.cpp:8671-8689: _SS_Ally_Canceled global, g_pGuildAlly[A] = 0 e WarInfo para A)` };
+        } finally { b.c.close(); }
+      },
+    },
+    {
+      id: 'GU-07', title: '/summonguild do líder numa vila traz o membro online', type: 'feliz',
+      seed: seedLeader,
+      run: async (ctx): Promise<CaseResult> => {
+        const { member } = await guildOfTwo(ctx);
+        try {
+          // o membro (Clan 7, cidadão) sai de Armia pelo /kingdom: (1690,1618), fora de qualquer vila
+          const s0 = member.c.mark;
+          say(member.c, 'kingdom');
+          await member.c.waitFor((f) => isSelfTeleport(member.c, f), { timeoutMs: 6000, since: s0, what: 'teleporte do /kingdom' }).catch(() => undefined);
+          await sleep(1500);
+          const away = { x: member.c.self!.x, y: member.c.self!.y };
+          const L = { x: ctx.c.self!.x, y: ctx.c.self!.y };
+          const s1 = member.c.mark;
+          say(ctx.c, 'summonguild');
+          let moved = true;
+          await member.c.waitFor((f) => isSelfTeleport(member.c, f), { timeoutMs: 6000, since: s1, what: 'teleporte do /summonguild' }).catch(() => { moved = false; });
+          await sleep(1500);
+          const at = { x: member.c.self!.x, y: member.c.self!.y };
+          const pass = dist(away.x, away.y, L.x, L.y) > 50 && moved && dist(at.x, at.y, L.x, L.y) <= 4;
+          return { pass, evidence: { leader: L, away, at, moved },
+            note: `líder em ${L.x},${L.y}; membro em ${away.x},${away.y} → ${moved ? 'teleportado' : 'sem teleporte'} para ${at.x},${at.y} (legado SummonGuild2, Server.cpp:6174: DoTeleport para a posição do líder)` };
+        } finally { member.c.close(); }
+      },
+    },
+    {
+      id: 'GU-07b', title: '/summonguild de um membro comum (GuildLevel 0): "Uso restrito ao Mestre de Guilda."', type: 'controle',
+      seed: seedLeader,
+      run: async (ctx): Promise<CaseResult> => {
+        const { member } = await guildOfTwo(ctx);
+        try {
+          const [r] = await sayAndWatch(member.c, 'summonguild', [member.c]);
+          const pass = r.texts.some((t) => /restrito ao Mestre de Guilda/i.test(t));
+          return { pass, evidence: { texts: r.texts }, note: `textos do membro ${JSON.stringify(r.texts)} (legado _MSG_MessageWhisper.cpp:910-914: GuildLevel <= 0 → _NN_Only_Guild_Master_Can "Uso restrito ao Mestre de Guilda.")` };
+        } finally { member.c.close(); }
+      },
+    },
+    {
+      id: 'GU-07c', title: '/summonguild do líder fora de vila: "Não está disponível nesta área."', type: 'controle',
+      seed: seedLeader,
+      run: async (ctx): Promise<CaseResult> => {
+        const { member } = await guildOfTwo(ctx);
+        try {
+          const s0 = ctx.c.mark;
+          say(ctx.c, 'kingdom'); // Clan 7 → (1690,1618), fora de vila
+          await ctx.c.waitFor((f) => isSelfTeleport(ctx.c, f), { timeoutMs: 6000, since: s0, what: 'teleporte do /kingdom' }).catch(() => undefined);
+          await sleep(1500);
+          const L = { x: ctx.c.self!.x, y: ctx.c.self!.y };
+          const m0 = { x: member.c.self!.x, y: member.c.self!.y };
+          const [r] = await sayAndWatch(ctx.c, 'summonguild', [ctx.c]);
+          const m1 = { x: member.c.self!.x, y: member.c.self!.y };
+          const pass = r.texts.some((t) => /dispon.vel nesta .rea/i.test(t)) && m0.x === m1.x && m0.y === m1.y;
+          return { pass, evidence: { leader: L, m0, m1, texts: r.texts },
+            note: `líder em ${L.x},${L.y}; textos ${JSON.stringify(r.texts)}; membro ${m0.x},${m0.y} → ${m1.x},${m1.y} (legado _MSG_MessageWhisper.cpp:918-922: fora de vila → _NN_Cant_Use_That_Here "Não está disponível nesta área.")` };
+        } finally { member.c.close(); }
+      },
+    },
+    {
+      id: 'GW-03', title: 'Guerra A↔B ativa: A mata B no campo e não perde CP (AtWar)', type: 'feliz',
+      seed: attackerSeed({ coin: 300 * M, clan: CLAN, citizen: 1 }),
+      run: pvpWithGuilds(true),
+    },
+    {
+      id: 'GW-04', title: 'Guildas sem guerra: A mata B no campo e perde 9 de CP', type: 'controle',
+      seed: attackerSeed({ coin: 300 * M, clan: CLAN, citizen: 1 }),
+      run: pvpWithGuilds(false),
     },
   ],
 };

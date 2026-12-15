@@ -1,10 +1,31 @@
 # 27 — Guerra, aliança e gestão de guilda
 
-Os casos vêm da issue [#30](https://github.com/Jean1dev/wyd-automation-tests/issues/30) (21 casos). Esta primeira rodada cobre a saída e a expulsão (GU-01 a GU-03). O resto (aliança, guerra, `/handover`, `/summonguild`) segue pendente.
+Os casos vêm da issue [#30](https://github.com/Jean1dev/wyd-automation-tests/issues/30) (21 casos). Todos os casos estão implementados; o GU-06 foi descartado como não observável.
 
 ## Regras do legado
 
 `_MSG_MessageWhisper.cpp:396-443`: `sair`, `expulsar` e `abandonar` entram no **mesmo ramo**. Quem manda o comando sai da guilda (`Guild` e `GuildLevel` zerados, CreateMob novo em grade), sem trava para o líder; um sub-líder (6–8) zera o primeiro `Sub1/2/3` não vazio. O ramo `expulsar` da linha 1198 é inalcançável.
+
+## Resultado de 2026-12-15 (deploy `3aa2300d`): 9 ✅, 2 ❌
+
+Casos novos para fechar a issue #30 (GW-02..06, GW-11, AL-03 e GU-07). O GU-07 ganhou dois controles, GU-07b e GU-07c, para as recusas do legado.
+
+| Caso | Resultado |
+|---|---|
+| GW-02 B aceita a guerra de A | ✅ 00:19 UTC: "Guilda B aceitou o desafio da Guilda A." nas duas guildas; WarInfo de A com guerra = B e de B com guerra = A |
+| GW-03 guerra ativa, A mata B no campo | ✅ 00:23:51 UTC: CP de A continua 75, sem "_DD_PKPointMinus". B perde EXP (1.160.000 → 1.158.405), como no legado: o `AtWar` só tira a perda de CP (`MobKilled.cpp:3316`); a perda de EXP (`:3233-3262`) não olha a guerra. A issue #30 esperava "sem perda de EXP", o que o legado não faz |
+| GW-04 guildas sem guerra, mesma morte | ✅ 00:24:39 UTC: CP de A 75 → 66 e "Pontos Caos atual: -9 (-9)" |
+| GW-05 `/fimguerra` do líder com guerra ativa | ✅ 00:20 UTC: "solicitou o cancelamento da guerra" nas duas guildas; WarInfo 0 nos dois lados |
+| GW-06 `/fimguerra` com só A declarado | ✅ 00:20 UTC: "cancelou a declaração de guerra" nas duas guildas; uma nova declaração de A volta a dar "declarou guerra" (só A foi zerado) |
+| GW-11 sub-líder (nível 6, pelo `/subcreate`) com capa manda `/fimguerra` | ✅ 00:21 UTC: a guerra é cancelada nos dois lados |
+| AL-03 `/fimirma` | ✅ 00:21 UTC: "finalizou aliança" nas duas guildas; WarInfo de A com aliança 0 |
+| GU-07 `/summonguild` do líder em Armia | ✅ 00:22 UTC: o membro, em (1690,1618) pelo `/kingdom`, foi trazido para (2097,2095), ao lado do líder |
+| GU-07b `/summonguild` de membro comum | ❌ nenhum texto; o legado responde "Uso restrito ao Mestre de Guilda." ([w2pp-OpenWYD#552](https://github.com/Jean1dev/w2pp-OpenWYD/issues/552), [finding 090](../findings/090-summonguild-recusas-sem-texto.md)) |
+| GU-07c `/summonguild` do líder fora de vila | ❌ nenhum texto; o legado responde "Não está disponível nesta área." (mesma issue) |
+
+Reports: `reports/2026-12-15T00-19-22-607Z-quest-27` (GW-02, GW-05, GW-06, AL-03), `reports/2026-12-15T00-21-07-924Z-quest-27` (GW-11, GU-07, GU-07b) e `reports/2026-12-15T00-22-47-886Z-quest-27` (GU-07c, GW-03, GW-04).
+
+Com isso, todos os 21 casos da #30 ficam rodados ou descartados com motivo: GU-01 (❌, [#468](https://github.com/Jean1dev/w2pp-OpenWYD/issues/468), paridade a decidir), GU-02..05, GW-01, GW-07..10, AL-01, AL-02 nas rodadas anteriores, e GU-06 descartado como não observável (seção no fim).
 
 ## Resultado de 2026-12-12 (deploy `484ca66`, `npm run quest -- 27`): 12 ✅, 1 ❌
 
@@ -76,10 +97,6 @@ Três líderes de guildas distintas online; o `SendWarInfo` que A recebe depois 
 |---|---|
 | AL-02 A aliado de B pede aliança a C | ❌ aliança = C; o legado cancela B e não alia com C. [w2pp-OpenWYD#540](https://github.com/Jean1dev/w2pp-OpenWYD/issues/540) |
 | GW-08 A em guerra com B declara a C | ❌ guerra = C; o legado descarta o pedido. Mesma causa, #540 |
-
-## Pendentes (ainda na #30)
-
-AL-03, GU-07, GW-02..06 e GW-11. Vários precisam de dois ou mais bots com guildas, aliança e guerra.
 
 Suíte: `src/scenarios/quests/q27-guerra-guilda.ts`. Comando: `npm run quest -- 27`.
 

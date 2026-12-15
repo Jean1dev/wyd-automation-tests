@@ -34,7 +34,7 @@ interface Seed {
   carry?: (SeedItem | undefined)[];
 }
 
-async function seedChar(db: Db, name: string, s: Seed): Promise<void> {
+export async function seedChar(db: Db, name: string, s: Seed): Promise<void> {
   await db.setCharacter(name, {
     ...ARCH_SEED,
     level: s.level,
@@ -49,8 +49,8 @@ async function seedChar(db: Db, name: string, s: Seed): Promise<void> {
   for (const [slot, it] of (s.carry ?? []).entries()) if (it) await db.putItem(name, 'carry', slot, it);
 }
 
-const lac10: SeedItem = { index: ITEM.poeiraLac, eff: [[P.EF_AMOUNT, 10]] };
-const lac: SeedItem = { index: ITEM.poeiraLac };
+export const lac10: SeedItem = { index: ITEM.poeiraLac, eff: [[P.EF_AMOUNT, 10]] };
+export const lac: SeedItem = { index: ITEM.poeiraLac };
 /** Receita da Lindy nos slots 0..6, na ordem das posições da combinação. */
 const RECIPE: SeedItem[] = [lac10, lac10, { index: ITEM.pergaminhoSelado }, lac, lac, lac, lac];
 const RECIPE_POS = [0, 1, 2, 3, 4, 5, 6];
@@ -151,7 +151,7 @@ interface Combine {
 }
 
 /** Anda até a Lindy e manda o MSG_CombineItemLindy com o slot de cada posição (−1 = posição vazia). */
-async function combineLindy(ctx: CaseCtx, positions = RECIPE_POS): Promise<Combine> {
+export async function combineLindy(ctx: CaseCtx, positions = RECIPE_POS): Promise<Combine> {
   const seed = await saved(ctx);
   const { lindy } = await goToLindy(ctx);
   const c = ctx.c;
@@ -178,7 +178,7 @@ async function combineLindy(ctx: CaseCtx, positions = RECIPE_POS): Promise<Combi
 const noteC = (r: Combine) => `${r.lindy ? `Lindy id ${r.lindy.id} merchant ${r.lindy.merchant}` : 'Lindy não vista'} em (${r.pos.x},${r.pos.y}); ${fmtA(r.answer)}; inv [${r.before.carry}] → [${r.after.carry}]; banco antes: ${fmtS(r.seed)} → depois do relog: ${fmtS(r.db)}`;
 
 /** Controle: recusa, nada some, flags iguais (cliente e banco). */
-function refused(r: Combine): CaseResult {
+export function refused(r: Combine): CaseResult {
   const same = r.before.carry === r.after.carry && r.before.carry === r.db.carry && r.before.capa === r.after.capa && flags(r.seed) === flags(r.db);
   return { pass: same && r.answer.combine !== 1, evidence: { ...r }, note: noteC(r) };
 }
