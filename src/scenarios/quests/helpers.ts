@@ -1,14 +1,12 @@
 // Utilidades comuns aos casos das quests: retrato do inventário/equipamento e diferenças entre
 // dois retratos, para conferir o efeito de uma fala de NPC sem depender do texto da mensagem.
 import type { GameClient } from '../../client/GameClient.ts';
-import type { BotConfig } from '../../config.ts';
-import { signupAccount } from '../../bot/account.ts';
-import { createCharacter, enterWorld, login } from '../../bot/session.ts';
+import { enterWorld, login } from '../../bot/session.ts';
 import { sleep } from '../../bot/util.ts';
 import type { Db } from '../../db/seed.ts';
+import { provideChar } from '../../persist/pool.ts';
 import { Op } from '../../protocol/opcodes.ts';
 import * as P from '../../protocol/packets.ts';
-import { newCharName } from '../common.ts';
 import type { CaseCtx } from './runner.ts';
 
 export interface SlotItem {
@@ -63,17 +61,18 @@ export function hasItem(l: SlotItem[], index: number): boolean {
 
 // ---------------------------------------------------------------- segundo jogador e grupo
 
-/** Segunda conta NOVA (nunca as do .env) com um personagem semeado por `seed`, já no mundo. */
+/**
+ * Segunda conta (nunca as do .env) com um personagem semeado por `seed`, já no mundo: nova, ou com
+ * --persist uma do pool com o personagem resetado. No fim do caso o runner fecha o cliente e devolve a conta.
+ */
 export async function secondChar(ctx: CaseCtx, seed: (db: Db, name: string) => Promise<void>, charClass = 0): Promise<{ c: GameClient; name: string }> {
-  const acc = await signupAccount();
-  const cfg: BotConfig = { ...ctx.cfg, ...acc, charClass };
-  const name = newCharName(cfg.charPrefix);
-  ctx.log.info('segunda conta', { account: acc.account, char: name });
-  const sel = await login(cfg, ctx.log);
-  await createCharacter(sel, name, charClass, ctx.log);
-  sel.close();
+  const pc = await provideChar({ charClass, game: ctx.db, log: ctx.log.child('segunda'), purpose: `${ctx.char} segunda conta` });
+  ctx.defer(pc.release);
+  const { cfg, char: name } = pc;
+  ctx.log.info('segunda conta', { account: cfg.account, char: name });
   await ctx.query(async (db) => seed(db, name));
   const c = await login(cfg, ctx.log);
+  ctx.defer(() => c.close());
   await enterWorld(c, name, ctx.log);
   return { c, name };
 }

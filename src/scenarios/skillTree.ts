@@ -34,7 +34,7 @@
 import { join } from 'node:path';
 import type { GameClient, Mob } from '../client/GameClient.ts';
 import { Logger } from '../client/logger.ts';
-import { loadConfig, type BotConfig } from '../config.ts';
+import { resolveConfig, type BotConfig } from '../config.ts';
 import { BUILDS, CASTER_INT, HUNTRESS_STR, spendBuild, spendMastery, type MasteryResult } from '../bot/build.ts';
 import { walkPath, walkTo } from '../bot/movement.ts';
 import { buyItem, type Purchase } from '../bot/npc.ts';
@@ -1108,7 +1108,7 @@ async function runSession(cfg: BotConfig, state: State, deadline: number): Promi
 }
 
 async function main(): Promise<number> {
-  const cfg = { ...loadConfig(TREE.account), charClass: TREE.cls };
+  const cfg = { ...await resolveConfig(TREE.account), charClass: TREE.cls };
   let state = progress.load();
   if (flag('--cleanup') || flag('--fresh')) {
     await cleanupScenario(cfg, state, progress as unknown as Progress<object>, log);
