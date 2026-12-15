@@ -41,11 +41,11 @@ const frail = (f: Fields) => async (db: Db, n: string) =>
 export const hunter = (f: Fields) => async (db: Db, n: string) =>
   db.setCharacter(n, { exp: 0, coin: 1000, clan: 0, pk_point: PK_NEUTRAL, guilty: 0, str: 1000, dex: 300, con: 600, int: 10, max_hp: 20000, hp: 20000, max_mp: 500, mp: 500, last_city: 0, class_master: CLASS_MASTER.MORTAL, ...f });
 
-const attackerSeed = (f: Fields = {}) => async (db: Db, n: string) =>
+export const attackerSeed = (f: Fields = {}) => async (db: Db, n: string) =>
   db.setCharacter(n, { ...ATTACKER, exp: 0, coin: 1000, clan: 0, pk_point: PK_NEUTRAL, guilty: 0, max_mp: 500, mp: 500, class_master: CLASS_MASTER.MORTAL, ...f });
 
 /** Vítima nível 60 com EXP no meio da faixa (1131635..1198670). */
-const victimSeed = (f: Fields = {}, equip15?: number) => async (db: Db, n: string) => {
+export const victimSeed = (f: Fields = {}, equip15?: number) => async (db: Db, n: string) => {
   await db.setCharacter(n, { level: 60, exp: 1_160_000, str: 60, dex: 60, con: 60, int: 50, max_hp: 900, hp: 900, coin: 1000, clan: 0, pk_point: PK_NEUTRAL, guilty: 0, class_master: CLASS_MASTER.MORTAL, ...f });
   if (equip15) await db.putItem(n, 'equip', 15, { index: equip15 });
 };
@@ -111,7 +111,7 @@ async function restart(c: GameClient): Promise<{ hp: number; x: number; y: numbe
 
 // ---------------------------------------------------------------- PvP na borda de Armia
 
-interface PvpOut {
+export interface PvpOut {
   killed: boolean;
   textsA: string[];
   textsB: string[];
@@ -121,10 +121,12 @@ interface PvpOut {
   t: string;
 }
 
-async function borderKill(ctx: CaseCtx, seedB: (db: Db, n: string) => Promise<void>): Promise<PvpOut> {
+/** `setup` roda com A e B no mundo, antes de irem para a borda (ex.: guildas e guerra na quest 27). */
+export async function borderKill(ctx: CaseCtx, seedB: (db: Db, n: string) => Promise<void>, setup?: (a: GameClient, b: GameClient) => Promise<void>): Promise<PvpOut> {
   const B = await secondChar(ctx, seedB);
   try {
     const a = ctx.c, b = B.c;
+    if (setup) await setup(a, b);
     const seen = await placePair(a, b, SPOT.borderIn, SPOT.armiaStreet);
     if (!seen) throw new Error(`A e B não se viram na borda (${JSON.stringify({ a: pos(a), b: pos(b) })})`);
     await setPkMode(a, true);
