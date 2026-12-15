@@ -35,7 +35,8 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | [28](#28) | Teleportes e itens de uso | 25 | 24 | 0 | 1 | 0 |
 | [30](#30) | Autovenda e itens no chão | 16 | 13 | 0 | 3 | 0 |
 | [31](#31) | Pesadelos | 13 | 13 | 0 | 0 | 0 |
-| | **Total** | **384** | **365** | **6** | **13** | **0** |
+| [36](#36) | GM e estado global | 52 | 13 | 3 | 36 | 0 |
+| | **Total** | **436** | **378** | **9** | **49** | **0** |
 
 <a id="01"></a>
 ## 01 — Novato: os quatro treinadores do Campo de Treino
@@ -637,6 +638,66 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | PS-12 | Minuto 19: mobs apagados e expulsão | feliz | ✅ |  | 2026-12-06: (00:59 UTC) entrou às 40:02; 20 mobs no minuto 4; às 59:00 expulso para (2454,2014) e RemoveMob dos 20 |
 | PS-13 | Minuto 4: mobs gerados e StartTime 900 | feliz | ✅ |  | 2026-12-06: (01:04 UTC) entrou às 00:02; às 04:00 StartTime 900 e 20 mobs criados no mapa |
 
+<a id="36"></a>
+## 36 — GM e estado global
+
+[Casos de uso](36-gm-estado-global.md) · `npm run quest -- 36`
+
+| ID | Caso | Tipo | Resultado | Issue | Nota |
+|---|---|---|---|---|---|
+| RV-03a | `/kingdom` com Clan 7 | feliz | ✅ | [~~#538~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/538) corrigida no #541 | 2026-12-12: (1690,1618) |
+| RV-03b | `/kingdom` com Clan 8 | feliz | ✅ | [~~#538~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/538) corrigida no #541 | 2026-12-12: (1690,1842) |
+| RV-03c | `/king` com Clan 7 | feliz | ✅ | [~~#538~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/538) corrigida no #541 | 2026-12-12: (1748,1574) |
+| RV-03d | `/king` com Clan 8 | feliz | ✅ | [~~#538~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/538) corrigida no #541 | 2026-12-12: (1748,1880) |
+| MT-04 | Ovo no inventário não decai no passo horário | borda | ✅ |  | 2026-12-15: (11:02 UTC) `/gm tick regen 1`: Carry[20] INCUDELAY 2 → 2 (banco 2); o Equip[14] de controle 2 → 1 com "Período de incubação foi reduzido." |
+| MT-20 | Adulta com ração 5 morre de fome | borda | ✅ |  | 2026-12-15: (10:53 UTC) Lobo nv 50: ração 5→0, HP 20000→0, "Sua montaria morreu de fome.", dano 647→122 (−525), corrida 6→4 |
+| MT-21 | Cavalo com ração 30 perde 4 | borda | ✅ |  | 2026-12-15: (10:52 UTC) Cavalo_s/Sela_N: ração 30→26 (quirk 1 do registro da #468: −4 para toda montaria) |
+| MT-26 | Recém-curada morre de novo | borda | ✅ |  | 2026-12-15: (10:53 UTC) cura no M._de_Montaria (HP 20, ração 5, −30.000 de gold) e o tick seguinte: ração 5→0, HP 20→0 (quirk 1) |
+| TW-02 | `/torre` com a guerra aberta | controle | ✅ |  | 2026-12-15: (10:54 UTC) `/gm torre abrir` → `/torre` teleporta para (2508,1878) → `/gm torre fechar`; quirk 23 do registro: o Go teleporta sempre |
+| TW-01 | Guilda domina a torre: fama +100 | feliz | ⏸️ |  | a posse da torre fica em memória sem comando para zerar; a guilda semeada não entra no cache (doc) |
+| ZK-01 | Emblema_do_Dragão abre o portão principal | feliz | ❌ | [#557](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) | 2026-12-15: (10:55 UTC) `UpdateItem(10027, 1)`: sem eco, sem `StartTime`, a chave fica; os portões nascem abertos no Go |
+| ZK-02 | Segundo líder com a quest em curso | controle | ⏸️ |  | abrir a quest gera os geradores 6058–6105 (NPCs das cidades ou inexistentes); doc |
+| ZK-03 | Portão sem a chave: `_NN_No_Key` | controle | ❌ | [#557](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) | 2026-12-15: (10:56 UTC) silêncio com State 1 e com State 3 (ids 1–400) |
+| ZK-04 | Chave interna com EF_QUEST errado não abre | borda | ✅ | [#557](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) | 2026-12-15: (10:56 UTC) não abre e a chave fica; falta o `_NN_No_Key` (mesma issue) |
+| ZK-05 | Fora do grupo, entrar numa sala: puxado de volta | controle | ❌ | [#558](https://github.com/Jean1dev/w2pp-OpenWYD/issues/558) | 2026-12-15: (10:56 UTC) castelo livre: o passo para (2226,1230), na sala 2, foi aceito sem teleporte |
+| ZK-06 | Grupo mata o boss | feliz | ⏸️ |  | exige a quest em curso; o boss (gerador 6105) não existe no NPCGener.txt |
+| ZK-07 | Fim do tempo da quest | feliz | ⏸️ |  | exige a quest em curso (mesmo motivo do ZK-02) |
+| ZK-08 | NPC do Zakum com ninguém na área | controle | ✅ |  | 2026-12-12: "Não há ninguém atacando o Castelo Zakum." |
+| LH-01 | Retirado da Lan House no reset | borda | ✅ |  | 2026-12-15: (10:59 UTC) em (3640,3640); retirado para (2086,2098) 128 s depois, no reset de 10 min |
+| CT-08 | Desafio no NPC da zona 4: recusado | controle | ✅ |  | 2026-12-15: (10:59 UTC) líder com 10M, `ChallangeConfirm(Cap.Mercenario#12253, 1.000.000)`: silêncio, gold e `guild_zone` iguais |
+| KF-08 | (bloqueado) | — | ⏸️ |  | bot não dá o último hit no Kefra; aviso/fama/prêmio não implementados (quirk 14) |
+| KF-09 | (bloqueado) | — | ⏸️ |  | bot não dá o último hit no Kefra |
+| KF-10 | (bloqueado) | — | ⏸️ |  | descartado: exige reiniciar o servidor |
+| KF-11 | (bloqueado) | — | ⏸️ |  | depende de terça 12:00; mover o relógio afeta todos |
+| KF-12 | (bloqueado) | — | ⏸️ |  | depende de terça 12:00 |
+| BD-01 | (bloqueado) | — | ⏸️ |  | bot não dá o último hit no Kefra |
+| BD-02 | (bloqueado) | — | ⏸️ |  | descartado: o drop vai ao Carry no legado (#487) |
+| CS-01 | (bloqueado) | — | ⏸️ |  | o cerco das 21h não existe no tmServer |
+| CS-02 | (bloqueado) | — | ⏸️ |  | o cerco das 21h não existe no tmServer |
+| CS-03 | (bloqueado) | — | ⏸️ |  | o cerco das 21h não existe no tmServer |
+| CS-04 | (bloqueado) | — | ⏸️ |  | o cerco das 21h não existe no tmServer |
+| CS-05 | (bloqueado) | — | ⏸️ |  | o cerco das 21h não existe no tmServer |
+| CS-06 | (bloqueado) | — | ⏸️ |  | o cerco das 21h não existe no tmServer |
+| CT-01 | (bloqueado) | — | ⏸️ |  | WeekMode não portado; `guild_zone` só no boot |
+| CT-02 | (bloqueado) | — | ⏸️ |  | WeekMode não portado; `guild_zone` só no boot |
+| CT-03 | (bloqueado) | — | ⏸️ |  | WeekMode não portado; `guild_zone` só no boot |
+| CT-04 | (bloqueado) | — | ⏸️ |  | WeekMode não portado; `guild_zone` só no boot |
+| CT-05 | (bloqueado) | — | ⏸️ |  | WeekMode não portado; `guild_zone` só no boot |
+| CT-06 | (bloqueado) | — | ⏸️ |  | WeekMode não portado; `guild_zone` só no boot |
+| CT-07 | (bloqueado) | — | ⏸️ |  | WeekMode não portado; `guild_zone` só no boot |
+| RV-01 | (bloqueado) | — | ⏸️ |  | RvR não portada |
+| RV-02 | (bloqueado) | — | ⏸️ |  | RvR não portada (quirk 23) |
+| RV-04 | (bloqueado) | — | ⏸️ |  | RvR não portada (quirk 25) |
+| SO-01 | (bloqueado) | — | ⏸️ |  | exige um único jogador online |
+| SO-02 | (bloqueado) | — | ⏸️ |  | exige um único jogador online |
+| TX-01 | (bloqueado) | — | ⏸️ |  | exige guilda dona de zona (só com reinício) |
+| TX-02 | (bloqueado) | — | ⏸️ |  | exige guilda dona de zona (só com reinício) |
+| TX-03 | (bloqueado) | — | ⏸️ |  | exige guilda dona de zona (só com reinício) |
+| TX-04 | (bloqueado) | — | ⏸️ |  | WeekMode não portado; `guild_zone` só no boot |
+| TX-05 | (bloqueado) | — | ⏸️ |  | WeekMode não portado; `guild_zone` só no boot |
+| TX-06 | (bloqueado) | — | ⏸️ |  | WeekMode não portado; `guild_zone` só no boot |
+| TX-07 | (bloqueado) | — | ⏸️ |  | WeekMode não portado; `guild_zone` só no boot |
+
 ## Issues
 
 Os casos rodaram pela primeira vez em 2026-10-18 (w2pp-OpenWYD b392705): 95 ✅ 49 ❌ de 144. O reteste foi em 2026-10-19/22: depois do [#411](https://github.com/Jean1dev/w2pp-OpenWYD/pull/411) (2866b8c), 141 ✅ 3 ❌; depois do [#414](https://github.com/Jean1dev/w2pp-OpenWYD/pull/414) e do [#415](https://github.com/Jean1dev/w2pp-OpenWYD/pull/415) (deploy 55cbf4a3), 148 ✅ 2 ❌ 2 ⏸️ de 152 (oito casos novos da quest 14). Todas as issues estão em [Jean1dev/w2pp-OpenWYD](https://github.com/Jean1dev/w2pp-OpenWYD/issues).
@@ -693,6 +754,7 @@ Issues novas:
 | [#545](https://github.com/Jean1dev/w2pp-OpenWYD/issues/545): a cria sobe de nível com BoxOk 30, sem o texto "Sua montaria cresceu." | MT-05 | 084 |
 | [#546](https://github.com/Jean1dev/w2pp-OpenWYD/issues/546): `/create` e o convite de guilda no domingo recusam sem os textos 549 e 390 | `scenario:guild` GD-02 | 085 |
 
+
 Corrigidas e verificadas nesta rodada:
 - #478 (UI-09..11), #535 (AY-01/03, TN-02, AGT-02, ALQ-02), #536 (GU-05b), #537 (GW-09/10), #538 (RV-03a..d), #539 (GW-01), #540 (AL-01/02, GW-08).
 - #494 (PK-06), #495 (PS-07, isolado no ciclo), #498 (MT-06/07; a cria ataca), #497 (CB-04: o nível e o Time 64 já conferem; o caso virou informativo pelo teto da #229).
@@ -704,6 +766,15 @@ Ajustes do bot nesta rodada:
 - O RF-17 passou a ter até 10 rodadas.
 - No filtro de alvo da cria (MT-05..07), o HP do alvo agora precisa ser maior que 1,5× o dano do dono.
 - O `scenario:guild` marca ⏸️ aos domingos.
+
+### Quest 36: casos de GM e de estado global (2026-12-15, servidor `3aa2300d`)
+
+Os casos de GM rodaram no personagem da conta `WYD_ACCOUNT_GM`. A `account.role` ficou `moderator` só durante cada caso e voltou para `player` (conferido no banco). Na torre, o caso abre e fecha a guerra, e o `guild_tower_state` segue com dono 0. Nenhum caso abre a quest do castelo. MT-21/MT-26 seguem o quirk 1 e TW-02 o quirk 23 do registro da #468 (PR #551).
+
+| Issue | Casos | Finding |
+|---|---|---|
+| [#557](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557): os portões do Castelo Zakum nascem abertos e nunca trancam; a chave não é pedida nem consumida e não há `_NN_No_Key`. Nota: o nível 0 do `CastleQuest.txt` gera NPCs das cidades | ZK-01, ZK-03 (ZK-04 sem o texto) | 093 |
+| [#558](https://github.com/Jean1dev/w2pp-OpenWYD/issues/558): com o castelo livre, qualquer um entra nas salas (o `CheckMove` do legado barra quem não está no `CastleQuestParty`) | ZK-05 | 094 |
 
 ## Controles e casos informativos
 
