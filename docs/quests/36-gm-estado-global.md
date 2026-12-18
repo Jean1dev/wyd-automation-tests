@@ -32,7 +32,20 @@ Report: `reports/2026-12-12T22-16-45-192Z-quest-36`.
 
 Causa: o Go decide o reino só pela capa do `Equip[15]` e passa Clan 0 fixo (`kingClanFromCape(0, ...)`). Issue: [w2pp-OpenWYD#538](https://github.com/Jean1dev/w2pp-OpenWYD/issues/538).
 
-## Reteste do Castelo Zakum em 2026-12-18 (tm-server `a9bcdede`, com o #559): 2 ✅, 2 ❌
+## Reteste do Castelo Zakum em 2026-12-18, 13:02 UTC (tm-server `4c525cef`, com o #562): 4 ✅
+
+O boot agora loga `castle gates locked count=9`. Report: `reports/2026-12-18T13-02-40-904Z-quest-36` (ZK-01, ZK-03, ZK-04) e `reports/2026-12-18T13-04-53-811Z-quest-36` (ZK-05).
+
+| Caso | Resultado | Nota |
+|---|---|---|
+| ZK-01 | ✅ | 13:02:50 UTC: eco do `UpdateItem`, Emblema consumido e `StartTime` 300. Nenhum mob: o servidor pula os 48 geradores 6058–6105, que ficam fora do castelo |
+| ZK-03 | ✅ | 13:03:04 UTC: "Você não possui uma chave." com State 1 e com State 3 |
+| ZK-04 | ✅ | 13:03:21 UTC: "Você não possui uma chave.", e a chave fica |
+| ZK-05 | ✅ | 13:05:11 UTC: a segunda conta (conn 2) é puxada de volta da sala 2 com a quest em curso |
+
+O ZK-05 rodou primeiro no cliente do runner, às 13:03:34 UTC, e reprovou: o passo foi aceito. Cada caso entra num servidor sem outros bots, então todo cliente do runner recebe o conn 1. O ZK-01 registrou o conn 1 como líder no `CastleQuestParty`, que guarda conns e nunca é zerado, nem no legado (`CCastleZakum.cpp:179-183`, `:377-394`). Por isso o ZK-05 agora deixa o cliente do runner em Armia segurando o conn 1, e o passo é dado por uma segunda conta.
+
+## Reteste do Castelo Zakum em 2026-12-18, 12:20 UTC (tm-server `a9bcdede`, com o #559): 2 ✅, 2 ❌
 
 `npm run quest -- 36 --case ZK-01 --case ZK-03 --case ZK-04 --case ZK-05`.
 

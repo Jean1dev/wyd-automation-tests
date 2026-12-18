@@ -1,6 +1,6 @@
 # 095 — `EF_KEYID` fora do catálogo: portões do Castelo Zakum e Emblemas sem chave
 
-**Status:** aberto.
+**Status:** corrigido no [#562](https://github.com/Jean1dev/w2pp-OpenWYD/pull/562). Verificado no Railway em 2026-12-18, às 13:02 UTC: o boot loga `castle gates locked count=9`, e os casos ZK-01, ZK-03 e ZK-04 passam (tm-server `4c525cef`).
 **Issue:** [Jean1dev/w2pp-OpenWYD#561](https://github.com/Jean1dev/w2pp-OpenWYD/issues/561)
 **Cenário:** `npm run quest -- 36 --case ZK-01 --case ZK-03 --case ZK-04 --case ZK-05` ([docs/quests/36-gm-estado-global.md](../quests/36-gm-estado-global.md))
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `a9bcdede`, com o #559)

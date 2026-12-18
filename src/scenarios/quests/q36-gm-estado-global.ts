@@ -24,6 +24,7 @@ import type { CharColumn, Db, SeedItem } from '../../db/seed.ts';
 import { Op } from '../../protocol/opcodes.ts';
 import * as P from '../../protocol/packets.ts';
 import { adultBonus, CITY, EF_INCUDELAY, ITEM, type MountState, MOUNT_SLOT, mountEff, NPC, readMount } from '../../world/quests/18-vida-montaria.ts';
+import { secondChar } from './helpers.ts';
 import type { CaseCtx, CaseResult, CaseType, QuestCase, QuestSpec } from './runner.ts';
 
 interface Hop { moved: boolean; from: { x: number; y: number }; to: { x: number; y: number } }
@@ -368,9 +369,13 @@ const zk05: QuestCase = {
   id: 'ZK-05',
   title: 'Fora do grupo registrado, andar para dentro de uma sala do castelo: puxado de volta',
   type: 'controle',
-  seed: zakumSeed(undefined, { x: 2226, y: 1240 }),
+  // O CastleQuestParty guarda o conn (CCastleZakum.cpp:179-183) e nunca é zerado: depois de um ZK-01, o conn do
+  // líder (o 1, porque cada caso entra num servidor sem outros bots) fica liberado nas salas até a próxima quest.
+  // Por isso o cliente do runner fica em Armia segurando esse conn, e o passo é dado por uma segunda conta.
+  seed: async (db: Db, ch: string) => { await db.setCharacter(ch, { level: 99, hp: 3000, max_hp: 3000 }); },
   run: async (ctx) => {
-    const c = ctx.c;
+    const holder = ctx.c.self!.clientId;
+    const { c } = await secondChar(ctx, zakumSeed(undefined, { x: 2226, y: 1240 }));
     const at = await scrollToSave(c);
     if (!inCastle(at.x, at.y) || dist(at.x, at.y, 2226, 1240) > 8) throw new Error(`o pergaminho levou a (${at.x},${at.y}), longe de (2226,1240)`);
     const target = { x: Math.min(Math.max(at.x, ROOM2.x1 + 2), ROOM2.x2 - 2), y: ROOM2.y2 - 5 };
@@ -383,7 +388,7 @@ const zk05: QuestCase = {
     return {
       pass: Object.values(crit).every(Boolean),
       evidence: { crit, at, target, back },
-      note: `${t}: castelo livre; de (${at.x},${at.y}) passo para (${target.x},${target.y}), na sala 2. Legado (CCastleZakum::CheckMove, _MSG_Action.cpp:238): quem não está no CastleQuestParty é teleportado de volta, com ou sem quest em curso. Visto: ${back ? `teleporte (${back.from.x},${back.from.y}) → (${back.to.x},${back.to.y})` : 'sem teleporte, o passo foi aceito'}; ${JSON.stringify(crit)}`,
+      note: `${t}: conn ${c.self!.clientId} (o runner segura o ${holder}); de (${at.x},${at.y}) passo para (${target.x},${target.y}), na sala 2. Legado (CCastleZakum::CheckMove, _MSG_Action.cpp:238): quem não está no CastleQuestParty é teleportado de volta, com ou sem quest em curso. Visto: ${back ? `teleporte (${back.from.x},${back.from.y}) → (${back.to.x},${back.to.y})` : 'sem teleporte, o passo foi aceito'}; ${JSON.stringify(crit)}`,
     };
   },
 };
