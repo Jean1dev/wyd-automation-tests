@@ -19,6 +19,7 @@ import type { Logger } from '../../client/logger.ts';
 import { type GmSession, gmRelog, gmWhisper, withGm } from '../../bot/gm.ts';
 import { approachNpc, type NpcSpec, talkQuest } from '../../bot/npc.ts';
 import { isSelfTeleport, selfTeleportIn, stepTo } from '../../bot/movement.ts';
+import { fight } from '../../bot/combat.ts';
 import { dist, sleep } from '../../bot/util.ts';
 import type { CharColumn, Db, SeedItem } from '../../db/seed.ts';
 import { Op } from '../../protocol/opcodes.ts';
@@ -317,7 +318,8 @@ const zk01: QuestCase = {
   run: async (ctx) => {
     const at = await scrollToSave(ctx.c);
     const g = await gateTry(ctx.c, GATE_MAIN, 1);
-    const crit = { abre: g.echo, chaveConsumida: g.keyGone, startTime300: g.startTime.includes(300) };
+    ctx.defer(() => castleClose(ctx));
+    const crit = { abre: g.echo, chaveConsumida: g.keyGone, startTime300: g.startTime.includes(300), mobsGerados: g.newMobs > 0 };
     return {
       pass: Object.values(crit).every(Boolean),
       evidence: { crit, at, gate: g },
@@ -389,6 +391,144 @@ const zk05: QuestCase = {
       pass: Object.values(crit).every(Boolean),
       evidence: { crit, at, target, back },
       note: `${t}: conn ${c.self!.clientId} (o runner segura o ${holder}); de (${at.x},${at.y}) passo para (${target.x},${target.y}), na sala 2. Legado (CCastleZakum::CheckMove, _MSG_Action.cpp:238): quem não está no CastleQuestParty é teleportado de volta, com ou sem quest em curso. Visto: ${back ? `teleporte (${back.from.x},${back.from.y}) → (${back.to.x},${back.to.y})` : 'sem teleporte, o passo foi aceito'}; ${JSON.stringify(crit)}`,
+    };
+  },
+};
+
+/** "/gm castle <cmd>" no personagem da conta GM (role moderator só durante a chamada). */
+async function castleGm(ctx: CaseCtx, cmd: string): Promise<string[]> {
+  return withGm((fn) => ctx.query((db) => fn(db)), ctx.log, { fields: GM_BASE }, async (g) => gmWhisper(g.c, `castle ${cmd}`));
+}
+/** Garante o castelo livre (o caso anterior pode tê-lo deixado ocupado). */
+async function castleEnsureFree(ctx: CaseCtx): Promise<string[]> {
+  const st = await castleGm(ctx, 'status');
+  return st.some((x) => /castelo: livre/.test(x)) ? st : castleGm(ctx, 'fechar');
+}
+/** Fecha o castelo no fim do caso, para não deixá-lo ocupado por 10 minutos. */
+async function castleClose(ctx: CaseCtx): Promise<void> {
+  try { await castleGm(ctx, 'fechar'); } catch (e) { ctx.log.warn('castelo: fechar falhou', { err: String(e) }); }
+}
+/** Abre a quest do castelo com o cliente: pergaminho até o portão e o Emblema_do_Dragão no portão principal. */
+async function castleOpen(c: GameClient): Promise<{ at: { x: number; y: number }; g: GateTry }> {
+  const at = await scrollToSave(c);
+  const g = await gateTry(c, GATE_MAIN, 1);
+  return { at, g };
+}
+
+/** A quest abriu: a chave foi consumida e veio o StartTime. O eco só vem se o portão estava trancado (um caso
+ *  anterior pode tê-lo deixado aberto: ele só tranca de novo na segunda passada do timer de minuto). */
+const questOpened = (g: GateTry) => g.keyGone && g.startTime.includes(300);
+const QUEST_BY = /Agora (\S+) e (\d+) est[ãa]o progredindo na quest/i;
+const BOSS_KILLED = /derrotou Boss da Quest 2 Castelos/i;
+const PRIZE = 5338; // Prize_0 do nível 0
+const WEAPON = 3785;
+const THRONE = { x: 2239, y: 1190 }; // Zakum_Lord (gerador 4) em (2239,1186)
+
+const zk02: QuestCase = {
+  id: 'ZK-02',
+  title: 'Segundo líder com o Emblema no portão com a quest em curso: _SD_Zakum_Quest_by_S_N e a chave fica',
+  type: 'controle',
+  seed: zakumSeed({ index: KEY_MAIN, eff: [[EF_QUEST, 0]] }),
+  run: async (ctx) => {
+    await castleEnsureFree(ctx);
+    const a = await castleOpen(ctx.c);
+    ctx.defer(() => castleClose(ctx));
+    if (!questOpened(a.g)) throw new Error(`a quest não abriu com o líder A: ${fmtGate(a.g)}`);
+    const { c: b, name: bName } = await secondChar(ctx, zakumSeed({ index: KEY_MAIN, eff: [[EF_QUEST, 0]] }));
+    await scrollToSave(b);
+    const g = await gateTry(b, GATE_MAIN, 1);
+    const m = g.texts.map((x) => QUEST_BY.exec(x)).find(Boolean);
+    const crit = { textoDoLider: !!m && m[1] === ctx.char, chaveFica: !g.keyGone, semNovoStartTime: g.startTime.length === 0 };
+    return {
+      pass: Object.values(crit).every(Boolean),
+      evidence: { crit, a, b: g, bName },
+      note: `${g.t}: A (${ctx.char}) abriu a quest; B (${bName}) no portão com o Emblema. Legado (CCastleZakum.cpp:111-127): "Agora <líder> e <n> estão progredindo na quest.", a chave fica e a quest não reabre. Visto: ${fmtGate(g)}; ${JSON.stringify(crit)}`,
+    };
+  },
+};
+
+const zk06: QuestCase = {
+  id: 'ZK-06',
+  title: 'Líder mata o Zakum_Lord: aviso de área, Prize_0 (5338) e fim da quest',
+  type: 'feliz',
+  timeoutMs: 20 * 60_000,
+  seed: async (db: Db, ch: string) => {
+    await zakumSeed({ index: KEY_MAIN, eff: [[EF_QUEST, 0]] })(db, ch);
+    await db.setCharacter(ch, { level: 299, str: 1000, dex: 200, con: 400, int: 50, max_hp: 60000, hp: 60000 });
+    await db.putItem(ch, 'equip', 6, { index: WEAPON }); // Martelo_Kaumodaki(Anct), EF_DAMAGE 1165
+  },
+  run: async (ctx) => {
+    await castleEnsureFree(ctx);
+    const a = await castleOpen(ctx.c);
+    ctx.defer(() => castleClose(ctx));
+    if (!questOpened(a.g)) throw new Error(`a quest não abriu: ${fmtGate(a.g)}`);
+    // O ponto salvo vai para a sala do trono; o relogin mantém o conn registrado no CastleQuestParty.
+    const c = await ctx.reseed(async (db, ch) => {
+      await db.setCharacter(ch, { save_x: THRONE.x, save_y: THRONE.y });
+      await db.putItem(ch, 'carry', SCROLL_SLOT, { index: SCROLL });
+    });
+    const at = await scrollToSave(c);
+    const since = c.mark;
+    const fights: string[] = [];
+    let killed = false;
+    const t0 = Date.now();
+    while (!killed && Date.now() - t0 < 8 * 60_000) {
+      const lord = [...c.mobs.values()].find((m) => /zakum_lord/i.test(m.name) && m.hp > 0);
+      if (!lord) { await sleep(2000); if (Date.now() - t0 > 20_000 && fights.length === 0) break; continue; }
+      const f = await fight(c, lord, { minHpRatio: 0.1, maxSwings: 400 });
+      const left = c.mobs.get(lord.id);
+      fights.push(`${lord.name}#${lord.id}:${f.result}/${f.swings} golpes/${f.hits} acertos, HP do chefe ${left ? `${left.hp}/${left.maxHp}` : 'sumiu'}, meu HP ${c.self!.hp}/${c.self!.maxHp}`);
+      if (f.result === 'killed') killed = true;
+      if (f.result === 'low-hp' || f.result === 'dead') break;
+    }
+    await sleep(3000);
+    const texts = textsSince(c, since);
+    const prize = c.self!.carry.some((it) => it?.index === PRIZE);
+    const crit = { matou: killed, aviso: texts.some((x) => BOSS_KILLED.test(x)), premio: prize };
+    return {
+      pass: Object.values(crit).every(Boolean),
+      evidence: { crit, open: a, at, fights, texts },
+      note: `${new Date().toISOString()}: na sala do trono em (${at.x},${at.y}); lutas ${fights.join(', ') || 'nenhuma (Zakum_Lord não visto)'}. Legado (CCastleZakum::MobKilled, :210-245): "<nome> derrotou Boss da Quest 2 Castelos.." na área, Prize_0 5338 ao líder. Textos ${fmtTexts(texts)}; 5338 no inventário: ${prize}; ${JSON.stringify(crit)}`,
+    };
+  },
+};
+
+const zk07: QuestCase = {
+  id: 'ZK-07',
+  title: 'Fim do tempo da quest: quem está no castelo é tirado e o castelo fica livre',
+  type: 'feliz',
+  timeoutMs: 20 * 60_000,
+  seed: zakumSeed({ index: KEY_MAIN, eff: [[EF_QUEST, 0]] }),
+  run: async (ctx) => {
+    await castleEnsureFree(ctx);
+    const c = ctx.c;
+    const a = await castleOpen(c);
+    ctx.defer(() => castleClose(ctx));
+    if (!questOpened(a.g)) throw new Error(`a quest não abriu: ${fmtGate(a.g)}`);
+    const opened = Date.now();
+    // Passa o portão aberto e fica no saguão (dentro da caixa do castelo, fora das salas).
+    stepTo(c, 2240, 1266);
+    await sleep(3000);
+    const inside = { x: c.self!.x, y: c.self!.y };
+    const since = c.mark;
+    let recall: { x: number; y: number } | undefined;
+    try {
+      await c.waitFor((f) => isSelfTeleport(c, f), { timeoutMs: 12 * 60_000, since, what: 'fim do tempo do castelo' });
+      await sleep(1500);
+      recall = { x: c.self!.x, y: c.self!.y };
+    } catch { /* sem teleporte */ }
+    const secs = Math.round((Date.now() - opened) / 1000);
+    const status = await castleGm(ctx, 'status');
+    const crit = {
+      estavaDentro: inCastle(inside.x, inside.y),
+      tirado: !!recall && !inCastle(recall.x, recall.y),
+      noTempo: secs >= 540 && secs <= 720,
+      livre: status.some((x) => /castelo: livre/.test(x)),
+    };
+    return {
+      pass: Object.values(crit).every(Boolean),
+      evidence: { crit, open: a, inside, recall, secs, status },
+      note: `${new Date().toISOString()}: quest aberta, bot no saguão em (${inside.x},${inside.y}); ${recall ? `teleportado para (${recall.x},${recall.y})` : 'sem teleporte'} ${secs}s depois (QuestTime 300 = 600 s); status ${fmtTexts(status)}. Legado: no fim do tempo, ClearArea do castelo e o castelo fica livre; ${JSON.stringify(crit)}`,
     };
   },
 };
@@ -495,7 +635,6 @@ async function zoneRows(db: Db): Promise<string> {
 
 const GM_EVENTS = '`gm.go:89-92`, `gm_events.go:310-314`';
 const RESTART = 'a posse das zonas (`guild_zone`) só é lida no boot; semeá-la pelo banco exige reiniciar o servidor';
-const CASTLE_GEN = 'abrir a quest do castelo (portão com chave ou `/gm castle abrir 0`) gera duas vezes os geradores 6058–6105 do nível 0 do CastleQuest.txt; na ordem do NPCGener.txt, 6058–6098 são NPCs e mercadores de Armia, Erion e Azran, e 6099–6105 não existem; o `cleanupCastle` só limpa a caixa do castelo, e as cópias ficariam nas cidades até reiniciar o servidor';
 
 const quest: QuestSpec = {
   id: '36',
@@ -530,12 +669,12 @@ const quest: QuestSpec = {
     ...['TX-01', 'TX-02', 'TX-03'].map((id) => blocked(id, 'guildtax do dono da zona', 'feliz', `exige uma guilda dona de zona: a posse vem da guerra de cidades (não portada) ou do banco com reinício; ${RESTART}`)),
     ...['TX-04', 'TX-05', 'TX-06', 'TX-07'].map((id) => blocked(id, 'Coleta do imposto no WeekMode 4', 'feliz', `o WeekMode não está portado (${GM_EVENTS}); ${RESTART}`)),
     zk01,
-    blocked('ZK-02', 'Segundo líder no portão com a quest em curso', 'controle', `exige a quest do castelo em curso: ${CASTLE_GEN}`),
+    zk02,
     zk03,
     zk04,
     zk05,
-    blocked('ZK-06', 'Grupo mata o boss do castelo', 'feliz', `exige a quest do castelo em curso: ${CASTLE_GEN}. O boss (gerador 6105) não existe no NPCGener.txt`),
-    blocked('ZK-07', 'Fim do tempo da quest do castelo', 'feliz', `exige a quest do castelo em curso: ${CASTLE_GEN}`),
+    zk06,
+    zk07,
     zk08,
   ],
 };

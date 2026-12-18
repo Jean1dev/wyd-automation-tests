@@ -35,8 +35,8 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | [28](#28) | Teleportes e itens de uso | 25 | 24 | 0 | 1 | 0 |
 | [30](#30) | Autovenda e itens no chão | 16 | 13 | 0 | 3 | 0 |
 | [31](#31) | Pesadelos | 13 | 13 | 0 | 0 | 0 |
-| [36](#36) | GM e estado global | 52 | 16 | 0 | 36 | 0 |
-| | **Total** | **436** | **386** | **1** | **49** | **0** |
+| [36](#36) | GM e estado global | 52 | 18 | 1 | 33 | 0 |
+| | **Total** | **436** | **388** | **2** | **46** | **0** |
 
 As quests 20, 26, 27, 29 e 32 guardam o resultado caso a caso no próprio documento, e não entram na tabela acima. Esta é a situação mais recente de cada uma:
 
@@ -666,13 +666,13 @@ As quests 20, 26, 27, 29 e 32 guardam o resultado caso a caso no próprio docume
 | MT-26 | Recém-curada morre de novo | borda | ✅ |  | 2026-12-15: (10:53 UTC) cura no M._de_Montaria (HP 20, ração 5, −30.000 de gold) e o tick seguinte: ração 5→0, HP 20→0 (quirk 1) |
 | TW-02 | `/torre` com a guerra aberta | controle | ✅ |  | 2026-12-15: (10:54 UTC) `/gm torre abrir` → `/torre` teleporta para (2508,1878) → `/gm torre fechar`; quirk 23 do registro: o Go teleporta sempre |
 | TW-01 | Guilda domina a torre: fama +100 | feliz | ⏸️ |  | a posse da torre fica em memória sem comando para zerar; a guilda semeada não entra no cache (doc) |
-| ZK-01 | Emblema_do_Dragão abre o portão principal | feliz | ✅ | [~~#557~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) corrigida no #559 e [~~#561~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/561) no #562 | 2026-12-18: (13:02:50 UTC, tm-server `4c525cef`, boot com `castle gates locked count=9`) `UpdateItem(10027, 1)` com o Emblema_do_Dragão: eco, chave consumida e `StartTime` 300. A quest do nível 0 abre sem mobs: os 48 geradores 6058–6105 ficam fora do castelo e são pulados (log do servidor). Antes, às 12:20 UTC (`a9bcdede`), o portão ficou mudo porque o `EF_KEYID` não era lido do catálogo. |
-| ZK-02 | Segundo líder com a quest em curso | controle | ⏸️ |  | abrir a quest gera os geradores 6058–6105 (NPCs das cidades ou inexistentes); doc |
+| ZK-01 | Emblema_do_Dragão abre o portão principal | feliz | ✅ | [~~#557~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) corrigida no #559 e [~~#561~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/561) no #562 | 2026-12-18: (13:02:50 UTC, tm-server `4c525cef`, boot com `castle gates locked count=9`) `UpdateItem(10027, 1)` com o Emblema_do_Dragão: eco, chave consumida e `StartTime` 300. Às 13:35 UTC (`92bf77e3`, com o #563), a abertura também gera os mobs do castelo (7 vistos na hora). Antes do #563, a quest abria sem mobs, porque os 48 geradores 6058–6105 ficavam fora do castelo e eram pulados. Antes, às 12:20 UTC (`a9bcdede`), o portão ficou mudo porque o `EF_KEYID` não era lido do catálogo. |
+| ZK-02 | Segundo líder com a quest em curso | controle | ✅ |  | 2026-12-18: (13:37 UTC, `92bf77e3`) com a quest aberta pelo líder A, B usa o Emblema no portão: "Agora <A> e 0 estão progredindo na quest.", a chave fica e não há novo `StartTime`. O 0 é a contagem do legado (`CCastleZakum.cpp:111-127`). |
 | ZK-03 | Portão sem a chave: `_NN_No_Key` | controle | ✅ | [~~#557~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) corrigida no #559 e [~~#561~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/561) no #562 | 2026-12-18: (13:03:04 UTC, `4c525cef`) "Você não possui uma chave." com State 1 e com State 3; o portão não abre. |
 | ZK-04 | Chave interna com EF_QUEST errado não abre | borda | ✅ | [~~#557~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) corrigida no #559 e [~~#561~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/561) no #562 | 2026-12-18: (13:03:21 UTC, `4c525cef`) portão 758 com o Emblema_da_Fênix_LV1 de EF_QUEST 3: "Você não possui uma chave.", não abre e a chave fica. |
 | ZK-05 | Fora do grupo, entrar numa sala: puxado de volta | controle | ✅ | [~~#558~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/558) corrigida no #559 | 2026-12-18: (13:05:11 UTC, `4c525cef`, com a quest do ZK-01 em curso) uma segunda conta, no conn 2, dá o passo para (2226,1230), na sala 2, e é puxada de volta para (2226,1240). O caso agora usa a segunda conta porque o `CastleQuestParty` guarda o conn do líder (o 1) e nunca é zerado, igual no legado (`CCastleZakum.cpp:179-183`). Às 13:03 UTC, rodado no conn 1 logo depois do ZK-01, o passo foi aceito. |
-| ZK-06 | Grupo mata o boss | feliz | ⏸️ |  | exige a quest em curso; o boss (gerador 6105) não existe no NPCGener.txt |
-| ZK-07 | Fim do tempo da quest | feliz | ⏸️ |  | exige a quest em curso (mesmo motivo do ZK-02) |
+| ZK-06 | Grupo mata o boss | feliz | ❌ | [#564](https://github.com/Jean1dev/w2pp-OpenWYD/issues/564) | 2026-12-18: (13:43 UTC, `92bf77e3`) TK nível 299 com o Martelo_Kaumodaki(Anct) mata o `Zakum_Lord` na sala do trono em 28 golpes e recebe o Prize_0 5338, mas o aviso de área "<nome> derrotou Boss da Quest 2 Castelos.." não chega ([finding 096](../findings/096-zakum-boss-sem-aviso.md)). |
+| ZK-07 | Fim do tempo da quest | feliz | ✅ |  | 2026-12-18: (13:54 UTC, `92bf77e3`) bot no saguão do castelo (2240,1266); 598 s depois de abrir a quest, é teleportado para fora (2098,2106) e o `/gm castle status` diz "castelo: livre". |
 | ZK-08 | NPC do Zakum com ninguém na área | controle | ✅ |  | 2026-12-12: "Não há ninguém atacando o Castelo Zakum." |
 | LH-01 | Retirado da Lan House no reset | borda | ✅ |  | 2026-12-15: (10:59 UTC) em (3640,3640); retirado para (2086,2098) 128 s depois, no reset de 10 min |
 | CT-08 | Desafio no NPC da zona 4: recusado | controle | ✅ |  | 2026-12-15: (10:59 UTC) líder com 10M, `ChallangeConfirm(Cap.Mercenario#12253, 1.000.000)`: silêncio, gold e `guild_zone` iguais |
@@ -819,7 +819,7 @@ Diferenças sem efeito no estado, só anotadas: na segunda Pílula (07) o Go ree
 
 ## Próximos passos
 
-1. **Castelo Zakum:** a quest do castelo agora abre de verdade (ZK-01), mas o nível 0 do `CastleQuest.txt` aponta para geradores fora do castelo e não gera mob nem boss. Os casos ZK-02, ZK-06 e ZK-07 dependem de corrigir esses dados. Cada ZK-01 deixa o castelo ocupado por cerca de 10 minutos.
+1. **Castelo Zakum:** com o #563, a quest gera os mobs e o `Zakum_Lord`. ZK-02 e ZK-07 passam. O ZK-06 mata o chefe e recebe o prêmio, mas falta o aviso de área ([#564](https://github.com/Jean1dev/w2pp-OpenWYD/issues/564)). Depois da correção, rode `npm run quest -- 36 --case ZK-06`. Os casos fecham o castelo no fim com `/gm castle fechar`.
 2. **MT-13:** falta a decisão do dono: manter a tabela do SancRate.txt (#103) ou voltar aos 80% do legado.
 3. **Kefra derrotado:** os casos SC-14/15 (quest 14) e XP-01/02 (quest 26) pedem `npm run gm:kefra -- derrotado`, os casos e `npm run gm:kefra -- vivo`. Isso afeta todos os jogadores, então peça autorização antes.
 4. **Domingo:** a recusa do GD-02 no domingo (texto 549, [~~#546~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/546)) só pode ser conferida num domingo, com `npm run scenario:guild`.

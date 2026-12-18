@@ -32,6 +32,21 @@ Report: `reports/2026-12-12T22-16-45-192Z-quest-36`.
 
 Causa: o Go decide o reino só pela capa do `Equip[15]` e passa Clan 0 fixo (`kingClanFromCape(0, ...)`). Issue: [w2pp-OpenWYD#538](https://github.com/Jean1dev/w2pp-OpenWYD/issues/538).
 
+## Castelo Zakum em 2026-12-18, 13:35 UTC (tm-server `92bf77e3`, com o #563): 3 ✅, 1 ❌
+
+O #563 trocou o nível 0 do `CastleQuest.txt` pelos geradores do castelo (1562–1607) e pôs o `Zakum_Lord` (gerador 4) como chefe. O servidor agora gera o chefe mesmo fora da faixa. Os casos abrem a quest com o Emblema e fecham o castelo no fim com `/gm castle fechar`.
+
+| Caso | Resultado | Visto |
+|---|---|---|
+| ZK-01 | ✅ | eco, Emblema consumido, `StartTime` 300 e 7 mobs novos no castelo |
+| ZK-02 | ✅ | "Agora <A> e 0 estão progredindo na quest."; a chave de B fica e não há novo `StartTime` |
+| ZK-06 | ❌ | TK nível 299 com o Martelo_Kaumodaki(Anct) mata o `Zakum_Lord` em 28 golpes e recebe o 5338, mas o aviso "derrotou Boss da Quest 2 Castelos.." não chega ([#564](https://github.com/Jean1dev/w2pp-OpenWYD/issues/564), [finding 096](../findings/096-zakum-boss-sem-aviso.md)) |
+| ZK-07 | ✅ | do saguão (2240,1266), o bot é teleportado para (2098,2106) 598 s depois de abrir; o castelo fica livre |
+
+Notas:
+- Sem arma, o TK nível 299 desceu a 10% do HP sem matar o chefe (147 golpes). O ZK-06 semeia o Martelo_Kaumodaki(Anct) 3785 (dano 1165) no slot 6.
+- O portão principal só tranca de novo na segunda passada do timer de minuto depois do fim da quest. Por isso, os casos dão a quest por aberta pela chave consumida e pelo `StartTime`, não pelo eco.
+
 ## Reteste do Castelo Zakum em 2026-12-18, 13:02 UTC (tm-server `4c525cef`, com o #562): 4 ✅
 
 O boot agora loga `castle gates locked count=9`. Report: `reports/2026-12-18T13-02-40-904Z-quest-36` (ZK-01, ZK-03, ZK-04) e `reports/2026-12-18T13-04-53-811Z-quest-36` (ZK-05).
@@ -89,7 +104,7 @@ Reports: `reports/2026-12-15T10-51-58-309Z-quest-36` (MT-21), `reports/2026-12-1
 
 ### O nível 0 do CastleQuest.txt
 
-O nível 0 do `Release/Common/Settings/CastleQuest.txt` (o único) gera os geradores 6058–6105, duas vezes cada (`castle.go:39-45`). Na ordem do `NPCGener.txt` (a do `content.LoadNPCGenerators`), 6058–6098 são NPCs das cidades: Cap_Rowena, God_of_War, as lojas de Armia, Erion e Azran, DonatesBars, Big_Lizard e Montarias_2. Os geradores 6099–6105, incluindo o boss 6105, não existem. O `cleanupCastle` só limpa a caixa do castelo. Abrir a quest pelo portão ou com `/gm castle abrir 0` deixaria cópias desses NPCs nas cidades até reiniciar o servidor. Por isso ZK-02, ZK-06 e ZK-07 ficam bloqueados. A nota está na #557, que precisa disso resolvido antes de os portões voltarem a trancar.
+Até o #563, o nível 0 apontava para os geradores 6058–6105: NPCs das cidades e geradores que não existem. Por isso, ZK-02, ZK-06 e ZK-07 ficaram bloqueados até 2026-12-18. O #563 trocou a faixa por 1562–1607 (do primeiro `Zakum` ao último `Arqueiro_Zakum_`) e o chefe pelo `Zakum_Lord` (gerador 4).
 
 ## Triagem dos casos que não rodam
 
@@ -107,7 +122,6 @@ Os comandos de GM que o Go tem hoje estão em `tmserver/internal/handler/gm.go:4
 | TX-01..03 | bloqueados | exigem uma guilda dona de zona. A posse só vem da guerra de cidades (não portada) ou do banco com reinício |
 | SO-01, SO-02 | bloqueados | o sorteio exige um único jogador online em produção, e há outros jogadores e processos conectados |
 | TW-01 | bloqueado | a posse da torre fica no `towerOwner` em memória (e no `guild_tower_state`), e nenhum comando a zera. Depois do caso, a guilda do teste seguiria dona da torre até reiniciar o servidor. Uma guilda semeada pelo banco também não entra no cache do mundo (`GuildInfo`), e a fama não seria creditada |
-| ZK-02, ZK-06, ZK-07 | bloqueados | exigem a quest do castelo em curso, e abri-la deixaria cópias de NPCs nas cidades (seção acima) |
 
 
 Suíte: `src/scenarios/quests/q36-gm-estado-global.ts`. Comando: `npm run quest -- 36`.
