@@ -32,6 +32,10 @@ Report: `reports/2026-12-12T22-16-45-192Z-quest-36`.
 
 Causa: o Go decide o reino só pela capa do `Equip[15]` e passa Clan 0 fixo (`kingClanFromCape(0, ...)`). Issue: [w2pp-OpenWYD#538](https://github.com/Jean1dev/w2pp-OpenWYD/issues/538).
 
+## ZK-06 em 2026-12-18, 16:08 UTC (tm-server `7404db39`, com o #565): ✅
+
+O TK mata o `Zakum_Lord` em 24 golpes, recebe o 5338 e o aviso "bot0hqc8fpbc derrotou Boss da Quest 2 Castelos.." ([#564](https://github.com/Jean1dev/w2pp-OpenWYD/issues/564) corrigida no #565).
+
 ## Castelo Zakum em 2026-12-18, 13:35 UTC (tm-server `92bf77e3`, com o #563): 3 ✅, 1 ❌
 
 O #563 trocou o nível 0 do `CastleQuest.txt` pelos geradores do castelo (1562–1607) e pôs o `Zakum_Lord` (gerador 4) como chefe. O servidor agora gera o chefe mesmo fora da faixa. Os casos abrem a quest com o Emblema e fecham o castelo no fim com `/gm castle fechar`.

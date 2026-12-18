@@ -1,6 +1,6 @@
 # 096 — Castelo Zakum: matar o boss não envia o aviso `_SN_CastleQuest_Killed`
 
-**Status:** aberto.
+**Status:** corrigido no [#565](https://github.com/Jean1dev/w2pp-OpenWYD/pull/565). Verificado no Railway em 2026-12-18, às 16:08 UTC (tm-server `7404db39`): o ZK-06 passa e o aviso chega.
 **Issue:** [Jean1dev/w2pp-OpenWYD#564](https://github.com/Jean1dev/w2pp-OpenWYD/issues/564)
 **Cenário:** `npm run quest -- 36 --case ZK-06` ([docs/quests/36-gm-estado-global.md](../quests/36-gm-estado-global.md))
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `92bf77e3`, com o #563)

@@ -35,8 +35,8 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | [28](#28) | Teleportes e itens de uso | 25 | 24 | 0 | 1 | 0 |
 | [30](#30) | Autovenda e itens no chão | 16 | 13 | 0 | 3 | 0 |
 | [31](#31) | Pesadelos | 13 | 13 | 0 | 0 | 0 |
-| [36](#36) | GM e estado global | 52 | 18 | 1 | 33 | 0 |
-| | **Total** | **436** | **388** | **2** | **46** | **0** |
+| [36](#36) | GM e estado global | 52 | 19 | 0 | 33 | 0 |
+| | **Total** | **436** | **389** | **1** | **46** | **0** |
 
 As quests 20, 26, 27, 29 e 32 guardam o resultado caso a caso no próprio documento, e não entram na tabela acima. Esta é a situação mais recente de cada uma:
 
@@ -671,7 +671,7 @@ As quests 20, 26, 27, 29 e 32 guardam o resultado caso a caso no próprio docume
 | ZK-03 | Portão sem a chave: `_NN_No_Key` | controle | ✅ | [~~#557~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) corrigida no #559 e [~~#561~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/561) no #562 | 2026-12-18: (13:03:04 UTC, `4c525cef`) "Você não possui uma chave." com State 1 e com State 3; o portão não abre. |
 | ZK-04 | Chave interna com EF_QUEST errado não abre | borda | ✅ | [~~#557~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) corrigida no #559 e [~~#561~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/561) no #562 | 2026-12-18: (13:03:21 UTC, `4c525cef`) portão 758 com o Emblema_da_Fênix_LV1 de EF_QUEST 3: "Você não possui uma chave.", não abre e a chave fica. |
 | ZK-05 | Fora do grupo, entrar numa sala: puxado de volta | controle | ✅ | [~~#558~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/558) corrigida no #559 | 2026-12-18: (13:05:11 UTC, `4c525cef`, com a quest do ZK-01 em curso) uma segunda conta, no conn 2, dá o passo para (2226,1230), na sala 2, e é puxada de volta para (2226,1240). O caso agora usa a segunda conta porque o `CastleQuestParty` guarda o conn do líder (o 1) e nunca é zerado, igual no legado (`CCastleZakum.cpp:179-183`). Às 13:03 UTC, rodado no conn 1 logo depois do ZK-01, o passo foi aceito. |
-| ZK-06 | Grupo mata o boss | feliz | ❌ | [#564](https://github.com/Jean1dev/w2pp-OpenWYD/issues/564) | 2026-12-18: (13:43 UTC, `92bf77e3`) TK nível 299 com o Martelo_Kaumodaki(Anct) mata o `Zakum_Lord` na sala do trono em 28 golpes e recebe o Prize_0 5338, mas o aviso de área "<nome> derrotou Boss da Quest 2 Castelos.." não chega ([finding 096](../findings/096-zakum-boss-sem-aviso.md)). |
+| ZK-06 | Grupo mata o boss | feliz | ✅ | [~~#564~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/564) corrigida no #565 | 2026-12-18: (16:08 UTC, `7404db39`) o `Zakum_Lord` morre em 24 golpes, o 5338 chega e o aviso "<nome> derrotou Boss da Quest 2 Castelos.." também. Antes, às 13:43 UTC (`92bf77e3`), TK nível 299 com o Martelo_Kaumodaki(Anct) mata o `Zakum_Lord` na sala do trono em 28 golpes e recebe o Prize_0 5338, mas o aviso de área "<nome> derrotou Boss da Quest 2 Castelos.." não chega ([finding 096](../findings/096-zakum-boss-sem-aviso.md)). |
 | ZK-07 | Fim do tempo da quest | feliz | ✅ |  | 2026-12-18: (13:54 UTC, `92bf77e3`) bot no saguão do castelo (2240,1266); 598 s depois de abrir a quest, é teleportado para fora (2098,2106) e o `/gm castle status` diz "castelo: livre". |
 | ZK-08 | NPC do Zakum com ninguém na área | controle | ✅ |  | 2026-12-12: "Não há ninguém atacando o Castelo Zakum." |
 | LH-01 | Retirado da Lan House no reset | borda | ✅ |  | 2026-12-15: (10:59 UTC) em (3640,3640); retirado para (2086,2098) 128 s depois, no reset de 10 min |
@@ -819,7 +819,7 @@ Diferenças sem efeito no estado, só anotadas: na segunda Pílula (07) o Go ree
 
 ## Próximos passos
 
-1. **Castelo Zakum:** com o #563, a quest gera os mobs e o `Zakum_Lord`. ZK-02 e ZK-07 passam. O ZK-06 mata o chefe e recebe o prêmio, mas falta o aviso de área ([#564](https://github.com/Jean1dev/w2pp-OpenWYD/issues/564)). Depois da correção, rode `npm run quest -- 36 --case ZK-06`. Os casos fecham o castelo no fim com `/gm castle fechar`.
+1. **Castelo Zakum:** concluído. Com o #563 e o #565, ZK-01 a ZK-08 passam no Railway. Os casos fecham o castelo no fim com `/gm castle fechar`.
 2. **MT-13:** falta a decisão do dono: manter a tabela do SancRate.txt (#103) ou voltar aos 80% do legado.
 3. **Kefra derrotado:** os casos SC-14/15 (quest 14) e XP-01/02 (quest 26) pedem `npm run gm:kefra -- derrotado`, os casos e `npm run gm:kefra -- vivo`. Isso afeta todos os jogadores, então peça autorização antes.
 4. **Domingo:** a recusa do GD-02 no domingo (texto 549, [~~#546~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/546)) só pode ser conferida num domingo, com `npm run scenario:guild`.
