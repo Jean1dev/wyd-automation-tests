@@ -32,6 +32,19 @@ Report: `reports/2026-12-12T22-16-45-192Z-quest-36`.
 
 Causa: o Go decide o reino só pela capa do `Equip[15]` e passa Clan 0 fixo (`kingClanFromCape(0, ...)`). Issue: [w2pp-OpenWYD#538](https://github.com/Jean1dev/w2pp-OpenWYD/issues/538).
 
+## Reteste do Castelo Zakum em 2026-12-18 (tm-server `a9bcdede`, com o #559): 2 ✅, 2 ❌
+
+`npm run quest -- 36 --case ZK-01 --case ZK-03 --case ZK-04 --case ZK-05`.
+
+| Caso | Resultado | Issue | Nota |
+|---|---|---|---|
+| ZK-01 | ❌ | [#561](https://github.com/Jean1dev/w2pp-OpenWYD/issues/561) | 12:20:33 UTC: `UpdateItem(10027, 1)` com o Emblema_do_Dragão: sem eco, sem `StartTime`, sem texto, e a chave fica |
+| ZK-03 | ❌ | #561 | 12:20:47 UTC: sem chave, silêncio com State 1 e com State 3 |
+| ZK-04 | ✅ | #561 | 12:21:04 UTC: não abre e a chave fica, mas no vácuo (sem o texto) |
+| ZK-05 | ✅ | [~~#558~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/558) corrigida no #559 | 12:21:18 UTC: puxado de volta da sala 2 com o castelo livre |
+
+Causa (#561): o `efName` de `content/catalog.go` não tem o `EF_KEYID` (39). O `itemAbility` lê 0 para os portões 757/758 e para os Emblemas 751–756. O `LockCastleGatesBoot` não acha portão nenhum (o boot de 2026-12-16 11:12 UTC loga `world items seeded count=49`, sem `castle gates locked`), e o `updateItem` cai no `openGate` de um portão já aberto, que sai calado. Os testes do #559 passaram porque injetam o `itemEffects`. É o mesmo tipo de defeito da #542 (`EF_VOLATILE`).
+
 ## Resultado de 2026-12-15 (Railway, servidor `3aa2300d`): casos de GM e de estado global
 
 Comando: `npm run quest -- 36 --case <ID>`, um processo de bot por vez. Os casos de GM rodam no personagem da conta `WYD_ACCOUNT_GM`. A `account.role` fica `moderator` só durante o caso e volta para `player` no `finally` do `withGm` (`src/bot/gm.ts`). No mesmo `finally`, as colunas e os slots que o caso semeou voltam ao valor anterior. A role foi conferida no banco depois de cada rodada.

@@ -1,6 +1,6 @@
 # 093 — Castelo Zakum: os portões nascem abertos e a chave nunca é pedida
 
-**Status:** aberto.
+**Status:** aberto. O [#559](https://github.com/Jean1dev/w2pp-OpenWYD/pull/559) portou o `OpenCastleGate` e o trancamento no boot, mas no Railway (2026-12-18, `a9bcdede`) nada mudou: o `EF_KEYID` não é lido do catálogo. Veja o [finding 095](095-ef-keyid-fora-do-catalogo.md) e a [#561](https://github.com/Jean1dev/w2pp-OpenWYD/issues/561).
 **Issue:** [Jean1dev/w2pp-OpenWYD#557](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557)
 **Cenário:** `npm run quest -- 36 --case ZK-01 --case ZK-03 --case ZK-04` ([docs/quests/36-gm-estado-global.md](../quests/36-gm-estado-global.md))
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `3aa2300d`)

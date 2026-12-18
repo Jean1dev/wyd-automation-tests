@@ -37,7 +37,7 @@ As recusas do legado são `SendClientMessage` (`MessagePanel` com o texto do `La
 | AT-06 | Compra | loja com 1101 a 200.000; comprador com 1.000.000 | `ReqTradeList` + `ReqBuy` | comprador com 1101 e 800.000; baú do vendedor + 190.000 (imposto 10.000) | feliz (multi-bot) |
 | AT-07 | Price ou Tax adulterados | idem | `ReqBuy` com Price − 1 e com outro Tax | nada muda | controle |
 | AT-08 | Baú perto de 2e9 | baú com 1.999.999.500; preço 1.000 | `ReqBuy` | "Não é possível armazenar mais que 2 bilhões de Gold." | borda |
-| AT-09 | Inventário cheio | comprador com os 30 slots ocupados | `ReqBuy` | "Não há espaço no inventário para realizar transações." | borda |
+| AT-09 | Inventário cheio | comprador com os 30 slots ocupados | `ReqBuy` | "Não há espaço no inventário para realizar transações." (2026-12-18, depois do #553: ✅ com o texto) | borda |
 | AT-10 | Em autovenda | loja aberta, 1102 no Carry[0] | `DropItem` do Carry[0] e `Sell` do baú[0] | "Não é possiível durante a auto venda."; nada sai do lugar | controle |
 | AT-11 | Retângulo proibido | em (2135,2148) | `SendAutoTrade` | "Apenas na cidade." | borda |
 | CH-01 | `DropItem` | 1101 no Carry[0] | `DropItem` aos pés | nada acontece | controle |

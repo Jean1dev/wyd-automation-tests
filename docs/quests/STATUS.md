@@ -28,15 +28,26 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | [18](#18) | Vida da montaria (choco, cria, Âmago, ração, Mestre, Perzen, bônus, absorção) | 32 | 31 | 1 | 0 | 0 |
 | [19](#19) | Serviços de NPC: Mestre de Habilidade, Carbuncle, Curandeiro, Governo e Líder Aprendiz | 22 | 22 | 0 | 0 | 0 |
 | [21](#21) | Refinação Ori/Lac e bloqueios | 19 | 19 | 0 | 0 | 0 |
-| [22](#22) | Loja, venda e guarda-volumes | 24 | 19 | 1 | 4 | 0 |
+| [22](#22) | Loja, venda e guarda-volumes | 24 | 20 | 0 | 4 | 0 |
 | [23](#23) | Morte, Hold e PK | 20 | 18 | 0 | 2 | 0 |
 | [24](#24) | Grupo e EXP compartilhada | 8 | 8 | 0 | 0 | 0 |
 | [25](#25) | Pergaminho da Água M | 9 | 8 | 0 | 1 | 0 |
 | [28](#28) | Teleportes e itens de uso | 25 | 24 | 0 | 1 | 0 |
 | [30](#30) | Autovenda e itens no chão | 16 | 13 | 0 | 3 | 0 |
 | [31](#31) | Pesadelos | 13 | 13 | 0 | 0 | 0 |
-| [36](#36) | GM e estado global | 52 | 13 | 3 | 36 | 0 |
-| | **Total** | **436** | **382** | **5** | **49** | **0** |
+| [36](#36) | GM e estado global | 52 | 14 | 2 | 36 | 0 |
+| | **Total** | **436** | **384** | **3** | **49** | **0** |
+
+As quests 20, 26, 27, 29 e 32 guardam o resultado caso a caso no próprio documento, e não entram na tabela acima. Esta é a situação mais recente de cada uma:
+
+| # | Quest | Casos | ✅ | ❌ | ⏸️ | Rodada mais recente | Bloqueados |
+|---|---|---|---|---|---|---|---|
+| [20](20-dragoes-trocas.md) | Dragões e trocas | 19 | 18 | 0 | 1 | 2026-12-15 (DD-04a..c, GR-01/02) | DD-05 descartado (sem `+trsource/+trrate` no Go) |
+| [26](26-kefra-hall.md) | Kefra e Hall | 9 | 7 | 0 | 2 | 2026-12-11 (Kefra vivo) | XP-01/02: pedem alternar o Kefra com `npm run gm:kefra` |
+| [27](27-guerra-guilda.md) | Guerra, aliança e gestão de guilda | 24 | 23 | 0 | 1 | 2026-12-18 (GU-07b/c) | GU-06 descartado (não observável); GU-01 é informativo (quirk 20a do #551) |
+| [29](29-composicoes.md) | Composições | 43 | 43 | 0 | 0 | 2026-12-18 (AGT-01, AY-02/05, OD-01/02/10/12) | — |
+| [32](32-pista-runas.md) | Pista de Runas | 13 | 11 | 0 | 2 | 2026-12-13 | PR-11 (o bot morre no Lich), PR-13 (três grupos) |
+| | **Soma** | **108** | **102** | **0** | **6** | | |
 
 <a id="01"></a>
 ## 01 — Novato: os quatro treinadores do Campo de Treino
@@ -494,7 +505,7 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | SH-07 | Venda de item de Price 40.000 | feliz | ✅ |  | 2026-12-05: (18:44 UTC) 2026-12-05T18:44:44.294Z: vendeu o 850 (Price 40000) na Aki com CityTax 0 em guild_zone: ganhou 6666 (gold 0 → 6666), esperado 6666; Carry[0] vazio; banco depois do relog gold 6666, carry [1=401 2=406 3=4130 4=4144]. Com a taxa 10 do roteiro o legado pagaria 5999; a taxa não é semeável (guild_zone só é lida no boot) e o port não aplica imposto na loja (w2pp-OpenWYD#469) |
 | SH-08 | Venda de item de Price 100.000 | feliz | ✅ |  | 2026-12-05: (18:45 UTC) 2026-12-05T18:45:18.850Z: vendeu o 1161 (Price 100000) na Aki com CityTax 0 em guild_zone: ganhou 12500 (gold 0 → 12500), esperado 12500; Carry[0] vazio; banco depois do relog gold 12500, carry [1=401 2=406 3=4130 4=4144]. Com a taxa 10 do roteiro o legado pagaria 11250; a taxa não é semeável (guild_zone só é lida no boot) e o port não aplica imposto na loja (w2pp-OpenWYD#469) |
 | SH-09 | Venda de poção (Vol 1) | controle | ✅ | [~~#542~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/542) corrigida no #548 | 2026-12-05: (18:45 UTC) 2026-12-05T18:45:53.080Z: vendeu a Poção de Cura (400, EF_VOLATILE 1) na Aki: gold 0 → 37, Carry[0] vazio; textos []; notices []; frames [Sell,SendItem,UpdateEtc]; banco depois do relog carry [1=401 2=406 3=4130 4=4144]; esperado "Poções não podem ser vendidas." e nada muda (2026-12-12/13 (deploy 484ca66): continua vendendo: a recusa do #510 lê itemAbility(efVolatile), mas o EF_VOLATILE não está no efName do catálogo e a leitura dá 0 (finding 081); reports/2026-12-12T23-52-05-754Z-quest-22) | (2026-12-15 00:11 UTC (deploy 3aa2300, #548): passa: "Poções não podem ser vendidas.", gold 0 → 0, a poção fica no Carry[0] e no banco depois do relog) |
-| SH-10 | Venda que passa de 2G | borda | ❌ | [#468](https://github.com/Jean1dev/w2pp-OpenWYD/issues/468) (quirk, sem issue nova) | 2026-12-05: (18:46 UTC) 2026-12-05T18:46:26.045Z: gold 1999999000, vendeu a Faca Quimérica (835, rende 5000 com CityTax 0): gold 2000004000, Carry[0] vazio, textos []; banco depois do relog gold 2000004000; esperado 2000000000 (satura em 2G, _MSG_Sell.cpp:216-219; quirk listado em w2pp-OpenWYD#468) |
+| SH-10 | Venda que passa de 2G | borda | ✅ | [~~#468~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/468) decidida no #551 (quirk 16); informativo | Informativo desde 2026-12-15: pela decisão do dono no registro de quirks (#551, item 16), a venda sem teto de 2G é o comportamento aceito do port. Antes: 2026-12-05: (18:46 UTC) 2026-12-05T18:46:26.045Z: gold 1999999000, vendeu a Faca Quimérica (835, rende 5000 com CityTax 0): gold 2000004000, Carry[0] vazio, textos []; banco depois do relog gold 2000004000; esperado 2000000000 (satura em 2G, _MSG_Sell.cpp:216-219; quirk listado em w2pp-OpenWYD#468) |
 | SH-11 | Venda de item equipado | borda | ✅ | [#486](https://github.com/Jean1dev/w2pp-OpenWYD/issues/486) | 2026-12-05: (18:46 UTC) 2026-12-05T18:46:57.641Z: MSG_Sell MyType 0 (Equip) MyPos 1 com o Elmo de Aço (1161) na Aki: ganhou 0 (gold 0 → 0), esperado 12500; Equip[1] 1161; frames []; banco depois do relog gold 0, equip [0=1 1=1161] (2026-12-10: reteste após mudanças no servidor: passa) |
 | SH-12 | CityTax 30: compra sem imposto, venda com −30% | borda | ⏸️ |  | 2026-12-05: (18:47 UTC) pré-condição inalcançável: guild_zone de Armia tem CityTax 0; o /guildtax 30 exige o líder da guilda dona da cidade e não há dono (quirk da assimetria listado em w2pp-OpenWYD#468; o port não aplica imposto na loja, w2pp-OpenWYD#469) |
 | SH-13 | Medalha da Guilda (508) sem GuildLevel | controle | ⏸️ |  | 2026-12-05: (18:47 UTC) nenhum mercador vende o 508: a sondagem de 2026-12-05 das lojas de todos os Merchant 1 de Armia e os arquivos Release/TMsrv/run/npc (nenhum Carry com 508/509/446/526–531) não têm o item; sem loja não há MSG_Buy para conferir a mensagem 114 (_MSG_Buy.cpp:179-184) |
@@ -608,7 +619,7 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | AT-06 | Compra: item ao comprador, gold ao baú menos o imposto | feliz | ✅ |  | 2026-12-05: (23:26 UTC) compra de 200000: comprador 1000000 → 800000 com 1101 no Carry[4]; UpdateCargoCoin 190000 (imposto 10000); banco igual depois do logout. Obs.: o vendedor recebeu MessageBoxOk 46 em vez de "O item foi vendido." (#491) |
 | AT-07 | Compra com Price ou Tax adulterados | controle | ✅ |  | 2026-12-05: (23:27 UTC) ReqBuy com 199999 e com Tax 0: sem transferência; baú do vendedor intacto |
 | AT-08 | Baú do vendedor passaria de 2 bilhões | borda | ✅ | [#491](https://github.com/Jean1dev/w2pp-OpenWYD/issues/491) | 2026-12-05: (23:28 UTC) baú 1999999500 + 1000: sem transferência, mas só MessageBoxOk 44, sem o texto do legado (2026-12-10: reteste após mudanças no servidor: passa) |
-| AT-09 | Inventário do comprador cheio | borda | ✅ | [#491](https://github.com/Jean1dev/w2pp-OpenWYD/issues/491) | 2026-12-05: (23:28 UTC) 30 slots ocupados: sem transferência, mas só MessageBoxOk 45, sem o texto. (No legado a mensagem nunca sai por bug do laço; o Go acerta em recusar) (2026-12-10: reteste após mudanças no servidor: passa) |
+| AT-09 | Inventário do comprador cheio | borda | ✅ | [#491](https://github.com/Jean1dev/w2pp-OpenWYD/issues/491); texto: [~~#553~~](https://github.com/Jean1dev/w2pp-OpenWYD/pull/553) | 2026-12-18: (12:20 UTC, `a9bcdede`, com o #553) 30 slots ocupados: sem transferência, gold do comprador igual, e agora com o texto do legado "Não há espaço no inventário para realizar transações.". Antes: 2026-12-05: (23:28 UTC) 30 slots ocupados: sem transferência, mas só MessageBoxOk 45, sem o texto. (No legado a mensagem nunca sai por bug do laço; o Go acerta em recusar) (2026-12-10: reteste após mudanças no servidor: passa) |
 | AT-10 | Em autovenda não larga nem vende do baú | controle | ✅ | [#491](https://github.com/Jean1dev/w2pp-OpenWYD/issues/491) | 2026-12-05: (23:29 UTC) DropItem: item fica, só MessageBoxOk 10; Sell do baú: nada; sem "Não é possiível durante a auto venda." (2026-12-10: reteste após mudanças no servidor: passa) |
 | AT-11 | Retângulo sem loja dentro de Armia | borda | ✅ | [#491](https://github.com/Jean1dev/w2pp-OpenWYD/issues/491) | 2026-12-05: (23:29 UTC) em (2135,2148) sem loja, mas só MessageBoxOk 42, sem "Apenas na cidade." (2026-12-10: reteste após mudanças no servidor: passa) |
 | CH-01 | DropItem não faz nada (isDropItem 0) | controle | ✅ | [#487](https://github.com/Jean1dev/w2pp-OpenWYD/issues/487) | 2026-12-05: (18:34 UTC) CNFDropItem e Carry[0] vazio depois do relog: o item foi para o chão. Esperado: nada (legado DropItem 0; decisão do dono na #33) (2026-12-10: reteste após mudanças no servidor: passa) |
@@ -655,11 +666,11 @@ Legenda: ✅ passa · ❌ reprova (com issue) · ⏸️ bloqueado (motivo na not
 | MT-26 | Recém-curada morre de novo | borda | ✅ |  | 2026-12-15: (10:53 UTC) cura no M._de_Montaria (HP 20, ração 5, −30.000 de gold) e o tick seguinte: ração 5→0, HP 20→0 (quirk 1) |
 | TW-02 | `/torre` com a guerra aberta | controle | ✅ |  | 2026-12-15: (10:54 UTC) `/gm torre abrir` → `/torre` teleporta para (2508,1878) → `/gm torre fechar`; quirk 23 do registro: o Go teleporta sempre |
 | TW-01 | Guilda domina a torre: fama +100 | feliz | ⏸️ |  | a posse da torre fica em memória sem comando para zerar; a guilda semeada não entra no cache (doc) |
-| ZK-01 | Emblema_do_Dragão abre o portão principal | feliz | ❌ | [#557](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) | 2026-12-15: (10:55 UTC) `UpdateItem(10027, 1)`: sem eco, sem `StartTime`, a chave fica; os portões nascem abertos no Go |
+| ZK-01 | Emblema_do_Dragão abre o portão principal | feliz | ❌ | [~~#557~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) corrigida no #559; [#561](https://github.com/Jean1dev/w2pp-OpenWYD/issues/561) | 2026-12-18: (12:20 UTC, tm-server `a9bcdede`, com o #559) igual: `UpdateItem(10027, 1)` sem eco, sem `StartTime`, sem texto, e a chave fica. O boot não loga `castle gates locked`: o `EF_KEYID` não está no `efName` do catálogo, então o portão e o Emblema leem chave 0 (#561). Antes: 2026-12-15: (10:55 UTC) `UpdateItem(10027, 1)`: sem eco, sem `StartTime`, a chave fica; os portões nascem abertos no Go |
 | ZK-02 | Segundo líder com a quest em curso | controle | ⏸️ |  | abrir a quest gera os geradores 6058–6105 (NPCs das cidades ou inexistentes); doc |
-| ZK-03 | Portão sem a chave: `_NN_No_Key` | controle | ❌ | [#557](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) | 2026-12-15: (10:56 UTC) silêncio com State 1 e com State 3 (ids 1–400) |
-| ZK-04 | Chave interna com EF_QUEST errado não abre | borda | ✅ | [#557](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) | 2026-12-15: (10:56 UTC) não abre e a chave fica; falta o `_NN_No_Key` (mesma issue) |
-| ZK-05 | Fora do grupo, entrar numa sala: puxado de volta | controle | ❌ | [#558](https://github.com/Jean1dev/w2pp-OpenWYD/issues/558) | 2026-12-15: (10:56 UTC) castelo livre: o passo para (2226,1230), na sala 2, foi aceito sem teleporte |
+| ZK-03 | Portão sem a chave: `_NN_No_Key` | controle | ❌ | [~~#557~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) corrigida no #559; [#561](https://github.com/Jean1dev/w2pp-OpenWYD/issues/561) | 2026-12-18: (12:20 UTC, `a9bcdede`) igual: silêncio com State 1 e com State 3, sem "Você não possui uma chave." (mesma causa, #561). Antes: 2026-12-15: (10:56 UTC) silêncio com State 1 e com State 3 (ids 1–400) |
+| ZK-04 | Chave interna com EF_QUEST errado não abre | borda | ✅ | [~~#557~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) corrigida no #559; [#561](https://github.com/Jean1dev/w2pp-OpenWYD/issues/561) | 2026-12-18: (12:21 UTC, `a9bcdede`) não abre e a chave fica, mas no vácuo: o portão 758 não é reconhecido como portão do castelo e o texto `_NN_No_Key` continua faltando (#561). Antes: 2026-12-15: (10:56 UTC) não abre e a chave fica; falta o `_NN_No_Key` (mesma issue) |
+| ZK-05 | Fora do grupo, entrar numa sala: puxado de volta | controle | ✅ | [~~#558~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/558) corrigida no #559 | 2026-12-18: (12:21 UTC, `a9bcdede`) de (2226,1240), o passo para (2226,1230), na sala 2, foi puxado de volta para (2226,1240). Antes: 2026-12-15: (10:56 UTC) castelo livre: o passo para (2226,1230), na sala 2, foi aceito sem teleporte |
 | ZK-06 | Grupo mata o boss | feliz | ⏸️ |  | exige a quest em curso; o boss (gerador 6105) não existe no NPCGener.txt |
 | ZK-07 | Fim do tempo da quest | feliz | ⏸️ |  | exige a quest em curso (mesmo motivo do ZK-02) |
 | ZK-08 | NPC do Zakum com ninguém na área | controle | ✅ |  | 2026-12-12: "Não há ninguém atacando o Castelo Zakum." |
@@ -776,6 +787,21 @@ Os casos de GM rodaram no personagem da conta `WYD_ACCOUNT_GM`. A `account.role`
 | [#557](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557): os portões do Castelo Zakum nascem abertos e nunca trancam; a chave não é pedida nem consumida e não há `_NN_No_Key`. Nota: o nível 0 do `CastleQuest.txt` gera NPCs das cidades | ZK-01, ZK-03 (ZK-04 sem o texto) | 093 |
 | [#558](https://github.com/Jean1dev/w2pp-OpenWYD/issues/558): com o castelo livre, qualquer um entra nas salas (o `CheckMove` do legado barra quem não está no `CastleQuestParty`) | ZK-05 | 094 |
 
+### Reteste de 2026-12-18 (tm-server `a9bcdede`, PRs #553, #556 e #559)
+
+O reteste rodou no Railway com `--persist`, entre 12:18 e 12:30 UTC, nos casos que reprovavam antes do merge desses PRs.
+
+| Issue | Casos | Resultado |
+|---|---|---|
+| [~~#552~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/552) `/summonguild` sem texto | 27/GU-07b, GU-07c | ✅ |
+| [~~#554~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/554) sorteio das combinações sem texto | 29/AGT-01, AY-02, AY-05, OD-01 | ✅ |
+| [~~#555~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/555) Odin com `Extra` 0 | 29/OD-02, OD-10, OD-12 | ✅ |
+| [~~#558~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/558) salas do Zakum livres | ZK-05 | ✅ |
+| [~~#553~~](https://github.com/Jean1dev/w2pp-OpenWYD/pull/553) texto de inventário cheio | 30/AT-09 | ✅ com o texto do legado |
+| [~~#557~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/557) portões do Zakum | ZK-01, ZK-03 | ❌ igual a antes; nova issue [#561](https://github.com/Jean1dev/w2pp-OpenWYD/issues/561) ([finding 095](../findings/095-ef-keyid-fora-do-catalogo.md)): o `EF_KEYID` não está no `efName` do catálogo |
+
+A [#468](https://github.com/Jean1dev/w2pp-OpenWYD/issues/468) foi decidida no registro de quirks ([#551](https://github.com/Jean1dev/w2pp-OpenWYD/pull/551)): o comportamento atual do port vale como referência. Por isso, o SH-10 (item 16, venda sem teto de 2G) e o 27/GU-01 (item 20a, `/expulsar` expulsa o membro) passam a ser informativos.
+
 ## Controles e casos informativos
 
 Os controles que passavam "no vácuo" foram refeitos no reteste e agora exigem a recusa real do legado (fala ou silêncio, e estado inalterado): CV-11/12, MG-07, CD-01/03/05, CE-04/05/06, CL-04, SC-01/02/04/05/07. Todos passam.
@@ -793,14 +819,12 @@ Diferenças sem efeito no estado, só anotadas: na segunda Pílula (07) o Go ree
 
 ## Próximos passos
 
-1. **Corrigir no servidor:** salvar a coluna `class` (#410). Depois, `npm run quest -- 14 --case SC-08` e `--case SC-09`.
-2. **Duelo (15):** depois da #427, `npm run quest -- 15 --case DU-04`.
-3. **Kefra derrotado:** resolvido pelo `/gm kefra` ([#451](https://github.com/Jean1dev/w2pp-OpenWYD/pull/451)); SC-14/15 passam (2026-12-04). Para repetir: `npm run gm:kefra -- derrotado`, `npm run quest -- 14 --case SC-14` e `--case SC-15`, `npm run gm:kefra -- vivo`.
-4. **Casos que faltam:** nenhum; o Clan pela guilda do líder (#400/#449) é o CR-14, com o CR-15 de controle.
+1. **Castelo Zakum:** depois da correção da [#561](https://github.com/Jean1dev/w2pp-OpenWYD/issues/561) (o `EF_KEYID` fora do catálogo), rode `npm run quest -- 36 --case ZK-01 --case ZK-03 --case ZK-04`. O ZK-01 abre a quest de verdade: o castelo fica ocupado por cerca de 10 minutos ou até `/gm castle fechar`.
+2. **MT-13:** falta a decisão do dono: manter a tabela do SancRate.txt (#103) ou voltar aos 80% do legado.
+3. **Kefra derrotado:** os casos SC-14/15 (quest 14) e XP-01/02 (quest 26) pedem `npm run gm:kefra -- derrotado`, os casos e `npm run gm:kefra -- vivo`. Isso afeta todos os jogadores, então peça autorização antes.
+4. **Domingo:** a recusa do GD-02 no domingo (texto 549, [~~#546~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/546)) só pode ser conferida num domingo, com `npm run scenario:guild`.
 5. **Infraestrutura de teste:** o papel do banco aceita só 5 conexões (o tmServer usa 2). Não aninhe `ctx.query` e não mate o runner no meio, porque a conexão fica presa no proxy do Railway.
-6. **Quests 18–31:** falta decidir o MT-13: manter a tabela do SancRate.txt (#103) ou voltar aos 80% do legado. O CB-04 virou informativo em 2026-12-14 (teto de 75 ticks da #229, veja "Controles e casos informativos").
-7. **Abertas depois do deploy `484ca66`:** #542 (SH-09), #543 (PT-02/08), #544 (CP-03), #545 (MT-05), #546 (guilda no domingo); #468 (GU-01, SH-10) e #534 (GR-01/02, Guarda_da_Sorte). Depois de cada correção, rode o caso pelo `--case`.
-8. **Pendências de teste sem issue:**
+6. **Pendências de teste sem issue:**
    - Na Poeira de Fada, o Celestial usaria a curva de exp mortal (`item.go:877`, contra `_MSG_UseItem.cpp:1017`). Isso vem só da leitura do código e não foi medido.
    - O Pergaminho_Selado 4127 e a Fama ainda não têm fonte mapeada no jogo; nos casos, vêm do banco.
    - As arenas dos passos 2 a 5 da Quest 256 só estão cobertas pelo cenário 4. Os troféus delas não foram rodados.

@@ -1,6 +1,6 @@
 # 092 — Odin, composição de sets: com `Extra` 0 o Go devolve o item base
 
-**Status:** aberto (pode ser divergência aceita, se o dono decidir manter a proteção).
+**Status:** corrigido no [#556](https://github.com/Jean1dev/w2pp-OpenWYD/pull/556). Verificado no Railway em 2026-12-18 (OD-02, OD-10 e OD-12 ✅, tm-server `a9bcdede`).
 **Issue:** [Jean1dev/w2pp-OpenWYD#555](https://github.com/Jean1dev/w2pp-OpenWYD/issues/555)
 **Cenário:** `npm run quest -- 29 --case OD-10 --case OD-12 --case OD-02` ([docs/quests/29-composicoes.md](../quests/29-composicoes.md))
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `3aa2300d`)

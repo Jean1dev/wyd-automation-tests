@@ -1,6 +1,6 @@
 # 090 — `/summonguild`: recusas sem o texto do legado
 
-**Status:** aberto.
+**Status:** corrigido no [#556](https://github.com/Jean1dev/w2pp-OpenWYD/pull/556). Verificado no Railway em 2026-12-18 (GU-07b e GU-07c ✅, tm-server `a9bcdede`).
 **Issue:** [Jean1dev/w2pp-OpenWYD#552](https://github.com/Jean1dev/w2pp-OpenWYD/issues/552)
 **Cenário:** `npm run quest -- 27 --case GU-07b --case GU-07c` ([docs/quests/27-guerra-guilda.md](../quests/27-guerra-guilda.md))
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `3aa2300d`)
