@@ -1,6 +1,6 @@
 # 091 — Combinação: sucesso e falha do sorteio sem o texto do legado
 
-**Status:** aberto.
+**Status:** corrigido no [#556](https://github.com/Jean1dev/w2pp-OpenWYD/pull/556). Verificado no Railway em 2026-12-18 (AGT-01, AY-02, AY-05 e OD-01 ✅, tm-server `a9bcdede`).
 **Issue:** [Jean1dev/w2pp-OpenWYD#554](https://github.com/Jean1dev/w2pp-OpenWYD/issues/554)
 **Cenário:** `npm run quest -- 29 --case AGT-01 --case AY-02 --case OD-01` ([docs/quests/29-composicoes.md](../quests/29-composicoes.md))
 **Servidor:** `Jean1dev/w2pp-OpenWYD`, tmServer Go (main `3aa2300d`)

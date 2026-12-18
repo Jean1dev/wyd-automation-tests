@@ -79,6 +79,22 @@ Issue no servidor: [w2pp-OpenWYD#535](https://github.com/Jean1dev/w2pp-OpenWYD/i
 |---|---|
 | ALQ-02 Mortal recusado | ❌ CombineComplete 0 e nada consumido, mas **sem a fala**; comentado no #535 (quarto NPC com o defeito) |
 
+## Reteste de 2026-12-18 (tm-server `a9bcdede`, com o #556): 7 ✅
+
+`npm run quest -- 29 --case AGT-01 --case AY-02 --case AY-05 --case OD-01 --case OD-02 --case OD-10 --case OD-12`. Report: `reports/2026-12-18T12-23-12-770Z-quest-29`.
+
+| Caso | Resultado |
+|---|---|
+| AGT-01 Agatha | ✅ `CombineComplete 1` e "Processo de combinação foi concluído." na 1ª tentativa; sobra o 1221 ([~~#554~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/554) corrigida no #556) |
+| AY-02 Ailyn até o sucesso | ✅ duas falhas com "Combinação de item falhou." e o sucesso na 3ª com "Processo de combinação foi concluído."; −50M por tentativa |
+| AY-05 Ailyn até uma falha | ✅ "Combinação de item falhou.", −50M, os dois +9 ficam |
+| OD-01 Odin, composição celestial | ✅ `CombineComplete 2`, "Falha ao combinar.  91/39", e o 1226 volta à `InvenPos[1]` |
+| OD-02 Odin, sets com Lac10×2 | ✅ `CombineComplete 1` e a janela inteira some ([~~#555~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/555) corrigida no #556) |
+| OD-10 cristais fora de ordem | ✅ idem, janela vazia |
+| OD-12 receita com o 747 | ✅ idem, janela vazia |
+
+Na composição de sets, o aviso de sucesso chega como `" !!!"`. É a string 462 (`_SS_Combin_12Succ`) do `Release/TMsrv/run/Language.txt`, a mesma que o legado manda (`_MSG_CombineItemOdin.cpp:148`). Com isso, os 43 casos da suíte passam.
+
 ## Resultado de 2026-12-15 (deploy `3aa2300d`): 9 ✅, 6 ❌
 
 Os opcodes da Agatha, da Ailyn e do Odin já estavam no bot. Os casos que restavam da #32 foram montados com seed no banco: `seedGrid`, `refusal` e `tries` em `q29-composicoes.ts`. Os casos de sorteio (`tries`) repetem a receita até ver o desfecho pedido. Relatórios: `reports/2026-12-15T00-31-19-357Z-quest-29` e `reports/2026-12-15T04-01-36-053Z-quest-29`.
