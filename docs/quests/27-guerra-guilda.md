@@ -6,6 +6,16 @@ Os casos vêm da issue [#30](https://github.com/Jean1dev/wyd-automation-tests/is
 
 `_MSG_MessageWhisper.cpp:396-443`: `sair`, `expulsar` e `abandonar` entram no **mesmo ramo**. Quem manda o comando sai da guilda (`Guild` e `GuildLevel` zerados, CreateMob novo em grade), sem trava para o líder; um sub-líder (6–8) zera o primeiro `Sub1/2/3` não vazio. O ramo `expulsar` da linha 1198 é inalcançável.
 
+## Reteste de 2026-12-18 (tm-server `a9bcdede`, com o #556): 2 ✅
+
+| Caso | Resultado |
+|---|---|
+| GU-07b `/summonguild` de membro comum | ✅ 12:18:54 UTC: "Uso restrito ao Mestre de Guilda." ([~~#552~~](https://github.com/Jean1dev/w2pp-OpenWYD/issues/552) corrigida no #556) |
+| GU-07c `/summonguild` do líder fora de vila | ✅ 12:19:20 UTC: líder em (1690,1618), "Não está disponível nesta área.", e o membro fica em (2088,2104) |
+| GU-01 `/expulsar <membro>` | informativo: a #468 foi decidida no registro de quirks ([#551](https://github.com/Jean1dev/w2pp-OpenWYD/pull/551), item 20a). O port expulsa o membro de propósito, e esse passa a ser o esperado |
+
+Report: `reports/2026-12-18T12-18-29-593Z-quest-27`. Com isso, os 23 casos da suíte passam (o GU-01 como informativo), e o GU-06 segue descartado.
+
 ## Resultado de 2026-12-15 (deploy `3aa2300d`): 9 ✅, 2 ❌
 
 Casos novos para fechar a issue #30 (GW-02..06, GW-11, AL-03 e GU-07). O GU-07 ganhou dois controles, GU-07b e GU-07c, para as recusas do legado.
